@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://characters/base/materials/grain_normal.png" id="1"]
+
+[resource]
+vertex_color_use_as_albedo = true
+roughness = 0.52
+normal_enabled = true
+normal_scale = 0.16
+normal_texture = ExtResource("1")
+uv1_scale = Vector3(9, 9, 9)
+uv1_triplanar = true
+subsurf_scatter_enabled = true
+subsurf_scatter_strength = 0.35
+subsurf_scatter_skin_mode = true
+rim_enabled = true
+rim = 0.25
+rim_tint = 0.6

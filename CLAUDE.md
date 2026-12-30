@@ -7,6 +7,8 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 ## Layout
 
 - `characters/base/`: `mage.tscn` (shared movement) and `camera_rig.tscn`. One folder per mage beside it.
+- `characters/base/materials/`: shared look (skin, cloth, wood). A mage's `.glb` is dressed with these by `import_mage_model.gd`, matching Blender materials named `ES_<name>`.
+- `characters/ember/face_lab.tscn` and `campfire_talk.tscn`: run with F6 to work on Ember's face.
 - `world/`: levels. `arena.tscn` is the test arena and main scene.
 - `combat/`: abilities, projectiles, targets.
 - `enemies/`: enemies and their spawn points.
@@ -30,7 +32,9 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 - Mage meshes are on render layer 2, so the landing shadow decal skips them.
 - Physics layers: 1 world, 2 mages, 3 props (mages and fireballs hit them, the camera passes through), 4 ghost walls (block everyone but Mortis and skeletons), 5 illusions (decoys).
 - Reach limits puzzles depend on: jump about 5 m, Ember's jump and dash under 10 m, decoy swap 13 m from the ground. Check bypasses when moving blocks.
-- Primitives only until the core loop is fun.
+- Target look: soft, film-like stylized characters. The arena stays primitives. It must run on integrated graphics.
+- Faces go through `MageFace` (`express`, `say`, `look_target`). Every mage model needs `HeadPivot`, `FaceMesh`, `EyeballL` and `EyeballR`, and the same face shape names.
+- Model imports keep `generate_lods` and `ensure_tangents` off: LODs break up the eyes, and the models have no UVs.
 - Commit the `.uid` files Godot generates.
 
 ## Checks
@@ -49,6 +53,7 @@ Run all of these before committing (`godot` is the Godot console executable):
     godot --headless --fixed-fps 60 --path . --script res://tests/test_mortis.gd
     godot --headless --fixed-fps 60 --path . --script res://tests/test_staff_and_dash.gd
     godot --headless --fixed-fps 60 --path . --script res://tests/test_wheel.gd
+    godot --headless --fixed-fps 60 --path . --script res://tests/test_face.gd
 
 ## Git
 
