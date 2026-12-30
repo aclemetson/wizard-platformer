@@ -1,30 +1,36 @@
 class_name StaffSwing
 extends AttackCaster
-## Every mage's free melee attack. Hits everything in front, a moment after the button.
+## Every mage's free melee attack: a combo that moves on one step per button press.
+## Stop pressing and it ends there; the next press starts again from the first step.
 
-@export var damage := 1
-@export var reach := 2.0
-@export_range(0.0, 180.0) var half_angle_degrees := 75.0
-@export var push := 5.0
-@export var lift := 2.0
-## From the button press to the hit.
-@export var windup := 0.08
+@export var combo: Array[SwingStep] = []
+## How long after a swing's cooldown the next press still continues the combo.
+@export var combo_window := 0.35
 
+## The step being swung, or the last one that was.
+var step_index := -1
+
+var _step: SwingStep
+var _combo_left := 0.0
 var _windup_left := 0.0
 var _swinging := false
 var _tween: Tween
 
 @onready var _staff: Node3D = mage.get_node("Visual/Staff")
+@onready var _trail: StaffTrail = mage.get_node("StaffTrail")
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_DISABLED and _tween:
+	if what == NOTIFICATION_DISABLED:
 		_swinging = false
-		_tween.kill()
-		_staff.rotation = Vector3.ZERO
+		_combo_left = 0.0
+		if _tween:
+			_tween.kill()
+			_staff.rotation = Vector3.ZERO
 
 
 func _physics_process(delta: float) -> void:
+	_combo_left -= delta
 	super(delta)
 	if _swinging:
 		_windup_left -= delta
@@ -34,16 +40,26 @@ func _physics_process(delta: float) -> void:
 
 
 func _cast() -> void:
+	step_index = (step_index + 1) % combo.size() if _combo_left > 0.0 else 0
+	_step = combo[step_index]
+	move = _step.move
+	_cooldown_left = _step.cooldown
+	_combo_left = _step.cooldown + combo_window
+
 	var target := _find_target(mage.global_position + Vector3.UP)
 	mage.face(target.global_position - mage.global_position if target else mage.camera_forward())
+	if target and mage.is_grounded():
+		mage.velocity += mage.facing() * _step.lunge
 	_swinging = true
-	_windup_left = windup
+	_windup_left = _step.windup
+	_trail.sweep(_step.windup)
 	if _tween:
 		_tween.kill()
-	_staff.rotation = Vector3(0.5, 0.0, -0.4)
+	_staff.rotation = _step.staff_from
 	_tween = create_tween()
-	_tween.tween_property(_staff, "rotation", Vector3(-1.7, 0.0, 0.6), windup + 0.04)
-	_tween.tween_property(_staff, "rotation", Vector3.ZERO, 0.2).set_delay(0.05)
+	_tween.tween_property(_staff, "rotation", _step.staff_to, _step.windup + 0.05).set_ease(
+		Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	_tween.tween_property(_staff, "rotation", Vector3.ZERO, 0.2).set_delay(_step.cooldown * 0.6)
 
 
 func _strike() -> void:
@@ -54,9 +70,9 @@ func _strike() -> void:
 		if absf(offset.y) > 1.5 or (target is Blob and target.is_charmed()):
 			continue
 		offset.y = 0.0
-		if offset.length() > reach or facing.angle_to(offset) > deg_to_rad(half_angle_degrees):
+		if offset.length() > _step.reach or facing.angle_to(offset) > deg_to_rad(_step.half_angle_degrees):
 			continue
-		target.take_damage(damage, offset.normalized() * push + Vector3.UP * lift)
+		target.take_damage(_step.damage, offset.normalized() * _step.push + Vector3.UP * _step.lift)
 		hit = true
 	if hit:
-		HitPause.play(get_tree())
+		HitPause.play(get_tree(), _step.hit_pause)

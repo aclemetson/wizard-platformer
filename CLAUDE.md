@@ -23,6 +23,7 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 - The camera rig lives in the level, not in a mage. `party.gd` holds the mages; `Party.active` is the only one in the world, the rest are hidden and disabled.
 - `damageable` objects have `take_damage(amount, knockback)`, `burnable` ones have `burn()`, `growable` ones have `grow()`, `purifiable` ones have `purify()`, `snareable` ones have `snare(duration)`, `charmable` ones have `charm(duration)`. `living` marks what skeletons fight. Enemies chase the `lures` group before mages. An optional `AimPoint` child tells aim assist where to shoot.
 - Buttons: `attack` is the staff swing every mage shares (free), `special` is the mage's own attack, `ability` is their learned ability.
+- The staff swing is a combo: a list of `SwingStep`s on `StaffSwing`, one per press, each naming its own animation. Give a mage its own list for a different style. Early steps push lightly so the next one still reaches.
 - Swings and specials extend `AttackCaster` (cooldown, mana, buffering, aim assist). Thrown ones use `ProjectileCaster` with a `Projectile` subclass.
 - Abilities that work on a nearby patch use `PatchCaster` with a group and a method name.
 - Only `GameSpeed` sets `Engine.time_scale`. Code that must run at normal speed divides `delta` by it.
@@ -57,6 +58,7 @@ Run all of these before committing (`godot` is the Godot console executable):
     godot --headless --fixed-fps 60 --path . --script res://tests/test_wheel.gd
     godot --headless --fixed-fps 60 --path . --script res://tests/test_face.gd
     godot --headless --fixed-fps 60 --path . --script res://tests/test_animation.gd
+    godot --headless --fixed-fps 60 --path . --script res://tests/test_combo.gd
 
 ## Git
 

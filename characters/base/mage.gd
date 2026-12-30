@@ -49,6 +49,8 @@ var _grounded := false
 
 @onready var visual: Node3D = $Visual
 @onready var mana: Mana = $Mana
+## The end of the staff. A rigged model puts its own here.
+@onready var staff_tip: Node3D = $Visual/Staff/Gem
 
 
 func _ready() -> void:

@@ -23,8 +23,9 @@ func _initialize() -> void:
 	library.add_animation(&"fall", _make(0.4, true, 8, _fall))
 	library.add_animation(&"dash", _make(0.3, true, 6, _dash))
 	library.add_animation(&"land", _from_keys(0.28, {0.0: _crouch(1.0), 0.07: _crouch(0.85), 0.28: _stand()}))
-	library.add_animation(&"swing", _from_keys(0.36, {0.0: _windup(), 0.03: _windup(), 0.09: _strike(),
-		0.17: _follow_through(), 0.36: _stand()}))
+	library.add_animation(&"swing_1", _swing(0.08, 0.3, _right_side(), _across(0.0), _left_side()))
+	library.add_animation(&"swing_2", _swing(0.08, 0.3, _left_side(), _across(1.0), _far_right()))
+	library.add_animation(&"swing_3", _swing(0.16, 0.5, _overhead(), _slam(0.0), _slam(1.0)))
 	library.add_animation(&"cast", _from_keys(0.4, {0.0: _gather(), 0.05: _throw(), 0.2: _throw(), 0.4: _stand()}))
 	library.add_animation(&"hurt", _from_keys(0.35, {0.0: _recoil(), 0.12: _recoil(), 0.35: _stand()}))
 	print("save: ", ResourceSaver.save(library, OUTPUT, ResourceSaver.FLAG_COMPRESS))
@@ -124,26 +125,70 @@ func _crouch(depth: float) -> Dictionary:
 	})
 
 
-func _windup() -> Dictionary:
-	return _add(_stand(), {
-		"hips": Vector3(0, -8, 0), "spine": Vector3(-4, -16, 0), "chest": Vector3(-6, -30, 0),
-		"upper_arm_R": Vector3(-62, 0, -42), "forearm_R": Vector3(-40, 0, 0), "hand_R!": Vector3(-52, -20, 20),
-		"upper_arm_L": Vector3(-30, 0, 20), "forearm_L": Vector3(-30, 0, 0),
+## A swing eases into its windup, snaps through the hit, then holds long enough for the next one.
+func _swing(hit: float, hold: float, from: Dictionary, through: Dictionary, to: Dictionary) -> Animation:
+	return _from_keys(hold + 0.28, {0.0: from, hit * 0.5: from, hit: through, hit + 0.045: to,
+		hold: to, hold + 0.28: _stand()})
+
+
+# The combo: across to the left, back to the right, then down from overhead.
+# In "hand_R!", X 90 levels the staff and Y then turns it: 90 points left, -90 right.
+
+
+func _right_side() -> Dictionary:
+	return _add(_lunge(0.3), {
+		"hips": Vector3(0, -14, 0), "spine": Vector3(0, -16, 0), "chest": Vector3(-2, -26, 0),
+		"upper_arm_R": Vector3(-30, -10, -44), "forearm_R": Vector3(20, 0, 0), "hand_R!": Vector3(66, -115, 0),
+		"upper_arm_L": Vector3(-30, 0, 10), "forearm_L": Vector3(-20, 0, 0),
 	})
 
 
-func _strike() -> Dictionary:
-	return _add(_stand(), {
-		"hips": Vector3(4, 10, 0), "spine": Vector3(12, 16, 0), "chest": Vector3(8, 28, 0), "head!": Vector3(6, 0, 0),
-		"upper_arm_R": Vector3(-46, 14, 0), "forearm_R": Vector3(16, 10, 0), "hand_R!": Vector3(74, 14, 0),
-		"upper_arm_L": Vector3(34, 0, 16), "forearm_L": Vector3(-10, 0, 0),
+func _across(back: float) -> Dictionary:
+	return _add(_lunge(0.8), {
+		"hips": Vector3(4, 4, 0), "spine": Vector3(8, 4, 0), "chest": Vector3(4, 6, 0),
+		"upper_arm_R": Vector3(-58, 4, 0), "forearm_R": Vector3(42, 0, 0), "hand_R!": Vector3(86, 6 - 12 * back, 0),
+		"upper_arm_L": Vector3(20, 0, 24), "forearm_L": Vector3(-10, 0, 0),
 	})
 
 
-func _follow_through() -> Dictionary:
-	return _add(_strike(), {
-		"spine": Vector3(4, 8, 0), "chest": Vector3(3, 14, 0), "forearm_R": Vector3(14, 10, 0),
-		"hand_R!": Vector3(26, 34, 0),
+func _left_side() -> Dictionary:
+	return _add(_lunge(1.0), {
+		"hips": Vector3(4, 20, 0), "spine": Vector3(8, 18, 0), "chest": Vector3(4, 26, 0),
+		"upper_arm_R": Vector3(-56, 26, 0), "forearm_R": Vector3(30, 20, 0), "hand_R!": Vector3(84, 98, 0),
+		"upper_arm_L": Vector3(38, 0, 26), "forearm_L": Vector3(-10, 0, 0),
+	})
+
+
+func _far_right() -> Dictionary:
+	return _add(_lunge(0.9), {
+		"hips": Vector3(2, -20, 0), "spine": Vector3(4, -18, 0), "chest": Vector3(2, -28, 0),
+		"upper_arm_R": Vector3(-44, -14, -40), "forearm_R": Vector3(36, 0, 0), "hand_R!": Vector3(80, -104, 0),
+		"upper_arm_L": Vector3(-26, 0, 20), "forearm_L": Vector3(-24, 0, 0),
+	})
+
+
+func _overhead() -> Dictionary:
+	return _add(_lunge(0.2), {
+		"hips": Vector3(-6, 0, 0), "spine": Vector3(-10, -6, 0), "chest": Vector3(-14, -10, 0), "head!": Vector3(-6, 0, 0),
+		"upper_arm_R": Vector3(-150, 0, 10), "forearm_R": Vector3(30, 0, 0), "hand_R!": Vector3(-48, 0, 0),
+		"upper_arm_L": Vector3(-44, 0, 34), "forearm_L": Vector3(-4, 0, 0),
+	})
+
+
+func _slam(done: float) -> Dictionary:
+	return _add(_lunge(1.0 + 0.5 * done), {
+		"hips": Vector3(8 + 6 * done, 6, 0), "spine": Vector3(14 + 10 * done, 4, 0), "chest": Vector3(8 + 8 * done, 8, 0),
+		"head!": Vector3(6, 0, 0),
+		"upper_arm_R": Vector3(-84 + 26 * done, 0, 0), "forearm_R": Vector3(44, 0, 0), "hand_R!": Vector3(66 + 46 * done, 0, 0),
+		"upper_arm_L": Vector3(30 + 24 * done, 0, 30), "forearm_L": Vector3(-6, 0, 0),
+	})
+
+
+## Left foot forward, weight dropped onto it.
+func _lunge(depth: float) -> Dictionary:
+	return _add(_stand(), {
+		"thigh_L": Vector3(-38, 0, 2) * depth, "shin_L": Vector3(34, 0, 0) * depth,
+		"thigh_R": Vector3(20, 0, -4) * depth, "shin_R": Vector3(10, 0, 0) * depth, "foot_R!": Vector3(18, 0, 0) * depth,
 	})
 
 

@@ -6,6 +6,14 @@ extends Node
 const UPPER_BODY: Array[String] = [
 	"spine", "chest", "head", "scarf_1", "scarf_2", "staff",
 	"upper_arm_L", "forearm_L", "hand_L", "upper_arm_R", "forearm_R", "hand_R"]
+const LOWER_BODY: Array[String] = [
+	"hips", "thigh_L", "shin_L", "foot_L", "thigh_R", "shin_R", "foot_R"]
+const SWINGS: Array[String] = ["swing_1", "swing_2", "swing_3"]
+const ACTS: Array[String] = ["swing_1", "swing_2", "swing_3", "cast", "hurt"]
+## From the staff bone to the end of the staff.
+const STAFF_LENGTH := 0.7
+## Faster than this, the legs keep running instead of stepping into a swing.
+const STEPPING_SPEED := 2.5
 ## Speed at which the run fully replaces standing.
 const FULL_RUN_SPEED := 3.0
 
@@ -22,6 +30,8 @@ var _was_grounded := true
 var _fall_speed := 0.0
 var _was_staggered := false
 var _face_left := 0.0
+var _stepping := false
+var _step_time := 0.0
 
 @onready var _face: MageFace = model.get_node_or_null("Face")
 
@@ -34,13 +44,14 @@ func _ready() -> void:
 	if palm_flame:
 		palm_flame.queue_free()
 	_build_tree()
+	_add_staff_tip()
 	mage.acted.connect(_on_acted)
 
 
 func _notification(what: int) -> void:
 	# Switched out: don't finish an old swing on the way back in.
 	if what == NOTIFICATION_DISABLED and _tree.active:
-		for layer: String in ["act", "landing"]:
+		for layer: String in ["act", "legs", "landing"]:
 			_tree["parameters/%s/request" % layer] = AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT
 
 
@@ -66,6 +77,12 @@ func _process(delta: float) -> void:
 	_was_grounded = grounded
 	_fall_speed = -mage.velocity.y
 
+	_step_time += delta
+	# The first moment is skipped: that speed is the swing's own small lunge.
+	if _stepping and (not grounded or (speed > STEPPING_SPEED and _step_time > 0.08)):
+		_stepping = false
+		_tree["parameters/legs/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT
+
 	if mage.is_staggered() and not _was_staggered:
 		_act("hurt")
 		_make_face(&"worried", 0.7)
@@ -79,7 +96,12 @@ func _process(delta: float) -> void:
 
 func _on_acted(move: StringName) -> void:
 	_act(String(move))
-	_make_face(&"angry" if move == &"swing" else &"cocky", 0.6)
+	if String(move) in SWINGS and mage.is_grounded() and _run < 0.8:
+		_stepping = true
+		_step_time = 0.0
+		_tree["parameters/leg_move/transition_request"] = String(move)
+		_tree["parameters/legs/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
+	_make_face(&"angry" if String(move) in SWINGS else &"cocky", 0.6)
 
 
 func _act(move: String) -> void:
@@ -97,20 +119,23 @@ func _make_face(expression: StringName, seconds: float) -> void:
 func _build_tree() -> void:
 	var player: AnimationPlayer = model.get_node("Moves")
 	var blend := AnimationNodeBlendTree.new()
-	for move: String in ["idle", "run", "rise", "fall", "dash", "land", "swing", "cast", "hurt"]:
+	for move: String in ["idle", "run", "rise", "fall", "dash", "land"] + ACTS:
 		var clip := AnimationNodeAnimation.new()
 		clip.animation = move
 		blend.add_node(move, clip)
 	blend.add_node("pace", AnimationNodeTimeScale.new())
 	blend.add_node("go", AnimationNodeBlend2.new())
 	blend.add_node("state", _transition(["ground", "rise", "fall", "dash"], 0.1))
-	blend.add_node("move", _transition(["swing", "cast", "hurt"], 0.0))
+	blend.add_node("move", _transition(ACTS, 0.05))
+	# The legs get their own copy of each swing, so they can go back to running halfway through one.
+	for swing in SWINGS:
+		var clip := AnimationNodeAnimation.new()
+		clip.animation = swing
+		blend.add_node("leg_" + swing, clip)
+	blend.add_node("leg_move", _transition(SWINGS, 0.05))
+	blend.add_node("legs", _filtered(_one_shot(0.04, 0.12), LOWER_BODY))
 	blend.add_node("landing", _one_shot(0.03, 0.14))
-	var act := _one_shot(0.025, 0.12)
-	act.filter_enabled = true
-	for bone in UPPER_BODY:
-		act.set_filter_path(NodePath("Skeleton3D:" + bone), true)
-	blend.add_node("act", act)
+	blend.add_node("act", _filtered(_one_shot(0.025, 0.14), UPPER_BODY))
 
 	blend.connect_node("pace", 0, "run")
 	blend.connect_node("go", 0, "idle")
@@ -121,10 +146,13 @@ func _build_tree() -> void:
 	blend.connect_node("state", 3, "dash")
 	blend.connect_node("landing", 0, "state")
 	blend.connect_node("landing", 1, "land")
-	blend.connect_node("move", 0, "swing")
-	blend.connect_node("move", 1, "cast")
-	blend.connect_node("move", 2, "hurt")
-	blend.connect_node("act", 0, "landing")
+	for i in ACTS.size():
+		blend.connect_node("move", i, ACTS[i])
+	for i in SWINGS.size():
+		blend.connect_node("leg_move", i, "leg_" + SWINGS[i])
+	blend.connect_node("legs", 0, "landing")
+	blend.connect_node("legs", 1, "leg_move")
+	blend.connect_node("act", 0, "legs")
 	blend.connect_node("act", 1, "move")
 	blend.connect_node("output", 0, "act")
 
@@ -135,6 +163,24 @@ func _build_tree() -> void:
 	_tree.active = true
 	# Without a first request nothing plays until the mage leaves the ground.
 	_tree["parameters/state/transition_request"] = String(state)
+
+
+## Lets the swing's streak follow the model's staff.
+func _add_staff_tip() -> void:
+	var hold := BoneAttachment3D.new()
+	hold.bone_name = "staff"
+	model.find_child("Skeleton3D").add_child(hold)
+	var tip := Node3D.new()
+	tip.position.y = STAFF_LENGTH
+	hold.add_child(tip)
+	mage.staff_tip = tip
+
+
+func _filtered(node: AnimationNodeOneShot, bones: Array[String]) -> AnimationNodeOneShot:
+	node.filter_enabled = true
+	for bone in bones:
+		node.set_filter_path(NodePath("Skeleton3D:" + bone), true)
+	return node
 
 
 func _transition(inputs: Array[String], fade: float) -> AnimationNodeTransition:
