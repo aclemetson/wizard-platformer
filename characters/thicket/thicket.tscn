@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://characters/base/mage.tscn" id="1"]
+[ext_resource type="Script" path="res://combat/grow_caster.gd" id="2"]
 
 [sub_resource type="StandardMaterial3D" id="robe"]
 albedo_color = Color(0.2, 0.42, 0.2, 1)
@@ -26,3 +27,7 @@ surface_material_override/0 = SubResource("leaves")
 [node name="Hat" parent="Visual" index="4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
 mesh = SubResource("bush")
+
+[node name="GrowCaster" type="Node" parent="." node_paths=PackedStringArray("mage")]
+script = ExtResource("2")
+mage = NodePath("..")

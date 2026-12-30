@@ -6,7 +6,7 @@ extends CharacterBody3D
 @export var run_speed := 7.0
 @export var ground_acceleration := 60.0
 @export var ground_deceleration := 70.0
-@export var air_acceleration := 30.0
+@export var air_acceleration := 50.0
 @export var turn_speed := 14.0
 
 @export_group("Jump")

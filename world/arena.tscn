@@ -8,6 +8,8 @@
 
 [ext_resource type="PackedScene" path="res://characters/thicket/thicket.tscn" id="6"]
 [ext_resource type="Script" path="res://characters/base/party.gd" id="7"]
+[ext_resource type="PackedScene" path="res://world/vine_patch.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://world/crystal.tscn" id="9"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.25, 0.35, 0.7, 1)
@@ -117,6 +119,24 @@ use_collision = true
 size = Vector3(4, 4, 1)
 material = SubResource("stone")
 
+[node name="LedgeRoomBack" type="CSGBox3D" parent="Blocks"]
+position = Vector3(-14, 7, -16.5)
+use_collision = true
+size = Vector3(6, 4, 1)
+material = SubResource("stone")
+
+[node name="LedgeRoomLeft" type="CSGBox3D" parent="Blocks"]
+position = Vector3(-16.5, 7, -14.5)
+use_collision = true
+size = Vector3(1, 4, 3)
+material = SubResource("stone")
+
+[node name="LedgeRoomRight" type="CSGBox3D" parent="Blocks"]
+position = Vector3(-11.5, 7, -14.5)
+use_collision = true
+size = Vector3(1, 4, 3)
+material = SubResource("stone")
+
 [node name="Spawn" type="Marker3D" parent="."]
 position = Vector3(0, 0.1, 6)
 
@@ -126,6 +146,15 @@ position = Vector3(0, 0, -2)
 [node name="Web" parent="." instance=ExtResource("5")]
 position = Vector3(-12.7, 0, 6)
 rotation = Vector3(0, 1.5708, 0)
+
+[node name="VinePatch" parent="." instance=ExtResource("8")]
+position = Vector3(-14, 0, -9.4)
+
+[node name="LedgeWeb" parent="." instance=ExtResource("5")]
+position = Vector3(-14, 5, -13.4)
+
+[node name="Crystal" parent="." instance=ExtResource("9")]
+position = Vector3(-14, 5.9, -15)
 
 [node name="Party" type="Node3D" parent="." node_paths=PackedStringArray("camera_rig")]
 script = ExtResource("7")

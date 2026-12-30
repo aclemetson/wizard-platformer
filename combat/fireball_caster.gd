@@ -15,6 +15,8 @@ const TARGET_GROUPS: Array[StringName] = [&"damageable", &"burnable"]
 @export var assist_range := 16.0
 ## Widest sideways angle from the camera's heading that still counts as aiming at a target.
 @export_range(0.0, 90.0) var assist_angle_degrees := 15.0
+## Targets further above or below than this aren't assisted, so ledges have to be climbed.
+@export var assist_height := 2.5
 
 var _cooldown_left := 0.0
 
@@ -51,7 +53,7 @@ func _assisted(from: Vector3, heading: Vector3) -> Vector3:
 			var aim_point: Node3D = target.get_node_or_null("AimPoint")
 			var offset := (aim_point if aim_point else target).global_position - from
 			var flat := Vector3(offset.x, 0.0, offset.z)
-			if flat.is_zero_approx() or offset.length() > assist_range:
+			if flat.is_zero_approx() or offset.length() > assist_range or absf(offset.y) > assist_height:
 				continue
 			var angle := heading.angle_to(flat)
 			if angle < best_angle:
