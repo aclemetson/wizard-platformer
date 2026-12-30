@@ -3,17 +3,17 @@
 [ext_resource type="PackedScene" path="res://characters/base/showcase.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://characters/wraith/wraith.tscn" id="2"]
 [ext_resource type="Script" path="res://enemies/enemy_spawn.gd" id="3"]
-[ext_resource type="PackedScene" path="res://enemies/blob.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://enemies/gloop/gloop.tscn" id="4"]
 
 [node name="WraithShowcase" instance=ExtResource("1")]
 
-[node name="BlobLeft" type="Marker3D" parent="."]
+[node name="GloopLeft" type="Marker3D" parent="."]
 position = Vector3(-6.5, 0.1, -5.5)
 script = ExtResource("3")
 enemy_scene = ExtResource("4")
 respawn_delay = 4.0
 
-[node name="BlobRight" type="Marker3D" parent="."]
+[node name="GloopRight" type="Marker3D" parent="."]
 position = Vector3(-3.5, 0.1, -8)
 script = ExtResource("3")
 enemy_scene = ExtResource("4")

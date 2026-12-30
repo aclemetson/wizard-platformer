@@ -1,5 +1,5 @@
 extends SceneTree
-## Checks the blob enemy, all three attacks against it, and player health in the real arena.
+## Checks the gloop enemy, all three attacks against it, and player health in the real arena.
 ## Run: godot --headless --fixed-fps 60 --path . --script res://tests/test_enemy.gd
 
 const ARENA := preload("res://world/arena.tscn")
@@ -21,11 +21,11 @@ func _run() -> void:
 	party = arena.get_node("Party")
 	rig = arena.get_node("CameraRig")
 	await _frames(60)
-	_check("blobs leave a distant player alone", _blobs().size() == 4 and _farthest_from_home() < 0.4,
+	_check("gloops leave a distant player alone", _gloops().size() == 4 and _farthest_from_home() < 0.4,
 		_farthest_from_home())
 
-	# Keep one blob for the one-on-one checks.
-	for spawn_name: String in ["BlobSpawn2", "BlobSpawn3", "GuardSpawn"]:
+	# Keep one gloop for the one-on-one checks.
+	for spawn_name: String in ["GloopSpawn2", "GloopSpawn3", "GuardSpawn"]:
 		arena.get_node(spawn_name).free()
 	await _test_touch()
 	await _test_defeat()
@@ -39,10 +39,10 @@ func _run() -> void:
 
 
 func _test_touch() -> void:
-	var blob := await _fresh_blob()
-	await _place(blob.global_position + Vector3(0, 0, -6))
+	var gloop := await _fresh_gloop()
+	await _place(gloop.global_position + Vector3(0, 0, -6))
 	await _frames(20)
-	_check("blob chases a mage nearby", blob.velocity.z < -3.0, blob.velocity)
+	_check("gloop chases a mage nearby", gloop.velocity.z < -3.0, gloop.velocity)
 	await _until(func() -> bool: return party.health < 5, 180)
 	_check("touch costs one health", party.health == 4, party.health)
 	await _frames(3)
@@ -69,50 +69,50 @@ func _test_defeat() -> void:
 
 
 func _test_fireball() -> void:
-	var blob := await _fresh_blob()
+	var gloop := await _fresh_gloop()
 	var deaths := [0]
-	blob.died.connect(func() -> void: deaths[0] += 1)
+	gloop.died.connect(func() -> void: deaths[0] += 1)
 	for shot in 2:
-		await _face_from(blob, 6.0)
+		await _face_from(gloop, 6.0)
 		_tap("special")
 		await _frames(30)
 		if shot == 0:
-			_check("fireball hurts a blob", blob.health == 1, blob.health)
+			_check("fireball hurts a blob", gloop.health == 1, gloop.health)
 	_check("two fireballs beat it", deaths[0] == 1, deaths[0])
 	await _place(Vector3(0, 0.05, 6))
 	await _frames(420)
-	_check("a new one appears later", _blobs().size() == 1, _blobs().size())
+	_check("a new one appears later", _gloops().size() == 1, _gloops().size())
 
 
 func _test_snare() -> void:
 	party.switch_to(party.get_node("Thicket"))
-	var blob := await _fresh_blob()
-	await _face_from(blob, 6.0)
+	var gloop := await _fresh_gloop()
+	await _face_from(gloop, 6.0)
 	_tap("special")
 	await _frames(12)
-	_check("roots hurt it", blob.health == 2, blob.health)
-	var held_at := blob.global_position
+	_check("roots hurt it", gloop.health == 2, gloop.health)
+	var held_at := gloop.global_position
 	await _frames(100)
-	_check("roots hold it", blob.global_position.distance_to(held_at) < 0.1, blob.global_position)
+	_check("roots hold it", gloop.global_position.distance_to(held_at) < 0.1, gloop.global_position)
 	await _frames(80)
-	_check("then it breaks free", blob.global_position.distance_to(held_at) > 0.5, blob.global_position)
+	_check("then it breaks free", gloop.global_position.distance_to(held_at) > 0.5, gloop.global_position)
 
 
 func _test_decoy_lure() -> void:
 	party.switch_to(party.get_node("Wraith"))
-	var blob := await _fresh_blob()
+	var gloop := await _fresh_gloop()
 	var decoy: Decoy = load("res://combat/decoy.tscn").instantiate()
-	decoy.position = blob.global_position + Vector3(-5, 0.1, 0)
+	decoy.position = gloop.global_position + Vector3(-5, 0.1, 0)
 	arena.add_child(decoy)
-	await _place(blob.global_position + Vector3(4, 0, 0))
+	await _place(gloop.global_position + Vector3(4, 0, 0))
 	await _frames(30)
-	_check("blob goes for the decoy, not the closer mage", blob.velocity.x < -3.0, blob.velocity)
+	_check("gloop goes for the decoy, not the closer mage", gloop.velocity.x < -3.0, gloop.velocity)
 	decoy.queue_free()
 
 
 func _test_charm() -> void:
-	var ally := await _fresh_blob()
-	var rival: Blob = load("res://enemies/blob.tscn").instantiate()
+	var ally := await _fresh_gloop()
+	var rival: Gloop = load("res://enemies/gloop/gloop.tscn").instantiate()
 	rival.position = ally.global_position + Vector3(0, 0, 5)
 	arena.add_child(rival)
 	var health_before := party.health
@@ -121,18 +121,18 @@ func _test_charm() -> void:
 	await _until(ally.is_charmed, 60)
 	_check("bolt charms a blob", ally.is_charmed() and ally.health == 3, ally.health)
 	await _until(func() -> bool: return rival.health < 3, 240)
-	_check("charmed blob fights another", rival.health < 3, rival.health)
+	_check("charmed gloop fights another", rival.health < 3, rival.health)
 	rival.queue_free()
 	await _until(func() -> bool: return not ally.is_charmed(), 600)
-	_check("charmed blob never hurt the player", party.health == health_before, party.health)
+	_check("charmed gloop never hurt the player", party.health == health_before, party.health)
 	_check("charm wears off", not ally.is_charmed(), "")
 
 
-## A full-health blob standing at home.
-func _fresh_blob() -> Blob:
+## A full-health gloop standing at home.
+func _fresh_gloop() -> Gloop:
 	await _place(Vector3(0, 0.05, 6))
 	party.restore_health()
-	var spawn: EnemySpawn = arena.get_node("BlobSpawn1")
+	var spawn: EnemySpawn = arena.get_node("GloopSpawn1")
 	for old in spawn.get_children():
 		old.free()
 	spawn._spawn()
@@ -142,9 +142,9 @@ func _fresh_blob() -> Blob:
 	return spawn.get_child(0)
 
 
-## Stands between the blob and the start, looking at it.
-func _face_from(blob: Blob, distance: float) -> void:
-	party.active.teleport(blob.global_position + Vector3(0, 0.05, -distance))
+## Stands between the gloop and the start, looking at it.
+func _face_from(gloop: Gloop, distance: float) -> void:
+	party.active.teleport(gloop.global_position + Vector3(0, 0.05, -distance))
 	rig.rotation.y = PI
 	await _frames(4)
 
@@ -154,14 +154,14 @@ func _place(at: Vector3) -> void:
 	await _frames(5)
 
 
-func _blobs() -> Array[Node]:
-	return get_nodes_in_group("blobs")
+func _gloops() -> Array[Node]:
+	return get_nodes_in_group("enemies")
 
 
 func _farthest_from_home() -> float:
 	var farthest := 0.0
-	for blob: Blob in _blobs():
-		farthest = maxf(farthest, blob.global_position.distance_to(blob.get_parent().global_position))
+	for gloop: Gloop in _gloops():
+		farthest = maxf(farthest, gloop.global_position.distance_to(gloop.get_parent().global_position))
 	return farthest
 
 

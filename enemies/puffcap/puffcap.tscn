@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/puffcap/puffcap.gd" id="1"]
+[ext_resource type="Script" path="res://enemies/puffcap/puffcap_look.gd" id="2"]
+[ext_resource type="PackedScene" path="res://enemies/puffcap/puffcap.glb" id="3"]
+[ext_resource type="PackedScene" path="res://enemies/puffcap/spore.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://enemies/effects/pop_burst.tscn" id="5"]
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.35
+height = 1.0
+
+[node name="Puffcap" type="CharacterBody3D" groups=["enemies", "damageable", "burnable", "snareable", "charmable", "living"]]
+collision_layer = 4
+collision_mask = 13
+script = ExtResource("1")
+spore_scene = ExtResource("4")
+pop_scene = ExtResource("5")
+speed = 2.4
+sight = 11.0
+territory = 13.0
+turn_speed = 7.0
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("shape")
+
+[node name="AimPoint" type="Marker3D" parent="."]
+position = Vector3(0, 0.5, 0)
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Pose" type="Node3D" parent="Visual"]
+
+[node name="Model" parent="Visual/Pose" instance=ExtResource("3")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)

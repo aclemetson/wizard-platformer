@@ -31,7 +31,7 @@ const FULL_RUN_SPEED := 3.0
 ## From the staff bone to the end of the staff.
 @export var staff_length := 0.7
 
-## The whole-body move being played: ground, rise, fall or dash.
+## The whole-body move being played: ground, rise, fall, dash, dodge or backstep.
 var state := &"ground"
 
 var _tree := AnimationTree.new()
@@ -42,6 +42,7 @@ var _was_staggered := false
 var _face_left := 0.0
 var _stepping := false
 var _step_time := 0.0
+var _dodge_move := &"dodge"
 
 @onready var _face: MageFace = model.get_node_or_null("Face")
 @onready var _player: AnimationPlayer = model.get_node("Moves")
@@ -81,6 +82,8 @@ func _process(delta: float) -> void:
 	var next := &"ground"
 	if mage.is_dashing():
 		next = &"dash"
+	elif mage.is_dodging():
+		next = _dodge_move
 	elif not grounded:
 		next = &"rise" if mage.velocity.y > 0.5 else &"fall"
 	if next != state:
@@ -115,6 +118,12 @@ func _process(delta: float) -> void:
 
 
 func _on_acted(move: StringName) -> void:
+	if move == &"dodge" or move == &"backstep":
+		# The whole body goes, even halfway through a swing.
+		_dodge_move = move
+		for layer: String in ["act", "legs", "landing"]:
+			_tree["parameters/%s/request" % layer] = AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT
+		return
 	if not _player.has_animation(move):
 		return
 	_act(String(move))
@@ -143,13 +152,13 @@ func _build_tree() -> void:
 	var acts := ACTS.filter(_player.has_animation)
 	var steps := STEPS.filter(_player.has_animation)
 	var blend := AnimationNodeBlendTree.new()
-	for move: String in ["idle", "run", "rise", "fall", "dash", "land"] + acts:
+	for move: String in ["idle", "run", "rise", "fall", "dash", "dodge", "backstep", "land"] + acts:
 		var clip := AnimationNodeAnimation.new()
 		clip.animation = idle if move == "idle" else StringName(move)
 		blend.add_node(move, clip)
 	blend.add_node("pace", AnimationNodeTimeScale.new())
 	blend.add_node("go", AnimationNodeBlend2.new())
-	blend.add_node("state", _transition(["ground", "rise", "fall", "dash"], 0.1))
+	blend.add_node("state", _transition(["ground", "rise", "fall", "dash", "dodge", "backstep"], 0.08))
 	blend.add_node("move", _transition(acts, 0.05))
 	# The legs get their own copy of each step, so they can go back to running halfway through one.
 	for step: String in steps:
@@ -168,6 +177,8 @@ func _build_tree() -> void:
 	blend.connect_node("state", 1, "rise")
 	blend.connect_node("state", 2, "fall")
 	blend.connect_node("state", 3, "dash")
+	blend.connect_node("state", 4, "dodge")
+	blend.connect_node("state", 5, "backstep")
 	blend.connect_node("landing", 0, "state")
 	blend.connect_node("landing", 1, "land")
 	for i in acts.size():

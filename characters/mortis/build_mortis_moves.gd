@@ -92,6 +92,20 @@ func _fall(t: float) -> Dictionary:
 	return pose
 
 
+## One long step to the side, back straight, a hand on the hat. Rolling is for the living.
+func _dodge(t: float) -> Dictionary:
+	var out := smoothstep(0.0, 0.2, t) * (1.0 - smoothstep(0.7, 1.0, t))
+	var cross := sin(t * TAU)
+	return _add(_stand(), {
+		"feet": 0.05 * sin(PI * t), "hips": Vector3(-4, 78, 0) * out, "spine": Vector3(-6, 0, 10) * out,
+		"chest": Vector3(-6, 0, 8) * out, "head!": Vector3(0, 40, -6) * out,
+		"upper_arm_L": Vector3(-128, 0, 46) * out, "forearm_L": Vector3(-62, 0, -30) * out,
+		"upper_arm_R": Vector3(-8, 0, -30) * out, "hand_R!": Vector3(6, 0, 14) * out,
+		"thigh_L": Vector3(8 * out, 0, 30 * cross), "shin_L": Vector3(-10 * out, 0, 0),
+		"thigh_R": Vector3(-6 * out, 0, -30 * cross), "shin_R": Vector3(-6 * out, 0, 0), "swing": Vector3(38, 0, 0) * out,
+	})
+
+
 ## Bends right down and hooks his fingers into the earth...
 func _reach_down() -> Dictionary:
 	return _add(_stand(), {

@@ -77,7 +77,7 @@ func _on_healed(amount: int) -> void:
 
 
 func _on_hit(amount: int, knockback: Vector3) -> void:
-	if _safe_left > 0.0 or active.is_dashing():
+	if _safe_left > 0.0 or active.is_untouchable():
 		return
 	_safe_left = safe_time
 	health = maxi(health - amount, 0)

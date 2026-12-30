@@ -17,7 +17,7 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 - `characters/<mage>/face_lab.tscn`: run with F6 to work on a mage's face. All inherit `characters/base/face_lab.tscn`. `characters/ember/campfire_talk.tscn` shows Ember's in a real shot.
 - `world/`: levels. `arena.tscn` is the test arena and main scene.
 - `combat/`: abilities, projectiles, targets.
-- `enemies/`: enemies and their spawn points.
+- `enemies/`: one folder per enemy, on a shared `enemy.gd` (behaviour) and `enemy_look.gd` (animation in code, no rig). `enemies/showcase.tscn` is a clearing to fight them in: run with F6. Enemy models are dressed like the mages', from `characters/base/materials/`.
 - `ui/`, `assets/`, `tests/`
 
 ## Conventions
@@ -29,6 +29,9 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 - `damageable` objects have `take_damage(amount, knockback)`, `burnable` ones have `burn()`, `growable` ones have `grow()`, `purifiable` ones have `purify()`, `snareable` ones have `snare(duration)`, `charmable` ones have `charm(duration)`. `living` marks what skeletons fight. Enemies chase the `lures` group before mages. An optional `AimPoint` child tells aim assist where to shoot.
 - Buttons: `attack` is the staff swing every mage shares (free), `special` is the mage's own attack, `ability` is their learned ability.
 - The staff swing is a combo: a list of `SwingStep`s on `StaffSwing`, one per press, each naming its own animation. Give a mage its own list for a different style. Early steps push lightly so the next one still reaches.
+- `dodge` is a free move all mages share (`characters/base/dodge.gd`): same reach and timing, but each mage's own animation. Ground only, and it can't lengthen a jump. `Mage.is_untouchable()` says when nothing can hurt.
+- An enemy overrides `_act()` and names what it is doing in `state`; its look reads that and never decides anything. Every attack has a windup that can be seen and dodged, and touching an enemy that isn't attacking is harmless. Stray magic glows hot pink in all of them.
+- Things Aria's light knocks out of the air are in `swattable` and have `swat()`.
 - Swings and specials extend `AttackCaster` (cooldown, mana, buffering, aim assist). Thrown ones use `ProjectileCaster` with a `Projectile` subclass.
 - Abilities that work on a nearby patch use `PatchCaster` with a group and a method name.
 - Only `GameSpeed` sets `Engine.time_scale`. Code that must run at normal speed divides `delta` by it.
@@ -65,6 +68,8 @@ Run all of these before committing (`godot` is the Godot console executable):
     godot --headless --fixed-fps 60 --path . --script res://tests/test_animation.gd
     godot --headless --fixed-fps 60 --path . --script res://tests/test_combo.gd
     godot --headless --fixed-fps 60 --path . --script res://tests/test_fire.gd
+    godot --headless --fixed-fps 60 --path . --script res://tests/test_dodge.gd
+    godot --headless --fixed-fps 60 --path . --script res://tests/test_creatures.gd
 
 ## Git
 

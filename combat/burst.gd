@@ -4,7 +4,7 @@ extends Node3D
 
 @export var lasts := 0.8
 
-@onready var _light: OmniLight3D = $Light
+@onready var _light: OmniLight3D = get_node_or_null("Light")
 
 
 func _ready() -> void:
@@ -12,8 +12,9 @@ func _ready() -> void:
 	for part: Node in find_children("*", "CPUParticles3D"):
 		part.emitting = true
 	var tween := create_tween()
-	tween.tween_property(_light, "light_energy", 0.0, 0.3)
-	tween.tween_interval(maxf(lasts - 0.3, 0.0))
+	if _light:
+		create_tween().tween_property(_light, "light_energy", 0.0, 0.3)
+	tween.tween_interval(lasts)
 	tween.tween_callback(queue_free)
 
 

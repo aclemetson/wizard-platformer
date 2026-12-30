@@ -32,14 +32,14 @@ func _test_staff() -> void:
 	for mage in party.mages:
 		party.switch_to(mage)
 		mage.mana.current = 0.0
-		var blob := await _held_blob(Vector3(6, 0.1, 14))
+		var gloop := await _held_gloop(Vector3(6, 0.1, 14))
 		await _place(Vector3(4.4, 0.05, 14))
 		_tap("attack")
 		await _frames(12)
-		_check("%s hits with the staff, no mana needed" % mage.name, blob.health == 2, blob.health)
-		blob.free()
-	var far := await _held_blob(Vector3(8, 0.1, 14))
-	var behind := await _held_blob(Vector3(2.6, 0.1, 14))
+		_check("%s hits with the staff, no mana needed" % mage.name, gloop.health == 2, gloop.health)
+		gloop.free()
+	var far := await _held_gloop(Vector3(8, 0.1, 14))
+	var behind := await _held_gloop(Vector3(2.6, 0.1, 14))
 	await _place(Vector3(4.4, 0.05, 14))
 	_tap("attack")
 	await _frames(12)
@@ -91,17 +91,17 @@ func _test_dash() -> void:
 		ember.global_position.y)
 	await _frames(60)
 
-	var blob := await _held_blob(Vector3(4, 0.1, 14))
+	var gloop := await _held_gloop(Vector3(4, 0.1, 14))
 	await _place(Vector3(1.8, 0.05, 14))
 	var health := party.health
 	Input.action_press("move_forward")
 	await _frames(2)
 	_tap("ability")
 	await _frames(5)
-	_check("dash scorches a blob", blob.health == 2, blob.health)
+	_check("dash scorches a blob", gloop.health == 2, gloop.health)
 	_check("nothing hurts Ember during it", party.health == health, party.health)
 	Input.action_release("move_forward")
-	blob.free()
+	gloop.free()
 
 	await _frames(60)
 	var web: Burnable = arena.get_node("Web")
@@ -116,12 +116,12 @@ func _test_dash() -> void:
 		ember.global_position.x)
 
 
-## A blob rooted in place, so only the attack is tested.
-func _held_blob(at: Vector3) -> Blob:
-	var blob := await _blob_at(at)
-	blob.snare(30.0)
-	blob._touch_left = 30.0
-	return blob
+## A gloop rooted in place, so only the attack is tested.
+func _held_gloop(at: Vector3) -> Gloop:
+	var gloop := await _gloop_at(at)
+	gloop.snare(30.0)
+	gloop._wait_left = 30.0
+	return gloop
 
 
 func _place(at: Vector3) -> void:
@@ -129,12 +129,12 @@ func _place(at: Vector3) -> void:
 	await _frames(8)
 
 
-func _blob_at(at: Vector3) -> Blob:
-	var blob: Blob = load("res://enemies/blob.tscn").instantiate()
-	blob.position = at
-	arena.add_child(blob)
+func _gloop_at(at: Vector3) -> Gloop:
+	var gloop: Gloop = load("res://enemies/gloop/gloop.tscn").instantiate()
+	gloop.position = at
+	arena.add_child(gloop)
 	await _frames(3)
-	return blob
+	return gloop
 
 
 func _walk(target: Vector3, limit: int) -> void:

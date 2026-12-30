@@ -1,0 +1,13 @@
+[gd_resource type="SphereMesh" format=3]
+
+[sub_resource type="StandardMaterial3D" id="look"]
+shading_mode = 0
+albedo_color = Color(1.9, 0.45, 1.1, 1)
+roughness = 0.2
+
+[resource]
+material = SubResource("look")
+radius = 0.022
+height = 0.044
+radial_segments = 10
+rings = 5

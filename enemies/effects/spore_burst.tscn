@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://combat/burst.gd" id="1"]
+[ext_resource type="Mesh" path="res://enemies/effects/cloud_mesh.tres" id="cloud"]
+[ext_resource type="Mesh" path="res://enemies/effects/stray_mesh.tres" id="stray"]
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 0.35), 0.0, 6.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.4, 0.0, 0, 0]
+point_count = 3
+
+[node name="SporeBurst" type="Node3D"]
+script = ExtResource("1")
+lasts = 1.1
+
+[node name="Cloud" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 22
+lifetime = 0.75
+one_shot = true
+explosiveness = 0.95
+mesh = ExtResource("cloud")
+scale_amount_curve = SubResource("shrink")
+direction = Vector3(0, 1, 0)
+emission_shape = 1
+emission_sphere_radius = 0.25
+initial_velocity_min = 1.2
+initial_velocity_max = 3.4
+damping_min = 4
+damping_max = 6
+gravity = Vector3(0, 0.6, 0)
+spread = 95
+scale_amount_min = 0.9
+scale_amount_max = 2.0
+
+[node name="Motes" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 20
+lifetime = 1.0
+one_shot = true
+explosiveness = 0.95
+mesh = ExtResource("stray")
+scale_amount_curve = SubResource("shrink")
+direction = Vector3(0, 1, 0)
+emission_shape = 1
+emission_sphere_radius = 0.25
+initial_velocity_min = 1.5
+initial_velocity_max = 4
+damping_min = 3
+damping_max = 5
+gravity = Vector3(0, -1, 0)
+spread = 180
+scale_amount_min = 0.6
+scale_amount_max = 1.5
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.35, 0.65, 1)
+light_energy = 3
+omni_range = 4.0

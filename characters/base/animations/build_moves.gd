@@ -6,6 +6,7 @@ extends SceneTree
 ## Positive X leans forward (or swings an arm or leg back), Y turns left, Z leans right.
 ## A bone name ending in "!" is turned relative to the world instead of to its parent.
 ## "feet" is how high the lowest foot is, so the hips always sit at the right height.
+## "hip_height" sets the hips instead, for a mage who isn't on their feet: 1 is standing.
 ##
 ## A mage with a different build extends this script, points it at their own model and overrides
 ## the poses that should differ. See characters/thicket/build_thicket_moves.gd.
@@ -41,6 +42,8 @@ func _add_moves(library: AnimationLibrary) -> void:
 	library.add_animation(&"rise", _make(0.5, true, 6, _rise))
 	library.add_animation(&"fall", _make(0.4, true, 8, _fall))
 	library.add_animation(&"dash", _make(0.3, true, 6, _dash))
+	library.add_animation(&"dodge", _make(0.42, false, 22, _dodge))
+	library.add_animation(&"backstep", _make(0.42, false, 12, _backstep))
 	library.add_animation(&"land", _from_keys(0.28, {0.0: _crouch(1.0), 0.07: _crouch(0.85), 0.28: _stand()}))
 	library.add_animation(&"swing_1", _swing(0.08, 0.3, _right_side(), _across(0.0), _left_side()))
 	library.add_animation(&"swing_2", _swing(0.08, 0.3, _left_side(), _across(1.0), _far_right()))
@@ -141,6 +144,38 @@ func _dash(t: float) -> Dictionary:
 		"thigh_R": Vector3(18, 0, 0), "shin_R": Vector3(26, 0, 0), "foot_R": Vector3(44, 0, 0),
 		"scarf_1": Vector3(-24 + 8 * flap, 0, 0), "scarf_2": Vector3(-10 + 16 * flap, 0, 0),
 	}
+
+
+## A shoulder roll, tucked tight.
+func _dodge(t: float) -> Dictionary:
+	return _roll(t, 0.4)
+
+
+## Head over heels once. Low is how high the hips are in the middle of it.
+func _roll(t: float, low: float) -> Dictionary:
+	var tuck := smoothstep(0.0, 0.2, t) * (1.0 - smoothstep(0.6, 0.92, t))
+	# The hips stay down until the feet are back under them.
+	var down := smoothstep(0.0, 0.25, t) * (1.0 - smoothstep(0.74, 1.0, t))
+	return {
+		"hip_height": lerpf(0.92, low, down),
+		"hips": Vector3(360.0 * smoothstep(-0.1, 0.86, t), 0, -14 * tuck),
+		"spine": Vector3(8 + 34 * tuck, 0, 0), "chest": Vector3(4 + 30 * tuck, 0, 0), "head": Vector3(38 * tuck, 0, 0),
+		"upper_arm_L": Vector3(-62 * tuck, 0, 8), "forearm_L": Vector3(-46 * tuck, 0, 0),
+		"upper_arm_R": Vector3(-58 * tuck, 0, -10), "forearm_R": Vector3(-30 * tuck, 0, 0), "hand_R!": Vector3(90, -90, 0),
+		"thigh_L": Vector3(-20 - 60 * down - 38 * tuck, 0, 4), "shin_L": Vector3(24 + 80 * down + 20 * tuck, 0, 0),
+		"thigh_R": Vector3(8 - 70 * down - 42 * tuck, 0, -4), "shin_R": Vector3(20 + 72 * down + 20 * tuck, 0, 0),
+	}
+
+
+## A quick hop back, eyes still front.
+func _backstep(t: float) -> Dictionary:
+	var up := sin(PI * minf(t * 1.15, 1.0))
+	return _add(_stand(), {
+		"feet": 0.3 * up, "hips": Vector3(12, 0, 0) * up, "spine": Vector3(8, 0, 0) * up, "chest": Vector3(4, 0, 0) * up,
+		"upper_arm_L": Vector3(-34, 0, 30) * up, "upper_arm_R": Vector3(-26, 0, -26) * up, "hand_R!": Vector3(14, 0, 14) * up,
+		"thigh_L": Vector3(-46, 0, 4) * up, "shin_L": Vector3(34, 0, 0) * up,
+		"thigh_R": Vector3(-8, 0, -4) * up, "shin_R": Vector3(46, 0, 0) * up,
+	})
 
 
 func _crouch(depth: float) -> Dictionary:
@@ -308,6 +343,8 @@ func _key(animation: Animation, time: float, pose: Dictionary) -> void:
 	var at := _skeleton.get_bone_rest(hips).origin
 	if pose.has("feet"):
 		at.y += pose.feet - _lowest_foot(placed)
+	elif pose.has("hip_height"):
+		at.y *= pose.hip_height
 	animation.position_track_insert_key(_skeleton.get_bone_count(), time, at)
 
 

@@ -67,7 +67,7 @@ func _strike() -> void:
 	var hit := false
 	for target: Node3D in get_tree().get_nodes_in_group("damageable"):
 		var offset := target.global_position - mage.global_position
-		if absf(offset.y) > 1.5 or (target is Blob and target.is_charmed()):
+		if absf(offset.y) > 1.5 or (target is Enemy and target.is_charmed()):
 			continue
 		offset.y = 0.0
 		if offset.length() > _step.reach or facing.angle_to(offset) > deg_to_rad(_step.half_angle_degrees):

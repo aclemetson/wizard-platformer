@@ -103,6 +103,24 @@ func _dash(t: float) -> Dictionary:
 	return pose
 
 
+## A cartwheel, because walking would be dull.
+func _dodge(t: float) -> Dictionary:
+	var open := smoothstep(0.0, 0.2, t) * (1.0 - smoothstep(0.78, 1.0, t))
+	var turn := 360.0 * smoothstep(0.0, 0.95, t)
+	return {
+		# Highest upside down, standing on the hands.
+		"hip_height": 0.94 + 0.26 * (1.0 - cos(deg_to_rad(turn))),
+		"hips": Vector3(0, 90 * open, turn),
+		"spine": Vector3(-6 * open, 0, 0), "chest": Vector3(-6 * open, 0, 0), "head": Vector3(-14 * open, 0, 0),
+		"upper_arm_L": Vector3(0, 0, 125) * open, "forearm_L": Vector3(-4, 0, 0),
+		"upper_arm_R": Vector3(0, 0, -125) * open, "hand_R": Vector3(0, 0, -30) * open,
+		"thigh_L": Vector3(-10 * (1.0 - open), 0, 52 * open), "shin_L": Vector3(12 * (1.0 - open), 0, 0),
+		"thigh_R": Vector3(0, 0, -52 * open), "shin_R": Vector3(8 * (1.0 - open), 0, 0),
+		"foot_L": Vector3(34 * open, 0, 0), "foot_R": Vector3(34 * open, 0, 0),
+		"stream": 30.0 * open, "flap": 10.0 * sin(t * TAU),
+	}
+
+
 ## A word in the moth's ear...
 func _whisper() -> Dictionary:
 	return _add(_stand(), {
