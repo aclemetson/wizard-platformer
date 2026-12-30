@@ -30,6 +30,8 @@ extends CharacterBody3D
 var _coyote_left := 0.0
 var _buffer_left := 0.0
 var _can_cut_jump := false
+# Kept here rather than read from is_on_floor(), which goes stale while a mage is out of play.
+var _grounded := false
 
 @onready var visual: Node3D = $Visual
 
@@ -38,6 +40,7 @@ func _physics_process(delta: float) -> void:
 	_update_vertical(delta)
 	_update_horizontal(delta)
 	move_and_slide()
+	_grounded = is_on_floor()
 
 
 ## Puts the mage at a position with no leftover momentum.
@@ -46,6 +49,31 @@ func teleport(to: Vector3) -> void:
 	velocity = Vector3.ZERO
 	_coyote_left = 0.0
 	_buffer_left = 0.0
+	_can_cut_jump = false
+	_grounded = false
+	reset_physics_interpolation()
+
+
+func enter_play() -> void:
+	process_mode = Node.PROCESS_MODE_INHERIT
+	show()
+
+
+## Hides the mage and stops it entirely. Disabling processing also removes its collision.
+func leave_play() -> void:
+	hide()
+	process_mode = Node.PROCESS_MODE_DISABLED
+
+
+## Carries on from another mage's exact movement state, so a switch works mid-jump.
+func copy_motion(from: Mage) -> void:
+	global_position = from.global_position
+	velocity = from.velocity
+	visual.rotation = from.visual.rotation
+	_coyote_left = from._coyote_left
+	_buffer_left = from._buffer_left
+	_can_cut_jump = from._can_cut_jump
+	_grounded = from._grounded
 	reset_physics_interpolation()
 
 
@@ -60,8 +88,7 @@ func face(direction: Vector3) -> void:
 
 
 func _update_vertical(delta: float) -> void:
-	var grounded := is_on_floor()
-	_coyote_left = coyote_time if grounded else _coyote_left - delta
+	_coyote_left = coyote_time if _grounded else _coyote_left - delta
 	if is_active and Input.is_action_just_pressed("jump"):
 		_buffer_left = jump_buffer_time
 	else:
@@ -74,7 +101,7 @@ func _update_vertical(delta: float) -> void:
 		_can_cut_jump = true
 		return
 
-	if grounded:
+	if _grounded:
 		return
 	if _can_cut_jump and velocity.y > 0.0 and not (is_active and Input.is_action_pressed("jump")):
 		velocity.y *= jump_cut
@@ -87,7 +114,7 @@ func _update_vertical(delta: float) -> void:
 func _update_horizontal(delta: float) -> void:
 	var direction := _input_direction()
 	var rate := air_acceleration
-	if is_on_floor():
+	if _grounded:
 		rate = ground_deceleration if direction.is_zero_approx() else ground_acceleration
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 	horizontal = horizontal.move_toward(direction * run_speed, rate * delta)

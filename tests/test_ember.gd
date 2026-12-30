@@ -19,7 +19,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	ember = arena.get_node("Ember")
+	ember = arena.get_node("Party/Ember")
 	rig = arena.get_node("CameraRig")
 	web = arena.get_node("Web")
 	arena.get_node("TrainingDummy").damaged.connect(func(_amount: int) -> void: hits += 1)
