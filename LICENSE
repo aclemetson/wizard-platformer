@@ -1,0 +1,38 @@
+Copyright (c) 2026 Anthony Clemetson. All rights reserved.
+
+SOURCE-AVAILABLE LICENSE
+
+This repository (the source code, data, art, audio, documentation and every
+other file in it, together "the Software") is published so that it can be
+read and evaluated. It is not open source.
+
+You MAY:
+  - view and read the Software on GitHub or in a local clone;
+  - clone or download it to your own machine to review, build and run it
+    for personal evaluation (for example, as part of reviewing the author's
+    work);
+  - quote short excerpts in a review, discussion or reference, with
+    attribution and a link back to this repository.
+
+You may NOT, without prior written permission from the copyright holder:
+  - copy, modify, merge or adapt the Software, or any substantial part of it,
+    into another product or project;
+  - distribute, sublicense, publish or sell the Software, a build of it, or a
+    derivative of it, in source or binary form, including through any app
+    store;
+  - use the Software, its name or its assets in a commercial product or
+    service.
+
+Third-party packages, plugins and assets included in this repository remain
+under their own licenses. This license does not cover them.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+For permission requests, open an issue or contact the author through GitHub
+(https://github.com/aclemetson).
