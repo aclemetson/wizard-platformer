@@ -4,6 +4,7 @@ extends CharacterBody3D
 
 ## Something hurt this mage. The party decides whether it counts.
 signal hit(amount: int, knockback: Vector3)
+signal healed(amount: int)
 
 @export_group("Run")
 @export var run_speed := 7.0
@@ -91,6 +92,10 @@ func copy_motion(from: Mage) -> void:
 
 func take_damage(amount: int, knockback := Vector3.ZERO) -> void:
 	hit.emit(amount, knockback)
+
+
+func heal(amount: int) -> void:
+	healed.emit(amount)
 
 
 func knock_back(push: Vector3) -> void:

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://characters/base/mage.tscn" id="1"]
-[ext_resource type="Script" path="res://combat/grow_caster.gd" id="2"]
+[ext_resource type="Script" path="res://combat/patch_caster.gd" id="2"]
 [ext_resource type="Script" path="res://combat/snare_caster.gd" id="3"]
 [ext_resource type="PackedScene" path="res://combat/root_snare.tscn" id="4"]
 
@@ -34,6 +34,8 @@ mesh = SubResource("bush")
 [node name="GrowCaster" type="Node" parent="." node_paths=PackedStringArray("mage")]
 script = ExtResource("2")
 mage = NodePath("..")
+group = &"growable"
+method = &"grow"
 
 [node name="SnareCaster" type="Node" parent="." node_paths=PackedStringArray("mage")]
 script = ExtResource("3")

@@ -21,11 +21,11 @@ func _run() -> void:
 	party = arena.get_node("Party")
 	rig = arena.get_node("CameraRig")
 	await _frames(60)
-	_check("blobs leave a distant player alone", _blobs().size() == 3 and _farthest_from_home() < 0.4,
+	_check("blobs leave a distant player alone", _blobs().size() == 4 and _farthest_from_home() < 0.4,
 		_farthest_from_home())
 
 	# Keep one blob for the one-on-one checks.
-	for spawn_name: String in ["BlobSpawn2", "BlobSpawn3"]:
+	for spawn_name: String in ["BlobSpawn2", "BlobSpawn3", "GuardSpawn"]:
 		arena.get_node(spawn_name).free()
 	await _test_touch()
 	await _test_defeat()
