@@ -72,13 +72,13 @@ func _test_fireball() -> void:
 	var blob := await _fresh_blob()
 	var deaths := [0]
 	blob.died.connect(func() -> void: deaths[0] += 1)
-	for shot in 3:
+	for shot in 2:
 		await _face_from(blob, 6.0)
-		_tap("attack")
+		_tap("special")
 		await _frames(30)
 		if shot == 0:
-			_check("fireball hurts a blob", blob.health == 2, blob.health)
-	_check("three fireballs beat it", deaths[0] == 1, deaths[0])
+			_check("fireball hurts a blob", blob.health == 1, blob.health)
+	_check("two fireballs beat it", deaths[0] == 1, deaths[0])
 	await _place(Vector3(0, 0.05, 6))
 	await _frames(420)
 	_check("a new one appears later", _blobs().size() == 1, _blobs().size())
@@ -88,7 +88,7 @@ func _test_snare() -> void:
 	party.switch_to(party.get_node("Thicket"))
 	var blob := await _fresh_blob()
 	await _face_from(blob, 6.0)
-	_tap("attack")
+	_tap("special")
 	await _frames(12)
 	_check("roots hurt it", blob.health == 2, blob.health)
 	var held_at := blob.global_position
@@ -117,7 +117,7 @@ func _test_charm() -> void:
 	arena.add_child(rival)
 	var health_before := party.health
 	await _face_from(ally, 5.0)
-	_tap("attack")
+	_tap("special")
 	await _until(ally.is_charmed, 60)
 	_check("bolt charms a blob", ally.is_charmed() and ally.health == 3, ally.health)
 	await _until(func() -> bool: return rival.health < 3, 240)

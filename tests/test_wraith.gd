@@ -1,19 +1,12 @@
 extends SceneTree
-## Plays Wraith's puzzle: a decoy holds one pressure plate while Wraith stands on the other.
+## Checks Wraith's gliding decoy and swap, and crosses the wide gap with it.
 ## Run: godot --headless --fixed-fps 60 --path . --script res://tests/test_wraith.gd
 
 const ARENA := preload("res://world/arena.tscn")
-const LEFT := Vector3(12, 0.05, -7)
-const RIGHT := Vector3(18, 0.05, -7)
-const OPEN_FLOOR := Vector3(14, 0.05, 14)
 
 var arena: Node3D
 var party: Party
-var wraith: Mage
 var rig: CameraRig
-var left: PressurePlate
-var right: PressurePlate
-var door: PlateDoor
 var crystals := 0
 var failures := 0
 
@@ -26,96 +19,135 @@ func _initialize() -> void:
 
 func _run() -> void:
 	party = arena.get_node("Party")
-	wraith = party.get_node("Wraith")
 	rig = arena.get_node("CameraRig")
-	left = arena.get_node("PlateLeft")
-	right = arena.get_node("PlateRight")
-	door = arena.get_node("PlateDoor")
-	arena.get_node("PlateCrystal").collected.connect(func() -> void: crystals += 1)
+	arena.get_node("FarCrystal").collected.connect(func() -> void: crystals += 1)
 	await _frames(10)
-
-	await _test_one_mage_is_not_enough()
-	party.switch_to(wraith)
-	await _test_decoy_basics()
-	await _test_puzzle()
-	await _test_decoy_cannot_collect()
-
+	party.switch_to(party.get_node("Wraith"))
+	await _test_decoy()
+	await _test_limits()
+	await _test_gap()
 	print("FAILED: %d" % failures if failures else "ALL PASSED")
 	quit(1 if failures else 0)
 
 
-func _test_one_mage_is_not_enough() -> void:
-	await _place(LEFT)
-	_check("plate goes down under a mage", left.pressed and not right.pressed, "")
-	_tap("ability")
-	await _walk_to(RIGHT)
-	_check("plate comes back up", right.pressed and not left.pressed, "")
-	party.switch_to(party.get_node("Thicket"))
-	await _frames(10)
-	_check("running and switching can't open the door", not door.is_open, "")
-
-
-func _test_decoy_basics() -> void:
-	await _place(OPEN_FLOOR)
-	var caster: DecoyCaster = wraith.get_node("DecoyCaster")
-	_tap("ability")
-	await _frames(2)
-	_check("decoy appears on the spot", _decoys().size() == 1 \
-		and _decoys()[0].global_position.distance_to(wraith.global_position) < 0.1, _decoys().size())
-	_check("decoy costs mana", wraith.mana.current == 100.0 - caster.mana_cost, wraith.mana.current)
-	await _walk_to(OPEN_FLOOR + Vector3(-3, 0, 0))
-	_check("Wraith walks out of it freely", wraith.global_position.x < 11.5, wraith.global_position)
-	wraith.visual.hide()
+func _test_decoy() -> void:
+	var wraith := party.active
+	await _place(Vector3(-2, 0.05, 16))
+	rig.rotation.y = -PI / 2.0
+	wraith.visual.hide() # As if mid-blink after a hit.
 	_tap("ability")
 	await _frames(3)
-	_check("a new decoy replaces the old", _decoys().size() == 1, _decoys().size())
-	_check("decoy made mid-blink is visible", _decoys()[0].get_node("Visual").visible, "")
 	wraith.visual.show()
-	await _frames(500)
-	_check("decoy fades in time", _decoys().is_empty(), _decoys().size())
-
-
-func _test_puzzle() -> void:
-	await _place(LEFT)
+	_check("decoy appears and costs mana", _decoys().size() == 1 and wraith.mana.current == 70.0,
+		wraith.mana.current)
+	_check("decoy made mid-blink is visible", _decoys()[0].get_node("Visual").visible, "")
+	await _frames(100)
+	var reached: Vector3 = _decoys()[0].global_position
+	_check("it glides 13 m and hovers", absf(reached.x - 11.0) < 0.5 and absf(reached.y) < 0.2, reached)
 	_tap("ability")
 	await _frames(3)
-	await _walk_to(RIGHT)
-	_check("decoy holds the plate and the door opens", left.pressed and door.is_open, "")
-	await _frames(600)
-	_check("door stays open after the decoy fades", _decoys().is_empty() and door.position.y < -4.0,
-		door.position.y)
-	await _walk_to(Vector3(15, 0, -9))
+	_check("second press swaps places", wraith.global_position.distance_to(reached) < 0.2 \
+		and _decoys()[0].global_position.distance_to(Vector3(-2, 0, 16)) < 0.2, wraith.global_position)
+	await _frames(200)
+	_check("the one left behind fades", _decoys().is_empty(), _decoys().size())
+	_tap("ability")
+	await _frames(520)
+	_check("an unused decoy fades too", _decoys().is_empty(), _decoys().size())
 
 
-func _test_decoy_cannot_collect() -> void:
-	var decoy: Decoy = load("res://combat/decoy.tscn").instantiate()
-	decoy.position = Vector3(15, 0.05, -15)
-	arena.add_child(decoy)
+func _test_limits() -> void:
+	var wraith := party.active
+	wraith.mana.current = 100.0
+	await _place(Vector3(12, 0.05, -4))
+	rig.rotation.y = 0.0
+	_tap("ability")
 	await _frames(20)
-	_check("decoy can't take the crystal", crystals == 0, crystals)
-	await _walk_to(Vector3(15, 0, -15))
-	_check("Wraith walks in and takes it", crystals == 1, crystals)
-
-
-func _walk_to(target: Vector3) -> void:
-	for i in 180:
-		var offset := target - party.active.global_position
-		rig.rotation.y = atan2(-offset.x, -offset.z)
-		if Vector2(offset.x, offset.z).length() < 0.4:
-			break
-		Input.action_press("move_forward")
-		await physics_frame
-	Input.action_release("move_forward")
-	await _frames(12)
-
-
-func _place(at: Vector3) -> void:
-	party.active.teleport(at)
+	_check("weighs nothing on a plate", not arena.get_node("PlateLeft").pressed, "")
+	for decoy in _decoys():
+		decoy.free()
+	Input.action_press("jump")
 	await _frames(10)
+	Input.action_release("jump")
+	_tap("ability")
+	await _frames(3)
+	_check("can't be sent from mid-air", _decoys().is_empty(), _decoys().size())
+	await _frames(60)
+
+	wraith.mana.current = 100.0
+	await _place(Vector3(-19, 0.05, 14))
+	rig.rotation.y = PI / 2.0
+	_tap("ability")
+	await _frames(100)
+	_check("corruption dispels it", _decoys().is_empty(), _decoys().size())
+	await _place(Vector3(22, 0.05, 14))
+	rig.rotation.y = -PI / 2.0
+	_tap("ability")
+	await _frames(100)
+	_check("ghost wall stops it", _decoys()[0].global_position.x < 25.0, _decoys()[0].global_position)
+	for decoy in _decoys():
+		decoy.free()
+
+
+func _test_gap() -> void:
+	# Ember's best try: run, jump at the edge, dash at the top.
+	party.switch_to(party.get_node("Ember"))
+	await _place(Vector3(0, 0.05, -14))
+	rig.rotation.y = 0.0
+	Input.action_press("move_forward")
+	await _until(func() -> bool: return party.active.global_position.z < -19.8, 120)
+	Input.action_press("jump")
+	await _frames(26)
+	_tap("ability")
+	var furthest := 0.0
+	for i in 60:
+		await physics_frame
+		if party.active.global_position.y > -0.5:
+			furthest = minf(furthest, party.active.global_position.z)
+	Input.action_release("jump")
+	Input.action_release("move_forward")
+	_check("gap is too wide for Ember's jump and dash", furthest > -30.4 and furthest < -26.0, furthest)
+
+	await _frames(90)
+	party.switch_to(party.get_node("Wraith"))
+	party.active.mana.current = 100.0
+	await _place(Vector3(0, 0.05, -19.3))
+	rig.rotation.y = 0.0
+	_tap("ability")
+	await _frames(95)
+	_tap("ability")
+	await _frames(20)
+	_check("Wraith swaps across", party.active.global_position.z < -31.0 and party.active.is_on_floor(),
+		party.active.global_position)
+	await _walk(Vector3(0, 0, -36), 90)
+	_check("and takes the crystal", crystals == 1, party.active.global_position)
 
 
 func _decoys() -> Array[Node]:
 	return arena.find_children("*", "Decoy", true, false)
+
+
+func _place(at: Vector3) -> void:
+	party.active.teleport(at)
+	await _frames(8)
+
+
+func _walk(target: Vector3, limit: int) -> void:
+	for i in limit:
+		var offset := target - party.active.global_position
+		rig.rotation.y = atan2(-offset.x, -offset.z)
+		if Vector2(offset.x, offset.z).length() < 0.3:
+			break
+		Input.action_press("move_forward")
+		await physics_frame
+	Input.action_release("move_forward")
+	await _frames(10)
+
+
+func _until(condition: Callable, limit: int) -> void:
+	for i in limit:
+		if condition.call():
+			return
+		await physics_frame
 
 
 func _tap(action: StringName) -> void:
