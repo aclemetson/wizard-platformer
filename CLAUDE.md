@@ -18,6 +18,7 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 - Abilities find what they affect through groups (`damageable`, `burnable`, `growable`), so any mage's ability can work on any object.
 - The camera rig lives in the level, not in a mage. `party.gd` holds the mages; `Party.active` is the only one in the world, the rest are hidden and disabled.
 - `damageable` objects have `take_damage(amount)`, `burnable` ones have `burn()`, `growable` ones have `grow()`. An optional `AimPoint` child tells aim assist where to shoot.
+- Mage meshes are on render layer 2, so the landing shadow decal skips them.
 - Physics layers: 1 world, 2 mages, 3 props (mages and fireballs hit them, the camera passes through).
 - Primitives only until the core loop is fun.
 - Commit the `.uid` files Godot generates.

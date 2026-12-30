@@ -4,7 +4,7 @@ extends SceneTree
 
 const ARENA := preload("res://world/arena.tscn")
 const PATCH := Vector3(-14, 0, -9.4)
-const BESIDE_PATCH := Vector3(-11.7, 0.05, -8.9)
+const BESIDE_PATCH := Vector3(-10.4, 0.05, -6.6)
 
 var arena: Node3D
 var party: Party
@@ -51,6 +51,7 @@ func _run() -> void:
 		party.active.global_position.distance_to(PATCH + Vector3(0.6, 0, -0.3)) < 0.05,
 		party.active.global_position)
 
+	await _test_jump_through_leaf()
 	_check("Thicket climbs to the ledge", await _climb(), party.active.global_position)
 	await _steer(Vector3(-14, 5, -16), 60)
 	_check("web stops Thicket at the top", crystals == 0 and party.active.global_position.z > -13.4,
@@ -79,27 +80,38 @@ func _climb() -> bool:
 		if not await _jump_to(leaf.global_position):
 			print("      missed ", leaf.name, " at ", party.active.global_position)
 			return false
-	return await _jump_to(Vector3(-14, 5, -12))
+	return await _jump_to(Vector3(-15, 5, -12))
 
 
+## Plays like a person: full stick toward the target from the moment of the jump, let go over it.
 func _jump_to(target: Vector3) -> bool:
 	var mage := party.active
 	Input.action_press("jump")
-	await _frames(3)
 	for i in 80:
 		var offset := target - mage.global_position
 		rig.rotation.y = atan2(-offset.x, -offset.z)
-		var near := Vector2(offset.x, offset.z).length() < 0.25
-		if mage.global_position.y > target.y - 0.1 and not near:
+		if Vector2(offset.x, offset.z).length() > 0.6:
 			Input.action_press("move_forward")
 		else:
 			Input.action_release("move_forward")
 		await physics_frame
-		if mage.is_on_floor():
+		if i > 3 and mage.is_on_floor():
 			break
 	_release()
 	await _frames(12)
 	return mage.is_on_floor() and absf(mage.global_position.y - target.y) < 0.1
+
+
+func _test_jump_through_leaf() -> void:
+	var leaf: Node3D = patch.get_node("Leaves/Leaf1")
+	await _place(Vector3(leaf.global_position.x, 0.05, leaf.global_position.z))
+	Input.action_press("jump")
+	await _frames(60)
+	_release()
+	var mage := party.active
+	_check("jumping from under a leaf lands on it",
+		mage.is_on_floor() and absf(mage.global_position.y - leaf.global_position.y) < 0.05,
+		mage.global_position)
 
 
 func _steer(target: Vector3, frames: int) -> void:
