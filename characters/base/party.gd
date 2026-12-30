@@ -1,14 +1,24 @@
 class_name Party
 extends Node3D
 ## Holds the playable mages as children. One is in the world at a time; switching swaps in
-## the next one on the spot, in child order.
+## the next one on the spot, in child order. They share one health bar.
 
 signal switched(mage: Mage)
+signal health_changed(health: int)
+## Health ran out.
+signal defeated
 
 @export var camera_rig: CameraRig
+@export var max_health := 5
+## Seconds after a hit when nothing else can hurt.
+@export var safe_time := 1.2
 
 var active: Mage
 var mages: Array[Mage] = []
+
+var _safe_left := 0.0
+
+@onready var health := max_health
 
 
 func _ready() -> void:
@@ -16,9 +26,16 @@ func _ready() -> void:
 		if child is Mage:
 			mages.append(child)
 			child.leave_play()
+			child.hit.connect(_on_hit)
 	active = mages[0]
 	active.enter_play()
 	camera_rig.target = active
+
+
+func _physics_process(delta: float) -> void:
+	if _safe_left > 0.0:
+		_safe_left -= delta
+		active.visual.visible = _safe_left <= 0.0 or fmod(_safe_left, 0.2) < 0.12
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -40,5 +57,24 @@ func switch_to(mage: Mage) -> void:
 	active.enter_play()
 	active.copy_motion(previous)
 	previous.leave_play()
+	previous.visual.show()
 	camera_rig.target = active
 	switched.emit(active)
+
+
+func restore_health() -> void:
+	health = max_health
+	health_changed.emit(health)
+
+
+func _on_hit(amount: int, knockback: Vector3) -> void:
+	if _safe_left > 0.0:
+		return
+	_safe_left = safe_time
+	health = maxi(health - amount, 0)
+	health_changed.emit(health)
+	HitPause.play(get_tree())
+	if health == 0:
+		defeated.emit()
+	else:
+		active.knock_back(knockback)

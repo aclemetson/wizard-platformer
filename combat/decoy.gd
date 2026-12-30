@@ -34,6 +34,7 @@ func copy_look(visual: Node3D) -> void:
 	_ghost.emission_enabled = true
 	_ghost.emission = Color(0.35, 0.15, 0.6)
 	var copy: Node3D = visual.duplicate()
+	copy.show() # The mage may be mid-blink after a hit.
 	for mesh: MeshInstance3D in copy.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = _ghost
 	add_child(copy)

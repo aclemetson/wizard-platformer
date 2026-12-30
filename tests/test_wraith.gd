@@ -65,9 +65,12 @@ func _test_decoy_basics() -> void:
 	_check("decoy costs mana", wraith.mana.current == 100.0 - caster.mana_cost, wraith.mana.current)
 	await _walk_to(OPEN_FLOOR + Vector3(-3, 0, 0))
 	_check("Wraith walks out of it freely", wraith.global_position.x < 11.5, wraith.global_position)
+	wraith.visual.hide()
 	_tap("ability")
 	await _frames(3)
 	_check("a new decoy replaces the old", _decoys().size() == 1, _decoys().size())
+	_check("decoy made mid-blink is visible", _decoys()[0].get_node("Visual").visible, "")
+	wraith.visual.show()
 	await _frames(500)
 	_check("decoy fades in time", _decoys().is_empty(), _decoys().size())
 

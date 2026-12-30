@@ -10,16 +10,10 @@ const FALL_GRAVITY := 30.0
 @export var return_speed := 3.0
 
 var _tilt: Tween
-var _flash: Tween
 var _idle_time := 0.0
-var _flash_material := StandardMaterial3D.new()
 
 @onready var _home := global_position
 @onready var _visual: Node3D = $Visual
-
-
-func _ready() -> void:
-	_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 
 
 func _physics_process(delta: float) -> void:
@@ -37,7 +31,7 @@ func take_damage(amount: int, knockback := Vector3.ZERO) -> void:
 	_idle_time = 0.0
 	velocity = knockback
 	_lean_away(knockback)
-	_flash_white()
+	HitFlash.play(_visual)
 	damaged.emit(amount)
 
 
@@ -52,16 +46,3 @@ func _lean_away(push: Vector3) -> void:
 	_tilt.tween_property(_visual, "quaternion", Quaternion.IDENTITY, 0.7).set_trans(
 		Tween.TRANS_ELASTIC
 	).set_ease(Tween.EASE_OUT)
-
-
-func _flash_white() -> void:
-	if _flash:
-		_flash.kill()
-	_set_overlay(_flash_material)
-	_flash = create_tween()
-	_flash.tween_callback(_set_overlay.bind(null)).set_delay(0.08)
-
-
-func _set_overlay(material: Material) -> void:
-	for mesh: MeshInstance3D in _visual.get_children():
-		mesh.material_overlay = material

@@ -51,7 +51,7 @@ func _test_hit() -> void:
 
 
 func _test_mana() -> void:
-	var caster: FireballCaster = ember.get_node("FireballCaster")
+	var caster: AttackCaster = ember.get_node("FireballCaster")
 	var refusals := [0]
 	ember.mana.refused.connect(func() -> void: refusals[0] += 1)
 	_check("mana starts full", ember.mana.current == ember.mana.maximum, ember.mana.current)
