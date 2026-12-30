@@ -4,6 +4,8 @@ extends Node3D
 @export var trunk_count := 46
 @export var blade_count := 9000
 @export var random_seed := 7
+## Radius kept free of trunks.
+@export var clearing := 4.8
 
 var _random := RandomNumberGenerator.new()
 
@@ -15,18 +17,18 @@ func _ready() -> void:
 	trunk.bottom_radius = 0.26
 	trunk.height = 9.0
 	trunk.radial_segments = 10
-	_scatter(trunk, Color(0.045, 0.05, 0.045), trunk_count, 4.8, 17.0, func(at: Vector3) -> Transform3D:
+	_scatter(trunk, Color(0.045, 0.05, 0.045), trunk_count, clearing, clearing + 12.2, func(at: Vector3) -> Transform3D:
 		var lean := Basis.from_euler(Vector3(_random.randf_range(-0.06, 0.06), 0, _random.randf_range(-0.08, 0.08)))
 		var girth := _random.randf_range(0.7, 1.7)
 		return Transform3D(lean.scaled(Vector3(girth, 1, girth)), at + Vector3.UP * 4.0))
 	var bush := SphereMesh.new()
 	bush.radial_segments = 16
 	bush.rings = 8
-	_scatter(bush, Color(0.05, 0.08, 0.03), 40, 4.0, 11.0, func(at: Vector3) -> Transform3D:
+	_scatter(bush, Color(0.05, 0.08, 0.03), 40, clearing - 0.8, clearing + 6.2, func(at: Vector3) -> Transform3D:
 		return Transform3D(Basis.from_scale(Vector3(_random.randf_range(1, 2.4), _random.randf_range(0.5, 1.3), 1.2)), at))
 	var blade := PrismMesh.new()
 	blade.size = Vector3(0.012, 0.1, 0.002)
-	_scatter(blade, Color(0.11, 0.16, 0.05), blade_count, 0.25, 6.0, func(at: Vector3) -> Transform3D:
+	_scatter(blade, Color(0.11, 0.16, 0.05), blade_count, 0.25, clearing + 1.2, func(at: Vector3) -> Transform3D:
 		var turn := Basis.from_euler(Vector3(_random.randf_range(-0.4, 0.4), _random.randf_range(0, TAU), 0))
 		return Transform3D(turn.scaled(Vector3(1, _random.randf_range(0.5, 1.3), 1)), at + Vector3.UP * 0.04))
 	var spark := SphereMesh.new()
@@ -34,7 +36,7 @@ func _ready() -> void:
 	spark.height = 0.1
 	spark.radial_segments = 10
 	spark.rings = 5
-	_scatter(spark, Color(1.0, 0.62, 0.2), 26, 4.0, 9.0, func(at: Vector3) -> Transform3D:
+	_scatter(spark, Color(1.0, 0.62, 0.2), 26, clearing - 0.8, clearing + 4.2, func(at: Vector3) -> Transform3D:
 		return Transform3D(Basis(), at + Vector3.UP * _random.randf_range(0.5, 3.6)), true)
 
 

@@ -20,6 +20,8 @@ const FULL_RUN_SPEED := 3.0
 @export var mage: Mage
 ## Needs a "Moves" AnimationPlayer, and optionally a "Face".
 @export var model: Node3D
+## The move for standing still.
+@export var idle: StringName = &"idle"
 
 ## The whole-body move being played: ground, rise, fall or dash.
 var state := &"ground"
@@ -40,9 +42,6 @@ func _ready() -> void:
 	# Render layer 2 keeps the landing shadow off the mage.
 	for mesh: VisualInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mesh.layers = 2
-	var palm_flame: Node3D = model.get_node_or_null("PalmFlame")
-	if palm_flame:
-		palm_flame.queue_free()
 	_build_tree()
 	_add_staff_tip()
 	mage.acted.connect(_on_acted)
@@ -121,7 +120,7 @@ func _build_tree() -> void:
 	var blend := AnimationNodeBlendTree.new()
 	for move: String in ["idle", "run", "rise", "fall", "dash", "land"] + ACTS:
 		var clip := AnimationNodeAnimation.new()
-		clip.animation = move
+		clip.animation = idle if move == "idle" else StringName(move)
 		blend.add_node(move, clip)
 	blend.add_node("pace", AnimationNodeTimeScale.new())
 	blend.add_node("go", AnimationNodeBlend2.new())

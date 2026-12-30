@@ -9,6 +9,8 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 - `characters/base/`: `mage.tscn` (shared movement) and `camera_rig.tscn`. One folder per mage beside it.
 - `characters/base/materials/`: shared look (skin, cloth, wood). A mage's `.glb` is dressed with these by `import_mage_model.gd`, matching Blender materials named `ES_<name>`.
 - `characters/base/animations/`: `mage_moves.res`, the moves shared by every rigged mage. It is generated: edit the poses in `build_moves.gd` and run that script, never the `.res`.
+- `characters/ember/showcase.tscn`: run with F6 to see and play the finished Ember in a forest clearing.
+- `combat/fire/`: Ember's fire. Everything that burns uses `world/flame.gdshader`, so change the look there.
 - `characters/ember/face_lab.tscn` and `campfire_talk.tscn`: run with F6 to work on Ember's face.
 - `world/`: levels. `arena.tscn` is the test arena and main scene.
 - `combat/`: abilities, projectiles, targets.
@@ -59,6 +61,7 @@ Run all of these before committing (`godot` is the Godot console executable):
     godot --headless --fixed-fps 60 --path . --script res://tests/test_face.gd
     godot --headless --fixed-fps 60 --path . --script res://tests/test_animation.gd
     godot --headless --fixed-fps 60 --path . --script res://tests/test_combo.gd
+    godot --headless --fixed-fps 60 --path . --script res://tests/test_fire.gd
 
 ## Git
 

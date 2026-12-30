@@ -37,8 +37,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _scorch() -> void:
+	# Behind and around the feet, so the flames follow Ember instead of hiding them.
 	var puff: Node3D = puff_scene.instantiate()
-	puff.position = mage.global_position + Vector3.UP * 0.7
+	var side := mage.facing().cross(Vector3.UP) * randf_range(-0.3, 0.3)
+	puff.position = mage.global_position - mage.facing() * 0.45 + side + Vector3.UP * randf_range(0.0, 0.35)
 	mage.get_parent().add_child(puff)
 	for group: StringName in [&"burnable", &"damageable"]:
 		for target: Node3D in get_tree().get_nodes_in_group(group):

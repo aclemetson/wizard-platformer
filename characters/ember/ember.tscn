@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://combat/flame_puff.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://characters/ember/model/ember_model.tscn" id="6"]
 [ext_resource type="Script" path="res://characters/base/mage_animator.gd" id="7"]
+[ext_resource type="Script" path="res://characters/ember/palm_fire.gd" id="8"]
 
 [sub_resource type="StandardMaterial3D" id="robe"]
 albedo_color = Color(0.82, 0.24, 0.14, 1)
@@ -43,6 +44,12 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="Animator" type="Node" parent="." node_paths=PackedStringArray("mage", "model")]
 script = ExtResource("7")
+mage = NodePath("..")
+model = NodePath("../Visual/Ember")
+idle = &"idle_palm"
+
+[node name="PalmFire" type="Node" parent="." node_paths=PackedStringArray("mage", "model")]
+script = ExtResource("8")
 mage = NodePath("..")
 model = NodePath("../Visual/Ember")
 

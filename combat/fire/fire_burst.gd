@@ -1,0 +1,26 @@
+class_name FireBurst
+extends Node3D
+## A short burst of flame. Frees itself once the last spark is out.
+
+@export var lasts := 0.8
+
+@onready var _light: OmniLight3D = $Light
+
+
+func _ready() -> void:
+	reset_physics_interpolation()
+	for part: Node in find_children("*", "CPUParticles3D"):
+		part.emitting = true
+	var tween := create_tween()
+	tween.tween_property(_light, "light_energy", 0.0, 0.3)
+	tween.tween_interval(maxf(lasts - 0.3, 0.0))
+	tween.tween_callback(queue_free)
+
+
+## Fills a box instead of bursting from a point, for things that catch fire. It closes in as they
+## burn away.
+func fill(half_size: Vector3, burn_time: float) -> void:
+	for part: CPUParticles3D in find_children("*", "CPUParticles3D"):
+		part.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		part.emission_box_extents = half_size
+		create_tween().tween_property(part, "emission_box_extents", half_size * 0.15, burn_time)

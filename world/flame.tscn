@@ -1,23 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Shader" path="res://world/flame.gdshader" id="1"]
+[ext_resource type="Material" path="res://world/flame.tres" id="1"]
 [ext_resource type="Script" path="res://world/flame.gd" id="2"]
 
-[sub_resource type="FastNoiseLite" id="noise"]
-frequency = 0.02
-
-[sub_resource type="NoiseTexture2D" id="texture"]
-width = 128
-height = 128
-seamless = true
-noise = SubResource("noise")
-
-[sub_resource type="ShaderMaterial" id="fire"]
-shader = ExtResource("1")
-shader_parameter/noise = SubResource("texture")
-
 [sub_resource type="QuadMesh" id="quad"]
-material = SubResource("fire")
+material = ExtResource("1")
 size = Vector2(0.8, 1)
 center_offset = Vector3(0, 0.5, 0)
 

@@ -1,28 +1,34 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://combat/fireball.gd" id="1"]
+[ext_resource type="Shader" path="res://combat/fire/fireball.gdshader" id="2"]
+[ext_resource type="PackedScene" path="res://combat/fire/fire_burst.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://world/flame.tscn" id="4"]
+[ext_resource type="QuadMesh" path="res://combat/fire/lick_mesh.tres" id="5"]
+[ext_resource type="SphereMesh" path="res://combat/fire/spark_mesh.tres" id="6"]
 
 [sub_resource type="SphereShape3D" id="shape"]
 radius = 0.25
 
-[sub_resource type="StandardMaterial3D" id="flame"]
-transparency = 1
-albedo_color = Color(1, 0.55, 0.15, 1)
-emission_enabled = true
-emission = Color(1, 0.4, 0.05, 1)
-emission_energy_multiplier = 2.0
+[sub_resource type="ShaderMaterial" id="fire"]
+shader = ExtResource("2")
 
 [sub_resource type="SphereMesh" id="ball"]
-material = SubResource("flame")
-radius = 0.25
-height = 0.5
-radial_segments = 10
-rings = 6
+material = SubResource("fire")
+radius = 0.2
+height = 0.4
+radial_segments = 24
+rings = 12
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, -0.6, 0, 0, Vector2(1, 0), -1.4, 0.0, 0, 0]
+point_count = 2
 
 [node name="Fireball" type="Area3D"]
 collision_layer = 0
 collision_mask = 13
 script = ExtResource("1")
+burst_scene = ExtResource("3")
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 shape = SubResource("shape")
@@ -31,7 +37,43 @@ shape = SubResource("shape")
 cast_shadow = 0
 mesh = SubResource("ball")
 
+[node name="Tail" parent="." instance=ExtResource("4")]
+transform = Transform3D(0.85, 0, 0, 0, 1.25, 0, 0, 0, 0.85, 0, 0, 0)
+upright = false
+
+[node name="Licks" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 14
+lifetime = 0.28
+local_coords = false
+mesh = ExtResource("5")
+emission_shape = 1
+emission_sphere_radius = 0.12
+particle_flag_align_y = true
+spread = 25.0
+gravity = Vector3(0, 4, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 2.5
+scale_amount_min = 0.22
+scale_amount_max = 0.42
+scale_amount_curve = SubResource("shrink")
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 12
+lifetime = 0.5
+local_coords = false
+mesh = ExtResource("6")
+emission_shape = 1
+emission_sphere_radius = 0.15
+spread = 180.0
+gravity = Vector3(0, 1, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 1.4
+scale_amount_max = 2.0
+scale_amount_curve = SubResource("shrink")
+
 [node name="Light" type="OmniLight3D" parent="."]
-light_color = Color(1, 0.6, 0.25, 1)
+light_color = Color(1, 0.55, 0.22, 1)
 light_energy = 2.0
 omni_range = 4.0

@@ -18,6 +18,7 @@ func _initialize() -> void:
 	_skeleton = model.find_child("Skeleton3D")
 	var library := AnimationLibrary.new()
 	library.add_animation(&"idle", _make(2.8, true, 14, _idle))
+	library.add_animation(&"idle_palm", _make(2.8, true, 14, _idle_palm))
 	library.add_animation(&"run", _make(0.52, true, 20, _run))
 	library.add_animation(&"rise", _make(0.5, true, 6, _rise))
 	library.add_animation(&"fall", _make(0.4, true, 8, _fall))
@@ -55,6 +56,17 @@ func _idle(t: float) -> Dictionary:
 		"upper_arm_R": Vector3(0, 0, -1.0 * breath),
 		"scarf_1": Vector3(-1.5 * breath, 0, 2 * sway), "scarf_2": Vector3(-2 * breath, 0, 3 * sway),
 	})
+
+
+## Standing with the left palm held out, for a mage with something burning in it.
+func _idle_palm(t: float) -> Dictionary:
+	var breath := sin(t * TAU)
+	var pose := _idle(t)
+	pose["upper_arm_L"] = Vector3(-2, 0, 1.4 * breath)
+	pose["forearm_L"] = Vector3(-2 - 1.5 * breath, 0, 0)
+	pose["hand_L!"] = Vector3.ZERO
+	pose.erase("hand_L")
+	return pose
 
 
 func _run(t: float) -> Dictionary:
