@@ -6,6 +6,8 @@ extends Area3D
 @export var lifetime := 1.5
 
 var direction := Vector3.FORWARD
+## The mage who threw it.
+var caster: Mage
 
 @onready var _mesh: MeshInstance3D = $Mesh
 @onready var _light: OmniLight3D = $Light

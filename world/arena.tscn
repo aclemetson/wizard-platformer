@@ -18,6 +18,8 @@
 [ext_resource type="PackedScene" path="res://enemies/blob.tscn" id="15"]
 [ext_resource type="PackedScene" path="res://characters/aria/aria.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://world/corruption.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://characters/mortis/mortis.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://world/ghost_wall.tscn" id="19"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.25, 0.35, 0.7, 1)
@@ -184,6 +186,78 @@ use_collision = true
 size = Vector3(24, 1, 10)
 material = SubResource("yard")
 
+[node name="CryptWalk" type="CSGBox3D" parent="Blocks"]
+position = Vector3(32, -0.5, 14)
+use_collision = true
+size = Vector3(24, 1, 12)
+material = SubResource("yard")
+
+[node name="CryptWallLeft" type="CSGBox3D" parent="Blocks"]
+position = Vector3(34, 2.5, 7.0)
+use_collision = true
+size = Vector3(0.6, 5, 4)
+material = SubResource("stone")
+
+[node name="CryptLintel" type="CSGBox3D" parent="Blocks"]
+position = Vector3(34, 4.5, 11.0)
+use_collision = true
+size = Vector3(0.6, 1, 4)
+material = SubResource("stone")
+
+[node name="CryptWallMiddle" type="CSGBox3D" parent="Blocks"]
+position = Vector3(34, 2.5, 14.25)
+use_collision = true
+size = Vector3(0.6, 5, 2.5)
+material = SubResource("stone")
+
+[node name="CryptBarBeam" type="CSGBox3D" parent="Blocks"]
+position = Vector3(34, 1.075, 17.0)
+use_collision = true
+size = Vector3(0.6, 0.25, 3.0)
+material = SubResource("stone")
+
+[node name="CryptBarTop" type="CSGBox3D" parent="Blocks"]
+position = Vector3(34, 4.8, 17.0)
+use_collision = true
+size = Vector3(0.6, 0.4, 3.0)
+material = SubResource("stone")
+
+[node name="CryptWallRight" type="CSGBox3D" parent="Blocks"]
+position = Vector3(34, 2.5, 20.75)
+use_collision = true
+size = Vector3(0.6, 5, 4.5)
+material = SubResource("stone")
+
+[node name="CryptBar1" type="CSGBox3D" parent="Blocks"]
+position = Vector3(34, 2.9, 16.0)
+use_collision = true
+size = Vector3(0.12, 3.4, 0.12)
+material = SubResource("stone")
+
+[node name="CryptBar2" type="CSGBox3D" parent="Blocks"]
+position = Vector3(34, 2.9, 16.5)
+use_collision = true
+size = Vector3(0.12, 3.4, 0.12)
+material = SubResource("stone")
+
+[node name="CryptBar3" type="CSGBox3D" parent="Blocks"]
+position = Vector3(34, 2.9, 17.0)
+use_collision = true
+size = Vector3(0.12, 3.4, 0.12)
+material = SubResource("stone")
+
+[node name="CryptBar4" type="CSGBox3D" parent="Blocks"]
+position = Vector3(34, 2.9, 17.5)
+use_collision = true
+size = Vector3(0.12, 3.4, 0.12)
+material = SubResource("stone")
+
+[node name="CryptBar5" type="CSGBox3D" parent="Blocks"]
+position = Vector3(34, 2.9, 18.0)
+use_collision = true
+size = Vector3(0.12, 3.4, 0.12)
+material = SubResource("stone")
+
 [node name="Spawn" type="Marker3D" parent="."]
 position = Vector3(0, 0.1, 6)
 
@@ -244,6 +318,21 @@ respawn_delay = 30.0
 [node name="TaintedCrystal" parent="." instance=ExtResource("9")]
 position = Vector3(-42, 0.9, 14)
 
+[node name="GhostWall" parent="." instance=ExtResource("19")]
+position = Vector3(25, 0, 14)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="CryptPlate" parent="." instance=ExtResource("12")]
+position = Vector3(37.5, 0, 17)
+
+[node name="CryptDoor" parent="." node_paths=PackedStringArray("plates") instance=ExtResource("13")]
+position = Vector3(34, 0, 11)
+rotation = Vector3(0, 1.5708, 0)
+plates = [NodePath("../CryptPlate")]
+
+[node name="CryptCrystal" parent="." instance=ExtResource("9")]
+position = Vector3(42, 0.9, 11)
+
 [node name="Party" type="Node3D" parent="." node_paths=PackedStringArray("camera_rig")]
 script = ExtResource("7")
 camera_rig = NodePath("../CameraRig")
@@ -258,6 +347,9 @@ position = Vector3(0, 0.1, 6)
 position = Vector3(0, 0.1, 6)
 
 [node name="Aria" parent="Party" instance=ExtResource("16")]
+position = Vector3(0, 0.1, 6)
+
+[node name="Mortis" parent="Party" instance=ExtResource("18")]
 position = Vector3(0, 0.1, 6)
 
 [node name="CameraRig" parent="." instance=ExtResource("3")]

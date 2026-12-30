@@ -1,6 +1,6 @@
 class_name PressurePlate
 extends Area3D
-## Down while a mage or a decoy stands on it.
+## Down while a mage, a decoy or a skeleton stands on it.
 
 var pressed := false
 
