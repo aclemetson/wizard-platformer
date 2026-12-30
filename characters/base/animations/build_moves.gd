@@ -1,0 +1,254 @@
+extends SceneTree
+## Writes mage_moves.res, the moves every rigged mage shares. Edit the poses below, then run:
+## godot --headless --path . --script res://characters/base/animations/build_moves.gd
+##
+## A pose gives turns in degrees around the model's own axes: the model faces +Z, its left is +X.
+## Positive X leans forward (or swings an arm or leg back), Y turns left, Z leans right.
+## A bone name ending in "!" is turned relative to the world instead of to its parent.
+## "feet" is how high the lowest foot is, so the hips always sit at the right height.
+
+const MODEL := "res://characters/ember/model/ember.glb"
+const OUTPUT := "res://characters/base/animations/mage_moves.res"
+
+var _skeleton: Skeleton3D
+
+
+func _initialize() -> void:
+	var model: Node = load(MODEL).instantiate()
+	_skeleton = model.find_child("Skeleton3D")
+	var library := AnimationLibrary.new()
+	library.add_animation(&"idle", _make(2.8, true, 14, _idle))
+	library.add_animation(&"run", _make(0.52, true, 20, _run))
+	library.add_animation(&"rise", _make(0.5, true, 6, _rise))
+	library.add_animation(&"fall", _make(0.4, true, 8, _fall))
+	library.add_animation(&"dash", _make(0.3, true, 6, _dash))
+	library.add_animation(&"land", _from_keys(0.28, {0.0: _crouch(1.0), 0.07: _crouch(0.85), 0.28: _stand()}))
+	library.add_animation(&"swing", _from_keys(0.36, {0.0: _windup(), 0.03: _windup(), 0.09: _strike(),
+		0.17: _follow_through(), 0.36: _stand()}))
+	library.add_animation(&"cast", _from_keys(0.4, {0.0: _gather(), 0.05: _throw(), 0.2: _throw(), 0.4: _stand()}))
+	library.add_animation(&"hurt", _from_keys(0.35, {0.0: _recoil(), 0.12: _recoil(), 0.35: _stand()}))
+	print("save: ", ResourceSaver.save(library, OUTPUT, ResourceSaver.FLAG_COMPRESS))
+	model.free()
+	quit()
+
+
+# ---- poses
+
+
+func _stand() -> Dictionary:
+	return {
+		"feet": 0.0, "hips": Vector3(0, -6, 0), "chest": Vector3(2, 4, 0), "head!": Vector3.ZERO,
+		"upper_arm_L": Vector3(6, 0, -17), "forearm_L": Vector3(58, -10, 55), "hand_L": Vector3(8, 0, 0),
+		"upper_arm_R": Vector3(2, 0, 3), "hand_R!": Vector3(4, 0, 3),
+		"thigh_L": Vector3(-6, 6, 4), "shin_L": Vector3(8, 0, 0), "foot_L!": Vector3(0, 14, 0),
+		"thigh_R": Vector3(3, 0, -4), "shin_R": Vector3(4, 0, 0), "foot_R!": Vector3(0, -14, 0),
+	}
+
+
+func _idle(t: float) -> Dictionary:
+	var breath := sin(t * TAU)
+	var sway := sin(t * TAU + 1.2)
+	return _add(_stand(), {
+		"spine": Vector3(0.8 * breath, 0, 0.8 * sway), "chest": Vector3(-1.8 * breath, 0, 0.5 * sway),
+		"upper_arm_L": Vector3(1.5 * sway, 0, 1.6 * breath), "forearm_L": Vector3(-3 * breath, 0, 0),
+		"upper_arm_R": Vector3(0, 0, -1.0 * breath),
+		"scarf_1": Vector3(-1.5 * breath, 0, 2 * sway), "scarf_2": Vector3(-2 * breath, 0, 3 * sway),
+	})
+
+
+func _run(t: float) -> Dictionary:
+	var a := t * TAU
+	var step := sin(a)
+	var bounce := cos(2.0 * a - 1.9)
+	var pose := {
+		"feet": 0.10 * maxf(-cos(2.0 * a), 0.0),
+		"hips": Vector3(8, -9 * step, 3 * cos(a)), "spine": Vector3(7, 4 * step, 0),
+		"chest": Vector3(5 + 2 * bounce, 15 * step, 0), "head!": Vector3(4 - 2 * bounce, 0, 1.5 * cos(a)),
+		"upper_arm_L": Vector3(8 + 46 * step, 0, -12), "forearm_L": Vector3(6 + 16 * step, -24, 60),
+		"upper_arm_R": Vector3(20 - 22 * step, 0, 14), "forearm_R": Vector3(38 - 6 * step, 0, 0),
+		"hand_R!": Vector3(66 - 5 * step, -4 + 5 * step, 0),
+		"scarf_1": Vector3(-20 + 9 * sin(2.0 * a), 0, 8 * step), "scarf_2": Vector3(-8 + 15 * sin(2.0 * a - 1.4), 0, 12 * step),
+	}
+	for side: String in ["L", "R"]:
+		var b := a if side == "L" else a + PI
+		var swing := exp(-pow(_wrapped(b + 0.35) / 1.05, 2.0))
+		var push := exp(-pow(_wrapped(b + 1.75) / 0.6, 2.0))
+		pose["thigh_" + side] = Vector3(-18 - 38 * sin(b), 0, 0)
+		pose["shin_" + side] = Vector3(20 + 88 * swing, 0, 0)
+		pose["foot_" + side] = Vector3(-6 + 34 * push - 14 * maxf(sin(b), 0.0) + 12 * swing, 0, 0)
+	return pose
+
+
+func _rise(t: float) -> Dictionary:
+	var flap := sin(t * TAU)
+	return {
+		"hips": Vector3(4, 0, 0), "spine": Vector3(-2, 0, 0), "chest": Vector3(-7, 6, 0), "head!": Vector3(-8, 0, 0),
+		"upper_arm_L": Vector3(-46, 0, 24), "forearm_L": Vector3(14, 0, 60),
+		"upper_arm_R": Vector3(-34, 0, -20), "forearm_R": Vector3(4, 0, 0), "hand_R!": Vector3(18, 0, 16),
+		"thigh_L": Vector3(-66, 0, 3), "shin_L": Vector3(82, 0, 0), "foot_L": Vector3(18, 0, 0),
+		"thigh_R": Vector3(12, 0, -3), "shin_R": Vector3(22, 0, 0), "foot_R": Vector3(38, 0, 0),
+		"scarf_1": Vector3(-4 + 3 * flap, 0, 0), "scarf_2": Vector3(2 + 5 * flap, 0, 0),
+	}
+
+
+func _fall(t: float) -> Dictionary:
+	var flap := sin(t * TAU)
+	return {
+		"hips": Vector3(8, 0, 0), "spine": Vector3(5, 0, 0), "chest": Vector3(3, 0, 0), "head!": Vector3(12, 0, 0),
+		"upper_arm_L": Vector3(-10, 0, 62 + 4 * flap), "forearm_L": Vector3(-14, 30, 60),
+		"upper_arm_R": Vector3(-10, 0, -56 - 4 * flap), "forearm_R": Vector3(-6, -20, 0), "hand_R!": Vector3(10, 0, 30 + 3 * flap),
+		"thigh_L": Vector3(-34, 0, 7), "shin_L": Vector3(46, 0, 0), "foot_L": Vector3(8, 0, 0),
+		"thigh_R": Vector3(-12, 0, -7), "shin_R": Vector3(40, 0, 0), "foot_R": Vector3(16, 0, 0),
+		"scarf_1": Vector3(-42 + 8 * flap, 0, 10 * flap), "scarf_2": Vector3(-34 + 18 * flap, 0, 14 * flap),
+	}
+
+
+func _dash(t: float) -> Dictionary:
+	var flap := sin(t * TAU)
+	return {
+		"hips": Vector3(26, 0, 0), "spine": Vector3(16, 0, 0), "chest": Vector3(10, 0, 0), "head!": Vector3(12, 0, 0),
+		"upper_arm_L": Vector3(52, 0, 22), "forearm_L": Vector3(46, 0, 60),
+		"upper_arm_R": Vector3(40, 0, -14), "forearm_R": Vector3(44, 0, 0), "hand_R!": Vector3(96, 0, 0),
+		"thigh_L": Vector3(-78, 0, 0), "shin_L": Vector3(68, 0, 0), "foot_L": Vector3(14, 0, 0),
+		"thigh_R": Vector3(18, 0, 0), "shin_R": Vector3(26, 0, 0), "foot_R": Vector3(44, 0, 0),
+		"scarf_1": Vector3(-24 + 8 * flap, 0, 0), "scarf_2": Vector3(-10 + 16 * flap, 0, 0),
+	}
+
+
+func _crouch(depth: float) -> Dictionary:
+	return _add(_stand(), {
+		"hips": Vector3(16, 0, 0) * depth, "spine": Vector3(14, 0, 0) * depth, "head!": Vector3(10, 0, 0) * depth,
+		"thigh_L": Vector3(-58, 0, 10) * depth, "shin_L": Vector3(78, 0, 0) * depth,
+		"thigh_R": Vector3(-50, 0, -10) * depth, "shin_R": Vector3(72, 0, 0) * depth,
+		"upper_arm_L": Vector3(16, 0, 46) * depth, "upper_arm_R": Vector3(-24, 0, -20) * depth,
+	})
+
+
+func _windup() -> Dictionary:
+	return _add(_stand(), {
+		"hips": Vector3(0, -8, 0), "spine": Vector3(-4, -16, 0), "chest": Vector3(-6, -30, 0),
+		"upper_arm_R": Vector3(-62, 0, -42), "forearm_R": Vector3(-40, 0, 0), "hand_R!": Vector3(-52, -20, 20),
+		"upper_arm_L": Vector3(-30, 0, 20), "forearm_L": Vector3(-30, 0, 0),
+	})
+
+
+func _strike() -> Dictionary:
+	return _add(_stand(), {
+		"hips": Vector3(4, 10, 0), "spine": Vector3(12, 16, 0), "chest": Vector3(8, 28, 0), "head!": Vector3(6, 0, 0),
+		"upper_arm_R": Vector3(-46, 14, 0), "forearm_R": Vector3(16, 10, 0), "hand_R!": Vector3(74, 14, 0),
+		"upper_arm_L": Vector3(34, 0, 16), "forearm_L": Vector3(-10, 0, 0),
+	})
+
+
+func _follow_through() -> Dictionary:
+	return _add(_strike(), {
+		"spine": Vector3(4, 8, 0), "chest": Vector3(3, 14, 0), "forearm_R": Vector3(14, 10, 0),
+		"hand_R!": Vector3(26, 34, 0),
+	})
+
+
+func _gather() -> Dictionary:
+	return _add(_stand(), {
+		"spine": Vector3(-2, 10, 0), "chest": Vector3(-4, 18, 0),
+		"upper_arm_L": Vector3(26, 0, 14), "forearm_L": Vector3(-84, 0, -20),
+	})
+
+
+func _throw() -> Dictionary:
+	return _add(_stand(), {
+		"spine": Vector3(6, -10, 0), "chest": Vector3(4, -22, 0), "head!": Vector3(4, 0, 0),
+		"upper_arm_L": Vector3(-74, 0, 16), "forearm_L": Vector3(-22, 0, 30), "hand_L!": Vector3(-72, 0, 178),
+		"upper_arm_R": Vector3(16, 0, -8), "hand_R!": Vector3(-8, 0, 8),
+	})
+
+
+func _recoil() -> Dictionary:
+	return _add(_stand(), {
+		"hips": Vector3(-10, 0, 0), "spine": Vector3(-14, 6, 0), "chest": Vector3(-14, 8, 0), "head!": Vector3(12, 0, -8),
+		"upper_arm_L": Vector3(-34, 0, 48), "forearm_L": Vector3(-40, 0, 0),
+		"upper_arm_R": Vector3(-20, 0, -36), "hand_R!": Vector3(-16, 0, 20),
+		"thigh_L": Vector3(-26, 0, 0), "shin_L": Vector3(30, 0, 0), "thigh_R": Vector3(10, 0, 0),
+	})
+
+
+# ---- turning poses into animations
+
+
+func _add(base: Dictionary, extra: Dictionary) -> Dictionary:
+	var result := base.duplicate()
+	for bone: Variant in extra:
+		result[bone] = result.get(bone, extra[bone] * 0.0) + extra[bone]
+	return result
+
+
+func _wrapped(angle: float) -> float:
+	return wrapf(angle, -PI, PI)
+
+
+func _make(length: float, loops: bool, samples: int, pose: Callable) -> Animation:
+	var animation := _empty(length)
+	if loops:
+		animation.loop_mode = Animation.LOOP_LINEAR
+	# A loop leaves out its last key, which is the first one again.
+	for i in samples:
+		var t := float(i) / (samples if loops else samples - 1)
+		_key(animation, t * length, pose.call(t))
+	return animation
+
+
+func _from_keys(length: float, keys: Dictionary) -> Animation:
+	var animation := _empty(length)
+	for time: float in keys:
+		_key(animation, time, keys[time])
+	return animation
+
+
+func _empty(length: float) -> Animation:
+	var animation := Animation.new()
+	animation.length = length
+	for bone in _skeleton.get_bone_count():
+		var track := animation.add_track(Animation.TYPE_ROTATION_3D)
+		animation.track_set_path(track, "Skeleton3D:" + _skeleton.get_bone_name(bone))
+	var hips := animation.add_track(Animation.TYPE_POSITION_3D)
+	animation.track_set_path(hips, "Skeleton3D:hips")
+	for track in animation.get_track_count():
+		animation.track_set_interpolation_loop_wrap(track, true)
+	return animation
+
+
+func _key(animation: Animation, time: float, pose: Dictionary) -> void:
+	var turned: Array[Basis] = []
+	var placed: Array[Transform3D] = []
+	for bone in _skeleton.get_bone_count():
+		var name := _skeleton.get_bone_name(bone)
+		var parent := _skeleton.get_bone_parent(bone)
+		var before := turned[parent] if parent >= 0 else Basis()
+		var turn := _turn(pose.get(name, Vector3.ZERO))
+		if pose.has(name + "!"):
+			turn = before.inverse() * _turn(pose[name + "!"])
+		turned.append(before * turn)
+		var rest := _skeleton.get_bone_rest(bone)
+		var frame := _skeleton.get_bone_global_rest(bone).basis.orthonormalized()
+		var local := Transform3D(rest.basis.orthonormalized() * frame.inverse() * turn * frame, rest.origin)
+		placed.append(placed[parent] * local if parent >= 0 else local)
+		animation.rotation_track_insert_key(bone, time, local.basis.get_rotation_quaternion())
+	var hips := _skeleton.find_bone("hips")
+	var at := _skeleton.get_bone_rest(hips).origin
+	if pose.has("feet"):
+		at.y += pose.feet - _lowest_foot(placed)
+	animation.position_track_insert_key(_skeleton.get_bone_count(), time, at)
+
+
+func _lowest_foot(placed: Array[Transform3D]) -> float:
+	var lowest := INF
+	for side: String in ["L", "R"]:
+		var foot := _skeleton.find_bone("foot_" + side)
+		var x := 0.095 if side == "L" else -0.095
+		for z: float in [-0.07, 0.17]:
+			var point := _skeleton.get_bone_global_rest(foot).affine_inverse() * Vector3(x, 0.0, z)
+			lowest = minf(lowest, (placed[foot] * point).y)
+	return lowest
+
+
+func _turn(degrees: Vector3) -> Basis:
+	return Basis.from_euler(degrees * PI / 180.0)

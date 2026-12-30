@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://combat/fireball.tscn" id="3"]
 [ext_resource type="Script" path="res://combat/dash_caster.gd" id="4"]
 [ext_resource type="PackedScene" path="res://combat/flame_puff.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://characters/ember/model/ember_model.tscn" id="6"]
+[ext_resource type="Script" path="res://characters/base/mage_animator.gd" id="7"]
 
 [sub_resource type="StandardMaterial3D" id="robe"]
 albedo_color = Color(0.82, 0.24, 0.14, 1)
@@ -16,13 +18,33 @@ albedo_color = Color(0.95, 0.5, 0.14, 1)
 theme_color = Color(1, 0.6, 0.25, 1)
 
 [node name="Body" parent="Visual" index="0"]
+visible = false
 surface_material_override/0 = SubResource("robe")
 
+[node name="Head" parent="Visual" index="1"]
+visible = false
+
+[node name="Nose" parent="Visual" index="2"]
+visible = false
+
 [node name="Brim" parent="Visual" index="3"]
+visible = false
 surface_material_override/0 = SubResource("hat")
 
 [node name="Hat" parent="Visual" index="4"]
+visible = false
 surface_material_override/0 = SubResource("hat")
+
+[node name="Staff" parent="Visual" index="5"]
+visible = false
+
+[node name="Ember" parent="Visual" index="6" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Animator" type="Node" parent="." node_paths=PackedStringArray("mage", "model")]
+script = ExtResource("7")
+mage = NodePath("..")
+model = NodePath("../Visual/Ember")
 
 [node name="FireballCaster" type="Node" parent="." node_paths=PackedStringArray("mage")]
 script = ExtResource("2")

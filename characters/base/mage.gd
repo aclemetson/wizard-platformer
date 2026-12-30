@@ -5,6 +5,8 @@ extends CharacterBody3D
 ## Something hurt this mage. The party decides whether it counts.
 signal hit(amount: int, knockback: Vector3)
 signal healed(amount: int)
+## Made an attack, for animation: "swing" or "cast".
+signal acted(move: StringName)
 
 @export_group("Run")
 @export var run_speed := 7.0
@@ -145,6 +147,10 @@ func is_grounded() -> bool:
 
 func is_dashing() -> bool:
 	return _dash_left > 0.0
+
+
+func is_staggered() -> bool:
+	return _stagger_left > 0.0
 
 
 ## Moves level at a set speed for a moment, ignoring gravity.

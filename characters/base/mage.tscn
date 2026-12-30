@@ -135,6 +135,7 @@ mesh = SubResource("gem")
 script = ExtResource("4")
 mage = NodePath("..")
 action = &"attack"
+move = &"swing"
 cooldown = 0.35
 mana_cost = 0.0
 assist_range = 3.0
