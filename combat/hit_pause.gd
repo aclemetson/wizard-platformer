@@ -10,7 +10,7 @@ static var _latest := 0
 static func play(tree: SceneTree, duration := 0.06) -> void:
 	_latest += 1
 	var mine := _latest
-	Engine.time_scale = SLOW
+	GameSpeed.slow(&"hit", SLOW)
 	await tree.create_timer(duration, true, false, true).timeout
 	if mine == _latest:
-		Engine.time_scale = 1.0
+		GameSpeed.restore(&"hit")

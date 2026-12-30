@@ -14,6 +14,9 @@ extends Node3D
 @export_range(-89.0, 0.0) var min_pitch_degrees := -70.0
 @export_range(0.0, 89.0) var max_pitch_degrees := 35.0
 
+## Off while the mage wheel uses the mouse and right stick.
+var look_enabled := true
+
 @onready var arm: SpringArm3D = $Arm
 
 
@@ -24,7 +27,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var stick := Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
-	_turn(stick * stick_speed * delta)
+	if look_enabled:
+		_turn(stick * stick_speed * delta)
 	if target:
 		global_position = global_position.lerp(_goal(), 1.0 - exp(-follow_speed * delta))
 

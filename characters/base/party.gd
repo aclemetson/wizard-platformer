@@ -40,14 +40,17 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("switch_character"):
-		switch_to(mages[(mages.find(active) + 1) % mages.size()])
-	elif event.is_action_pressed("switch_previous"):
+	# The mage wheel handles switch_character, since it has to tell a tap from a hold.
+	if event.is_action_pressed("switch_previous"):
 		switch_to(mages[mages.find(active) - 1])
 	else:
 		for i in mages.size():
 			if event.is_action_pressed("mage_%d" % (i + 1)):
 				switch_to(mages[i])
+
+
+func switch_to_next() -> void:
+	switch_to(mages[(mages.find(active) + 1) % mages.size()])
 
 
 func switch_to(mage: Mage) -> void:
