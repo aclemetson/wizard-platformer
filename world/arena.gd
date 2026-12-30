@@ -3,7 +3,7 @@ extends Node3D
 
 @export var fall_limit := -12.0
 
-@onready var mage: Mage = $Mage
+@onready var mage: Mage = $Ember
 @onready var camera_rig: CameraRig = $CameraRig
 @onready var spawn: Marker3D = $Spawn
 

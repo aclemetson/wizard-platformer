@@ -21,7 +21,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	mage = arena.get_node("Mage")
+	mage = arena.get_node("Ember")
 	rig = arena.get_node("CameraRig")
 	await _test_run()
 	await _test_camera_relative()
