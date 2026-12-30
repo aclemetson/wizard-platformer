@@ -53,3 +53,6 @@ GoogleService-Info.plist
 *.blend1
 .DS_Store
 Thumbs.db
+
+# Private design docs: story, ending and working notes stay on this machine
+/docs/sundered-spire-handoff.md

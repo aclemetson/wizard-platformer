@@ -1,0 +1,33 @@
+# Wizard Platformer
+
+3D collectathon platformer. Godot 4.8 standard build (not .NET), GDScript, Forward+.
+
+If `docs/sundered-spire-handoff.md` exists, read it for the design. It is private and gitignored: this repo is public, so never commit it or copy story details from it into tracked files, commits or PRs.
+
+## Layout
+
+- `characters/base/`: `mage.tscn` (shared movement) and `camera_rig.tscn`. One folder per mage beside it.
+- `world/`: levels. `arena.tscn` is the test arena and main scene.
+- `combat/`: abilities, projectiles, targets.
+- `ui/`, `assets/`, `tests/`
+
+## Conventions
+
+- Every mage scene inherits `mage.tscn`. Shared movement stays in `mage.gd`.
+- Abilities are small separate scenes or scripts, not logic inside the character.
+- Abilities find what they affect through groups (`damageable`, `burnable`, `growable`), so any mage's ability can work on any object.
+- The camera rig lives in the level, not in a mage. Switching mage changes `CameraRig.target` and `Mage.is_active`.
+- Physics layers: 1 world, 2 mages, 3 targets.
+- Primitives only until the core loop is fun.
+- Commit the `.uid` files Godot generates.
+
+## Checks
+
+Run both before committing (`godot` is the Godot console executable):
+
+    godot --headless --path . --import
+    godot --headless --fixed-fps 60 --path . --script res://tests/test_movement.gd
+
+## Git
+
+Branch from `develop` and open PRs into it. `main` is for releases.
