@@ -62,13 +62,13 @@ func _test_running_switch() -> void:
 
 
 func _test_attack_belongs_to_ember() -> void:
-	_tap("attack")
+	_tap("special")
 	await _frames(3)
 	_check("Thicket can't throw fireballs", _fireballs() == 0, _fireballs())
 	_tap("switch_previous")
 	await _frames(3)
 	_check("switches back to Ember", party.active == ember and _only_active_in_play(), party.active)
-	_tap("attack")
+	_tap("special")
 	await _frames(3)
 	_check("Ember still can", _fireballs() == 1, _fireballs())
 

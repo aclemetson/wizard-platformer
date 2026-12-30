@@ -35,7 +35,7 @@ func _run() -> void:
 	await _place(Vector3(-14, 0.05, -1))
 	rig.rotation.y = 0.0
 	await _frames(5)
-	await _tap("attack")
+	await _tap("special")
 	await _frames(100)
 	_check("web can't be burned from the ground", web.is_in_group("burnable"), "")
 
@@ -63,7 +63,7 @@ func _run() -> void:
 	_check("Ember climbs it too", await _climb(), party.active.global_position)
 	rig.rotation.y = 0.0
 	await _frames(2)
-	await _tap("attack")
+	await _tap("special")
 	await _frames(40)
 	_check("Ember burns the web", not is_instance_valid(web), "")
 	await _steer(Vector3(-14, 5, -15), 60)

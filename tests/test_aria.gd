@@ -38,12 +38,12 @@ func _test_burst() -> void:
 	_check("key 4 picks Aria", party.active == aria, party.active.name)
 	aria.take_damage(1)
 	await _frames(90)
-	_tap("attack")
+	_tap("special")
 	await _frames(3)
 	_check("burst heals one", party.health == 5, party.health)
 	_check("burst costs mana", aria.mana.current == 50.0, aria.mana.current)
 	await _frames(150)
-	_tap("attack")
+	_tap("special")
 	await _frames(3)
 	_check("healing stops at full", party.health == 5, party.health)
 	await _frames(60)
@@ -53,7 +53,7 @@ func _test_burst() -> void:
 	arena.add_child(blob)
 	aria.teleport(Vector3(1, 0.05, 14))
 	aria.mana.current = 100.0
-	_tap("attack")
+	_tap("special")
 	await _frames(25)
 	_check("burst throws a blob back unhurt", blob.global_position.x > 4.0 and blob.health == 3,
 		blob.global_position)

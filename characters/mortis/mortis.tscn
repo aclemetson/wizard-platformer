@@ -1,8 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://characters/base/mage.tscn" id="1"]
-[ext_resource type="Script" path="res://combat/projectile_caster.gd" id="2"]
-[ext_resource type="PackedScene" path="res://combat/drain_bolt.tscn" id="3"]
 [ext_resource type="Script" path="res://combat/skeleton_caster.gd" id="4"]
 [ext_resource type="PackedScene" path="res://combat/skeleton.tscn" id="5"]
 
@@ -42,15 +40,9 @@ surface_material_override/0 = SubResource("band")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
 mesh = SubResource("top_hat")
 
-[node name="DrainCaster" type="Node" parent="." node_paths=PackedStringArray("mage")]
-script = ExtResource("2")
-projectile_scene = ExtResource("3")
-mage = NodePath("..")
-cooldown = 0.7
-mana_cost = 40.0
-assist_range = 12.0
-
 [node name="SkeletonCaster" type="Node" parent="." node_paths=PackedStringArray("mage")]
 script = ExtResource("4")
-mage = NodePath("..")
 skeleton_scene = ExtResource("5")
+mage = NodePath("..")
+cooldown = 0.8
+mana_cost = 45.0

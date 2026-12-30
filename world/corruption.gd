@@ -1,7 +1,8 @@
 class_name Corruption
 extends Area3D
 ## Tainted ground. Touching it hurts and throws the mage back out along the local +Z side,
-## even right after a hit, so nobody can run through on borrowed time. Purifying clears it.
+## even right after a hit, so nobody can run through on borrowed time. The haze above it stops
+## jumps, and dispels decoys. Purifying clears it all.
 
 signal purified
 
@@ -15,6 +16,9 @@ signal purified
 
 func _physics_process(_delta: float) -> void:
 	for body in get_overlapping_bodies():
+		if body is Decoy:
+			body.vanish()
+			continue
 		if body is Mage and body.velocity.y <= 0.1 and _reaches(body.global_position):
 			var away := global_basis * push
 			body.knock_back(away)
@@ -37,7 +41,8 @@ func purify() -> void:
 	for mesh: MeshInstance3D in _visual.get_children():
 		var material: StandardMaterial3D = mesh.get_active_material(0).duplicate()
 		mesh.material_override = material
-		tween.tween_property(material, "albedo_color", Color(1.0, 0.95, 0.7), clear_time * 0.4)
+		var pale := Color(1.0, 0.95, 0.7, material.albedo_color.a)
+		tween.tween_property(material, "albedo_color", pale, clear_time * 0.4)
 		tween.tween_property(mesh, "scale", Vector3(1.0, 0.01, 1.0), clear_time)
 		tween.tween_property(mesh, "transparency", 1.0, clear_time)
 	tween.chain().tween_callback(queue_free)

@@ -40,7 +40,7 @@ func _test_hit() -> void:
 	dummy.damaged.connect(func(_amount: int) -> void:
 		await process_frame
 		slowest[0] = minf(slowest[0], Engine.time_scale), CONNECT_ONE_SHOT)
-	_tap("attack")
+	_tap("special")
 	await _frames(60)
 	var shoved := home.z - dummy.global_position.z
 	_check("hit shoves the dummy away", shoved > 0.7 and shoved < 3.0, shoved)
@@ -55,7 +55,7 @@ func _test_mana() -> void:
 	var refusals := [0]
 	ember.mana.refused.connect(func() -> void: refusals[0] += 1)
 	_check("mana starts full", ember.mana.current == ember.mana.maximum, ember.mana.current)
-	_tap("attack")
+	_tap("special")
 	await _frames(3)
 	_check("fireball costs mana", ember.mana.current == 100.0 - caster.mana_cost, ember.mana.current)
 	await process_frame
@@ -63,7 +63,7 @@ func _test_mana() -> void:
 	ember.mana.current = 5.0
 	await _frames(25)
 	var before := _fireballs()
-	_tap("attack")
+	_tap("special")
 	await _frames(3)
 	_check("no mana, no fireball", refusals[0] == 1 and _fireballs() <= before, refusals[0])
 	await _frames(300)
@@ -72,9 +72,9 @@ func _test_mana() -> void:
 
 func _test_buffer() -> void:
 	arena.get_node("CameraRig").rotation.y = PI / 4.0 # Away from the dummy, so nothing pauses.
-	_tap("attack")
+	_tap("special")
 	await _frames(16)
-	_tap("attack")
+	_tap("special")
 	await _frames(2)
 	_check("early press waits for the cooldown", _fireballs() == 1, _fireballs())
 	await _frames(8)
@@ -83,9 +83,9 @@ func _test_buffer() -> void:
 
 
 func _test_switching() -> void:
-	_tap("attack")
+	_tap("special")
 	await _frames(16)
-	_tap("attack")
+	_tap("special")
 	await _frames(1)
 	_tap("switch_character")
 	await _frames(100)

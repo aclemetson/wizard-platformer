@@ -78,7 +78,7 @@ func _aim(at: Vector3, yaw: float) -> void:
 func _attack() -> void:
 	for pressed: bool in [true, false]:
 		var event := InputEventAction.new()
-		event.action = "attack"
+		event.action = "special"
 		event.pressed = pressed
 		Input.parse_input_event(event)
 		await _frames(2)

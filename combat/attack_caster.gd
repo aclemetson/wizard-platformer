@@ -1,9 +1,11 @@
 class_name AttackCaster
 extends Node
-## Shared by every mage's attack: button, cooldown, mana, early presses and aim assist.
+## Shared by staff swings and specials: button, cooldown, mana, early presses and aim assist.
 ## Each attack overrides _cast().
 
 @export var mage: Mage
+## The input that sets it off.
+@export var action: StringName = &"special"
 @export var cooldown := 0.35
 @export var mana_cost := 20.0
 ## A press this long before the cooldown ends still counts.
@@ -40,7 +42,7 @@ func _physics_process(delta: float) -> void:
 
 # Unhandled, so the click that recaptures the mouse doesn't also attack.
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("attack") and mage.is_active:
+	if event.is_action_pressed(action) and mage.is_active:
 		_buffer_left = buffer_time
 
 

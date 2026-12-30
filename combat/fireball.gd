@@ -2,7 +2,7 @@ class_name Fireball
 extends Projectile
 ## Damages and shoves what can be hurt, burns what can burn.
 
-@export var damage := 1
+@export var damage := 2
 ## Sideways and upward speed given to whatever it hits.
 @export var push := 8.0
 @export var lift := 3.0

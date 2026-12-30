@@ -40,6 +40,8 @@ var _coyote_left := 0.0
 var _buffer_left := 0.0
 var _can_cut_jump := false
 var _stagger_left := 0.0
+var _dash_left := 0.0
+var _dash_velocity := Vector3.ZERO
 # Kept here rather than read from is_on_floor(), which goes stale while a mage is out of play.
 var _grounded := false
 
@@ -47,9 +49,20 @@ var _grounded := false
 @onready var mana: Mana = $Mana
 
 
+func _ready() -> void:
+	var gem: MeshInstance3D = $Visual/Staff/Gem
+	var glow: StandardMaterial3D = gem.get_active_material(0).duplicate()
+	glow.albedo_color = theme_color
+	glow.emission = theme_color * 0.5
+	gem.material_override = glow
+
+
 func _physics_process(delta: float) -> void:
-	_update_vertical(delta)
-	_update_horizontal(delta)
+	if _dash_left > 0.0:
+		_update_dash(delta)
+	else:
+		_update_vertical(delta)
+		_update_horizontal(delta)
 	move_and_slide()
 	_grounded = is_on_floor()
 
@@ -62,6 +75,7 @@ func teleport(to: Vector3) -> void:
 	_buffer_left = 0.0
 	_can_cut_jump = false
 	_stagger_left = 0.0
+	_dash_left = 0.0
 	_grounded = false
 	reset_physics_interpolation()
 
@@ -74,13 +88,14 @@ func enter_play() -> void:
 ## Hides the mage and stops it entirely. Disabling processing also removes its collision.
 func leave_play() -> void:
 	hide()
+	_dash_left = 0.0
 	process_mode = Node.PROCESS_MODE_DISABLED
 
 
 ## Carries on from another mage's exact movement state, so a switch works mid-jump.
 func copy_motion(from: Mage) -> void:
 	global_position = from.global_position
-	velocity = from.velocity
+	velocity = from.velocity.limit_length(run_speed) if from.is_dashing() else from.velocity
 	visual.rotation = from.visual.rotation
 	_coyote_left = from._coyote_left
 	_buffer_left = from._buffer_left
@@ -100,6 +115,7 @@ func heal(amount: int) -> void:
 
 func knock_back(push: Vector3) -> void:
 	velocity = push
+	_dash_left = 0.0
 	_stagger_left = stagger_time
 	_buffer_left = 0.0
 	_coyote_left = 0.0
@@ -112,9 +128,44 @@ func camera_forward() -> Vector3:
 	return Vector3.FORWARD.rotated(Vector3.UP, _camera_yaw())
 
 
+## Horizontal direction the body is facing.
+func facing() -> Vector3:
+	return -visual.global_basis.z
+
+
+## Where the stick points, or the way the body faces if it is let go.
+func move_direction() -> Vector3:
+	var direction := _input_direction()
+	return facing() if direction.is_zero_approx() else direction.normalized()
+
+
+func is_grounded() -> bool:
+	return _grounded
+
+
+func is_dashing() -> bool:
+	return _dash_left > 0.0
+
+
+## Moves level at a set speed for a moment, ignoring gravity.
+func dash(direction: Vector3, speed: float, seconds: float) -> void:
+	face(direction)
+	_dash_velocity = direction * speed
+	_dash_left = seconds
+	_can_cut_jump = false
+	_coyote_left = 0.0
+
+
 ## Turns the body at once, for aiming.
 func face(direction: Vector3) -> void:
 	visual.rotation.y = atan2(-direction.x, -direction.z)
+
+
+func _update_dash(delta: float) -> void:
+	velocity = _dash_velocity
+	_dash_left -= delta
+	if _dash_left <= 0.0:
+		velocity = _dash_velocity.limit_length(run_speed)
 
 
 func _update_vertical(delta: float) -> void:

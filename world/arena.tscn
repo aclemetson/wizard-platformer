@@ -78,9 +78,9 @@ size = Vector3(4, 3, 4)
 material = SubResource("stone")
 
 [node name="Step3" type="CSGBox3D" parent="Blocks"]
-position = Vector3(1, 2.5, -9)
+position = Vector3(6, 2.5, -14.5)
 use_collision = true
-size = Vector3(3, 5, 4)
+size = Vector3(4, 5, 4)
 material = SubResource("stone")
 
 [node name="GapLeft" type="CSGBox3D" parent="Blocks"]
@@ -151,27 +151,27 @@ size = Vector3(1, 4, 3)
 material = SubResource("stone")
 
 [node name="PlateRoomBack" type="CSGBox3D" parent="Blocks"]
-position = Vector3(15, 3, -17.5)
+position = Vector3(15, 4, -17.5)
 use_collision = true
-size = Vector3(6, 6, 1)
+size = Vector3(6, 8, 1)
 material = SubResource("stone")
 
 [node name="PlateRoomLeft" type="CSGBox3D" parent="Blocks"]
-position = Vector3(12.5, 3, -14.5)
+position = Vector3(12.5, 4, -14.5)
 use_collision = true
-size = Vector3(1, 6, 5)
+size = Vector3(1, 8, 5)
 material = SubResource("stone")
 
 [node name="PlateRoomRight" type="CSGBox3D" parent="Blocks"]
-position = Vector3(17.5, 3, -14.5)
+position = Vector3(17.5, 4, -14.5)
 use_collision = true
-size = Vector3(1, 6, 5)
+size = Vector3(1, 8, 5)
 material = SubResource("stone")
 
 [node name="PlateRoomLintel" type="CSGBox3D" parent="Blocks"]
-position = Vector3(15, 5, -12.3)
+position = Vector3(15, 6, -12.3)
 use_collision = true
-size = Vector3(4, 2, 0.6)
+size = Vector3(4, 4, 0.6)
 material = SubResource("stone")
 
 [node name="EnemyYard" type="CSGBox3D" parent="Blocks"]
@@ -193,9 +193,9 @@ size = Vector3(24, 1, 12)
 material = SubResource("yard")
 
 [node name="CryptWallLeft" type="CSGBox3D" parent="Blocks"]
-position = Vector3(34, 2.5, 7.0)
+position = Vector3(34, 2.5, 5)
 use_collision = true
-size = Vector3(0.6, 5, 4)
+size = Vector3(0.6, 5, 8)
 material = SubResource("stone")
 
 [node name="CryptLintel" type="CSGBox3D" parent="Blocks"]
@@ -223,9 +223,9 @@ size = Vector3(0.6, 0.4, 3.0)
 material = SubResource("stone")
 
 [node name="CryptWallRight" type="CSGBox3D" parent="Blocks"]
-position = Vector3(34, 2.5, 20.75)
+position = Vector3(34, 2.5, 22.75)
 use_collision = true
-size = Vector3(0.6, 5, 4.5)
+size = Vector3(0.6, 5, 8.5)
 material = SubResource("stone")
 
 [node name="CryptBar1" type="CSGBox3D" parent="Blocks"]
@@ -258,6 +258,12 @@ use_collision = true
 size = Vector3(0.12, 3.4, 0.12)
 material = SubResource("stone")
 
+[node name="FarIsland" type="CSGBox3D" parent="Blocks"]
+position = Vector3(0, -0.5, -34.5)
+use_collision = true
+size = Vector3(8, 1, 7)
+material = SubResource("yard")
+
 [node name="Spawn" type="Marker3D" parent="."]
 position = Vector3(0, 0.1, 6)
 
@@ -289,6 +295,9 @@ plates = [NodePath("../PlateLeft"), NodePath("../PlateRight")]
 
 [node name="PlateCrystal" parent="." instance=ExtResource("9")]
 position = Vector3(15, 0.9, -15)
+
+[node name="FarCrystal" parent="." instance=ExtResource("9")]
+position = Vector3(0, 0.9, -36)
 
 [node name="BlobSpawn1" type="Marker3D" parent="."]
 position = Vector3(-5, 0.1, 33)

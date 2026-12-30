@@ -1,42 +1,63 @@
 class_name SkeletonCaster
-extends Node
-## Raises one skeleton at a time and sends it to the pressure plate the camera points at.
+extends AttackCaster
+## Special raises a skeleton, one at a time. Ability sends it where the camera points: a plate,
+## an enemy, or a spot ahead. With no skeleton out, ability raises one first.
 
-@export var mage: Mage
 @export var skeleton_scene: PackedScene
-@export var mana_cost := 45.0
-@export var plate_range := 14.0
-@export_range(0.0, 90.0) var plate_angle_degrees := 35.0
+@export var send_range := 14.0
+@export_range(0.0, 90.0) var send_angle_degrees := 35.0
+@export var spot_distance := 8.0
 
 var _skeleton: Skeleton
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ability") and mage.is_active and mage.mana.spend(mana_cost):
-		_cast()
+	super(event)
+	if event.is_action_pressed("ability") and mage.is_active:
+		if _is_out() or mage.mana.spend(mana_cost):
+			_send()
 
 
 func _cast() -> void:
-	if is_instance_valid(_skeleton):
+	if _is_out():
 		_skeleton.queue_free()
 	_skeleton = skeleton_scene.instantiate()
-	_skeleton.heading = mage.camera_forward()
-	_skeleton.plate = _find_plate(_skeleton.heading)
+	_skeleton.party = mage.get_parent()
 	_skeleton.position = mage.global_position
-	mage.face(_skeleton.heading)
 	mage.get_parent().add_child(_skeleton)
 
 
-func _find_plate(heading: Vector3) -> PressurePlate:
-	var best: PressurePlate = null
-	var best_angle := deg_to_rad(plate_angle_degrees)
-	for plate: PressurePlate in get_tree().get_nodes_in_group("plates"):
-		var offset := plate.global_position - mage.global_position
+func _is_out() -> bool:
+	return is_instance_valid(_skeleton) and _skeleton.is_physics_processing()
+
+
+func _send() -> void:
+	if not _is_out():
+		_cast()
+	var heading := mage.camera_forward()
+	mage.face(heading)
+	var free_plates := get_tree().get_nodes_in_group("plates").filter(
+		func(plate: PressurePlate) -> bool: return not plate.pressed)
+	var plate := _best_aligned(free_plates, heading)
+	var enemy := _best_aligned(get_tree().get_nodes_in_group("living"), heading)
+	if plate:
+		_skeleton.send_to_plate(plate)
+	elif enemy:
+		_skeleton.send_after(enemy)
+	else:
+		_skeleton.send_to_spot(mage.global_position + heading * spot_distance)
+
+
+func _best_aligned(candidates: Array[Node], heading: Vector3) -> Node3D:
+	var best: Node3D = null
+	var best_angle := deg_to_rad(send_angle_degrees)
+	for node: Node3D in candidates:
+		var offset := node.global_position - mage.global_position
 		offset.y = 0.0
-		if plate.pressed or offset.length() > plate_range:
+		if offset.is_zero_approx() or offset.length() > send_range:
 			continue
 		var angle := heading.angle_to(offset)
 		if angle < best_angle:
 			best_angle = angle
-			best = plate
+			best = node
 	return best

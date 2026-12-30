@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" path="res://characters/base/mage.tscn" id="1"]
 [ext_resource type="Script" path="res://combat/projectile_caster.gd" id="2"]
 [ext_resource type="PackedScene" path="res://combat/fireball.tscn" id="3"]
+[ext_resource type="Script" path="res://combat/dash_caster.gd" id="4"]
+[ext_resource type="PackedScene" path="res://combat/flame_puff.tscn" id="5"]
 
 [sub_resource type="StandardMaterial3D" id="robe"]
 albedo_color = Color(0.82, 0.24, 0.14, 1)
@@ -27,3 +29,8 @@ script = ExtResource("2")
 mage = NodePath("..")
 assist_groups = Array[StringName]([&"damageable", &"burnable"])
 projectile_scene = ExtResource("3")
+
+[node name="DashCaster" type="Node" parent="." node_paths=PackedStringArray("mage")]
+script = ExtResource("4")
+mage = NodePath("..")
+puff_scene = ExtResource("5")
