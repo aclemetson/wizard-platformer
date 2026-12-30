@@ -1,9 +1,11 @@
 extends Node3D
-## A workbench for Ember's face. Run this scene with F6. Buttons set expressions, sliders push
-## single face shapes, and the box at the bottom makes Ember say anything.
+## A workbench for a mage's face. Each mage has a face_lab.tscn built on this one: run that with F6. Buttons set expressions, sliders push
+## single face shapes, and the box at the bottom makes the mage say anything.
 ## Drag to turn around the head, scroll to zoom.
 
 @export var model: Node3D
+## Where the camera looks when it is close.
+@export var head_height := 1.44
 
 var _sliders := {}
 var _angle := Vector2.ZERO
@@ -92,6 +94,6 @@ func _copy() -> void:
 
 func _place_camera() -> void:
 	# Pulls back toward the whole body as it zooms out.
-	var focus := Vector3(0, lerpf(1.44, 1.0, smoothstep(1.6, 4.0, _distance)), 0)
+	var focus := Vector3(0, lerpf(head_height, 1.0, smoothstep(1.6, 4.0, _distance)), 0)
 	var away := Basis.from_euler(Vector3(-_angle.y, _angle.x, 0)) * Vector3.BACK
 	_camera.look_at_from_position(focus + away * _distance, focus)

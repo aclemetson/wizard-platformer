@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+vertex_color_use_as_albedo = true
+roughness = 0.6
+cull_mode = 2
+backlight_enabled = true
+backlight = Color(0.1, 0.16, 0.03, 1)
+rim_enabled = true
+rim = 0.2
+rim_tint = 0.7

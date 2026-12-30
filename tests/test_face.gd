@@ -1,6 +1,9 @@
 extends SceneTree
-## Checks Ember's face: every shape exists, expressions, talking, blinking, eyes, and both scenes.
+## Checks each modelled mage's face: every shape exists, expressions, talking, blinking and eyes in
+## its face lab. Then plays Ember's campfire scene.
 ## Run: godot --headless --fixed-fps 60 --path . --script res://tests/test_face.gd
+
+const MAGES: Array[String] = ["Ember", "Thicket"]
 
 var lab: Node3D
 var face: MageFace
@@ -9,21 +12,25 @@ var failures := 0
 
 
 func _initialize() -> void:
-	lab = load("res://characters/ember/face_lab.tscn").instantiate()
-	root.add_child(lab)
 	_run.call_deferred()
 
 
 func _run() -> void:
-	face = lab.get_node("Ember/Face")
-	face.finished_talking.connect(func() -> void: finished += 1)
-	lab.get_node("%FollowMouse").button_pressed = false
-	face.auto_blink = false
-	await _frames(5)
-	await _test_expressions()
-	await _test_talking()
-	await _test_eyes()
-	await _test_lab()
+	for mage in MAGES:
+		print("-- " + mage)
+		lab = load("res://characters/%s/face_lab.tscn" % mage.to_lower()).instantiate()
+		root.add_child(lab)
+		face = lab.get_node(mage + "/Face")
+		finished = 0
+		face.finished_talking.connect(func() -> void: finished += 1)
+		lab.get_node("%FollowMouse").button_pressed = false
+		face.auto_blink = false
+		await _frames(5)
+		await _test_expressions()
+		await _test_talking()
+		await _test_eyes()
+		await _test_lab()
+		lab.free()
 	await _test_campfire()
 	print("FAILED: %d" % failures if failures else "ALL PASSED")
 	quit(1 if failures else 0)
@@ -113,7 +120,6 @@ func _test_lab() -> void:
 
 
 func _test_campfire() -> void:
-	lab.queue_free()
 	var talk: Node3D = load("res://characters/ember/campfire_talk.tscn").instantiate()
 	root.add_child(talk)
 	await _frames(5)

@@ -11,7 +11,7 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 - `characters/base/animations/`: `mage_moves.res`, the moves shared by every rigged mage. It is generated: edit the poses in `build_moves.gd` and run that script, never the `.res`.
 - `characters/ember/showcase.tscn`: run with F6 to see and play the finished Ember in a forest clearing.
 - `combat/fire/`: Ember's fire. Everything that burns uses `world/flame.gdshader`, so change the look there.
-- `characters/ember/face_lab.tscn` and `campfire_talk.tscn`: run with F6 to work on Ember's face.
+- `characters/<mage>/face_lab.tscn` (Ember, Thicket): run with F6 to work on a mage's face. Both inherit `characters/base/face_lab.tscn`. `characters/ember/campfire_talk.tscn` shows Ember's in a real shot.
 - `world/`: levels. `arena.tscn` is the test arena and main scene.
 - `combat/`: abilities, projectiles, targets.
 - `enemies/`: enemies and their spawn points.
