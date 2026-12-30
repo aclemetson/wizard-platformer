@@ -26,6 +26,8 @@ extends CharacterBody3D
 
 ## Only the active mage reads player input.
 @export var is_active := true
+## Used for this mage's name on screen.
+@export var theme_color := Color.WHITE
 
 var _coyote_left := 0.0
 var _buffer_left := 0.0
@@ -34,6 +36,7 @@ var _can_cut_jump := false
 var _grounded := false
 
 @onready var visual: Node3D = $Visual
+@onready var mana: Mana = $Mana
 
 
 func _physics_process(delta: float) -> void:

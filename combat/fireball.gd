@@ -4,6 +4,9 @@ extends Area3D
 
 @export var speed := 20.0
 @export var damage := 1
+## Sideways and upward speed given to whatever it hits.
+@export var push := 8.0
+@export var lift := 3.0
 @export var lifetime := 1.5
 
 var direction := Vector3.FORWARD
@@ -28,7 +31,9 @@ func _on_body_entered(body: Node3D) -> void:
 	if not is_physics_processing():
 		return
 	if body.is_in_group("damageable"):
-		body.take_damage(damage)
+		var away := Vector3(direction.x, 0.0, direction.z).normalized()
+		body.take_damage(damage, away * push + Vector3.UP * lift)
+		HitPause.play(get_tree())
 	if body.is_in_group("burnable"):
 		body.burn()
 	_burst()

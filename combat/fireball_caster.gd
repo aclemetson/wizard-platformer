@@ -7,6 +7,9 @@ const TARGET_GROUPS: Array[StringName] = [&"damageable", &"burnable"]
 @export var mage: Mage
 @export var fireball_scene: PackedScene
 @export var cooldown := 0.35
+@export var mana_cost := 20.0
+## A press this long before the cooldown ends still counts.
+@export var buffer_time := 0.15
 ## Where the fireball appears: height above the feet and distance in front.
 @export var muzzle_height := 1.0
 @export var muzzle_distance := 0.6
@@ -19,16 +22,28 @@ const TARGET_GROUPS: Array[StringName] = [&"damageable", &"burnable"]
 @export var assist_height := 2.5
 
 var _cooldown_left := 0.0
+var _buffer_left := 0.0
+
+
+func _notification(what: int) -> void:
+	# Switched out: don't let a remembered press fire on the way back in.
+	if what == NOTIFICATION_DISABLED:
+		_buffer_left = 0.0
 
 
 func _physics_process(delta: float) -> void:
 	_cooldown_left -= delta
+	if _buffer_left > 0.0 and _cooldown_left <= 0.0 and mage.is_active:
+		_buffer_left = 0.0
+		if mage.mana.spend(mana_cost):
+			_cast()
+	_buffer_left -= delta
 
 
 # Unhandled, so the click that recaptures the mouse doesn't also throw a fireball.
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("attack") and mage.is_active and _cooldown_left <= 0.0:
-		_cast()
+	if event.is_action_pressed("attack") and mage.is_active:
+		_buffer_left = buffer_time
 
 
 func _cast() -> void:

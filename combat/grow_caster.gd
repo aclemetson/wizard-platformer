@@ -4,6 +4,7 @@ extends Node
 
 @export var mage: Mage
 @export var reach := 5.0
+@export var mana_cost := 40.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -19,7 +20,7 @@ func _cast() -> void:
 		if distance <= nearest_distance:
 			nearest = patch
 			nearest_distance = distance
-	if nearest == null:
+	if nearest == null or not mage.mana.spend(mana_cost):
 		return
 	var offset := nearest.global_position - mage.global_position
 	if Vector2(offset.x, offset.z).length() > 0.1:
