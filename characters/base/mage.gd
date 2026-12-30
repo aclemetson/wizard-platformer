@@ -2,6 +2,9 @@ class_name Mage
 extends CharacterBody3D
 ## Movement shared by every mage. Each mage's scene inherits mage.tscn and adds its own abilities.
 
+## Something hurt this mage. The party decides whether it counts.
+signal hit(amount: int, knockback: Vector3)
+
 @export_group("Run")
 @export var run_speed := 7.0
 @export var ground_acceleration := 60.0
@@ -24,6 +27,9 @@ extends CharacterBody3D
 ## Seconds a jump press is remembered before landing.
 @export var jump_buffer_time := 0.12
 
+## Seconds without control after being knocked back.
+@export var stagger_time := 0.25
+
 ## Only the active mage reads player input.
 @export var is_active := true
 ## Used for this mage's name on screen.
@@ -32,6 +38,7 @@ extends CharacterBody3D
 var _coyote_left := 0.0
 var _buffer_left := 0.0
 var _can_cut_jump := false
+var _stagger_left := 0.0
 # Kept here rather than read from is_on_floor(), which goes stale while a mage is out of play.
 var _grounded := false
 
@@ -53,6 +60,7 @@ func teleport(to: Vector3) -> void:
 	_coyote_left = 0.0
 	_buffer_left = 0.0
 	_can_cut_jump = false
+	_stagger_left = 0.0
 	_grounded = false
 	reset_physics_interpolation()
 
@@ -76,8 +84,22 @@ func copy_motion(from: Mage) -> void:
 	_coyote_left = from._coyote_left
 	_buffer_left = from._buffer_left
 	_can_cut_jump = from._can_cut_jump
+	_stagger_left = from._stagger_left
 	_grounded = from._grounded
 	reset_physics_interpolation()
+
+
+func take_damage(amount: int, knockback := Vector3.ZERO) -> void:
+	hit.emit(amount, knockback)
+
+
+func knock_back(push: Vector3) -> void:
+	velocity = push
+	_stagger_left = stagger_time
+	_buffer_left = 0.0
+	_coyote_left = 0.0
+	_can_cut_jump = false
+	_grounded = false
 
 
 ## Horizontal direction the camera is looking.
@@ -115,6 +137,9 @@ func _update_vertical(delta: float) -> void:
 
 
 func _update_horizontal(delta: float) -> void:
+	_stagger_left -= delta
+	if _stagger_left > 0.0:
+		return
 	var direction := _input_direction()
 	var rate := air_acceleration
 	if _grounded:

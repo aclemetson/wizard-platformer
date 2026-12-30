@@ -23,7 +23,7 @@ script = ExtResource("1")
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = -84.0
+offset_top = -104.0
 offset_right = 304.0
 offset_bottom = -24.0
 grow_vertical = 0
@@ -37,6 +37,9 @@ theme_override_colors/font_outline_color = Color(0.08, 0.07, 0.16, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 24
 text = "Mage"
+
+[node name="Health" type="HBoxContainer" parent="Panel/Rows"]
+mouse_filter = 2
 
 [node name="ManaBar" type="ProgressBar" parent="Panel/Rows"]
 custom_minimum_size = Vector2(280, 18)

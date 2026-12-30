@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://characters/base/mage.tscn" id="1"]
-[ext_resource type="Script" path="res://combat/fireball_caster.gd" id="2"]
+[ext_resource type="Script" path="res://combat/projectile_caster.gd" id="2"]
 [ext_resource type="PackedScene" path="res://combat/fireball.tscn" id="3"]
 
 [sub_resource type="StandardMaterial3D" id="robe"]
@@ -25,4 +25,5 @@ surface_material_override/0 = SubResource("hat")
 [node name="FireballCaster" type="Node" parent="." node_paths=PackedStringArray("mage")]
 script = ExtResource("2")
 mage = NodePath("..")
-fireball_scene = ExtResource("3")
+assist_groups = Array[StringName]([&"damageable", &"burnable"])
+projectile_scene = ExtResource("3")
