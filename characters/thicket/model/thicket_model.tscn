@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://characters/thicket/model/thicket.glb" id="1"]
 [ext_resource type="Script" path="res://characters/base/mage_face.gd" id="2"]
 [ext_resource type="Material" path="res://characters/base/materials/seed.tres" id="3"]
+[ext_resource type="AnimationLibrary" path="res://characters/thicket/thicket_moves.res" id="4"]
 
 [sub_resource type="SphereMesh" id="mote"]
 material = ExtResource("3")
@@ -23,11 +24,25 @@ point_count = 3
 script = ExtResource("2")
 model = NodePath("../Model")
 
+[node name="Moves" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Model/ThicketModel/Rig")
+libraries = {
+&"": ExtResource("4")
+}
+
+[node name="SeedLight" type="OmniLight3D" parent="."]
+position = Vector3(0.455, 1.26, 0.33)
+light_color = Color(0.6, 1, 0.3, 1)
+light_energy = 0.35
+light_specular = 0.1
+omni_range = 1.2
+
 [node name="Motes" type="CPUParticles3D" parent="."]
 position = Vector3(0.455, 1.15, 0.33)
 cast_shadow = 0
 amount = 12
 lifetime = 2.4
+local_coords = false
 mesh = SubResource("mote")
 emission_shape = 1
 emission_sphere_radius = 0.09

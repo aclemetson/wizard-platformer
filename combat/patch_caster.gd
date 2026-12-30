@@ -8,6 +8,8 @@ extends Node
 ## The kind of patch it looks for, and what it calls on it.
 @export var group: StringName
 @export var method: StringName
+## The animation it plays.
+@export var move: StringName = &"grow"
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -29,3 +31,4 @@ func _cast() -> void:
 	if Vector2(offset.x, offset.z).length() > 0.1:
 		mage.face(offset)
 	nearest.call(method)
+	mage.acted.emit(move)

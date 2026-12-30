@@ -11,7 +11,7 @@ var _relight := 0.0
 
 
 func _ready() -> void:
-	_hold_in_hand()
+	MageAnimator.hold(_flame, model, "hand_L")
 	mage.acted.connect(_on_acted)
 
 
@@ -29,14 +29,3 @@ func _process(delta: float) -> void:
 
 func _on_acted(move: StringName) -> void:
 	_relight = 0.35 if move == &"cast" else 0.0
-
-
-func _hold_in_hand() -> void:
-	var skeleton: Skeleton3D = model.find_child("Skeleton3D")
-	var rest := skeleton.get_bone_global_rest(skeleton.find_bone("hand_L"))
-	var at := (skeleton.global_transform * rest).affine_inverse() * _flame.global_position
-	var hand := BoneAttachment3D.new()
-	hand.bone_name = "hand_L"
-	skeleton.add_child(hand)
-	_flame.reparent(hand, false)
-	_flame.position = at

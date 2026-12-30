@@ -8,8 +8,9 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 
 - `characters/base/`: `mage.tscn` (shared movement) and `camera_rig.tscn`. One folder per mage beside it.
 - `characters/base/materials/`: shared look (skin, cloth, wood). A mage's `.glb` is dressed with these by `import_mage_model.gd`, matching Blender materials named `ES_<name>`.
-- `characters/base/animations/`: `mage_moves.res`, the moves shared by every rigged mage. It is generated: edit the poses in `build_moves.gd` and run that script, never the `.res`.
-- `characters/ember/showcase.tscn`: run with F6 to see and play the finished Ember in a forest clearing.
+- `characters/base/animations/`: `mage_moves.res`, the moves every rigged mage starts from. It is generated: edit the poses in `build_moves.gd` and run that script, never the `.res`. A mage with another build has their own script that extends it, like `characters/thicket/build_thicket_moves.gd`.
+- `characters/<mage>/showcase.tscn` (Ember, Thicket): run with F6 to see and play a finished mage in a forest clearing. Both inherit `characters/base/showcase.tscn`.
+- `combat/nature/`: Thicket's roots, vine and leaf bursts. `combat/burst.gd` runs every one-off burst.
 - `combat/fire/`: Ember's fire. Everything that burns uses `world/flame.gdshader`, so change the look there.
 - `characters/<mage>/face_lab.tscn` (Ember, Thicket): run with F6 to work on a mage's face. Both inherit `characters/base/face_lab.tscn`. `characters/ember/campfire_talk.tscn` shows Ember's in a real shot.
 - `world/`: levels. `arena.tscn` is the test arena and main scene.

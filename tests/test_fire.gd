@@ -57,7 +57,7 @@ func _test_fireball() -> void:
 	_check("tail points away from the flight", ball.get_node("Tail").global_basis.y.normalized().dot(ball.direction) < -0.99, "")
 	await _frames(2)
 	_check("casting empties the hand", flame.strength < 0.3, flame.strength)
-	var burst: FireBurst = null
+	var burst: Burst = null
 	for i in 20:
 		await physics_frame
 		if burst == null and not _bursts().is_empty():
@@ -108,7 +108,7 @@ func _test_showcase() -> void:
 
 
 func _bursts() -> Array[Node]:
-	return arena.find_children("*", "FireBurst", true, false)
+	return arena.find_children("*", "Burst", true, false)
 
 
 func _puffs() -> Array[Node]:

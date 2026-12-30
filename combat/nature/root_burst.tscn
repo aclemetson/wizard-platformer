@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://combat/burst.gd" id="1"]
+[ext_resource type="SphereMesh" path="res://combat/nature/mote_mesh.tres" id="mote"]
+[ext_resource type="SphereMesh" path="res://combat/nature/clod_mesh.tres" id="clod"]
+[ext_resource type="ArrayMesh" path="res://combat/nature/leaf_mesh.tres" id="leaf"]
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 0.35), 0.0, 6.0, 0, 0, Vector2(0.18, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.4, 0.0, 0, 0]
+point_count = 3
+
+[node name="RootBurst" type="Node3D"]
+script = ExtResource("1")
+lasts = 1.2
+
+[node name="Clods" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 26
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.95
+mesh = ExtResource("clod")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 1.1
+emission_ring_inner_radius = 0.44
+direction = Vector3(0, 1, 0)
+gravity = Vector3(0, -13, 0)
+initial_velocity_min = 2.0
+initial_velocity_max = 4.8
+damping_min = 0.5
+damping_max = 0.75
+scale_amount_min = 0.5
+scale_amount_max = 1.6
+scale_amount_curve = SubResource("shrink")
+spread = 35.0
+
+[node name="Leaves" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 1.0
+one_shot = true
+explosiveness = 0.95
+mesh = ExtResource("leaf")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 1.0
+emission_ring_inner_radius = 0.40
+direction = Vector3(0, 1, 0)
+gravity = Vector3(0, -3.5, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 3.8
+damping_min = 2.0
+damping_max = 3.0
+scale_amount_min = 0.8
+scale_amount_max = 1.5
+scale_amount_curve = SubResource("shrink")
+spread = 50.0
+particle_flag_align_y = true
+angle_max = 180.0
+
+[node name="Motes" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 1.1
+one_shot = true
+explosiveness = 0.7
+mesh = ExtResource("mote")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.1
+emission_ring_radius = 1.0
+emission_ring_inner_radius = 0.40
+direction = Vector3(0, 1, 0)
+gravity = Vector3(0, 0.6, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 2.0
+damping_min = 1.0
+damping_max = 1.5
+scale_amount_min = 0.5
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("shrink")
+spread = 30.0
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.6, 0)
+light_color = Color(0.6, 1, 0.3, 1)
+light_energy = 3.0
+omni_range = 4.5

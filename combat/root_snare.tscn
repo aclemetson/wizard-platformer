@@ -1,60 +1,20 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://combat/root_snare.gd" id="1"]
+[ext_resource type="PackedScene" path="res://combat/nature/root_burst.tscn" id="2"]
 
 [sub_resource type="CylinderShape3D" id="shape"]
 radius = 1.5
 height = 1.6
 
-[sub_resource type="StandardMaterial3D" id="bark"]
-albedo_color = Color(0.38, 0.26, 0.14, 1)
-
-[sub_resource type="CylinderMesh" id="root"]
-material = SubResource("bark")
-top_radius = 0.0
-bottom_radius = 0.14
-height = 1.5
-radial_segments = 6
-
 [node name="RootSnare" type="Area3D"]
 collision_layer = 0
 collision_mask = 4
 script = ExtResource("1")
+burst_scene = ExtResource("2")
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.8, 0)
 shape = SubResource("shape")
 
 [node name="Roots" type="Node3D" parent="."]
-
-[node name="Root1" type="MeshInstance3D" parent="Roots"]
-transform = Transform3D(0.8776, -0.4794, -0.0000, 0.4794, 0.8776, 0.0000, 0.0000, -0.0000, 1.0000, 0.8000, 0.55, 0.0000)
-mesh = SubResource("root")
-
-[node name="Root2" type="MeshInstance3D" parent="Roots"]
-transform = Transform3D(0.6205, -0.3390, -0.7071, 0.4794, 0.8776, 0.0000, 0.6205, -0.3390, 0.7071, 0.7425, 0.55, 0.7425)
-mesh = SubResource("root")
-
-[node name="Root3" type="MeshInstance3D" parent="Roots"]
-transform = Transform3D(0.0000, -0.0000, -1.0000, 0.4794, 0.8776, 0.0000, 0.8776, -0.4794, 0.0000, 0.0000, 0.55, 0.8000)
-mesh = SubResource("root")
-
-[node name="Root4" type="MeshInstance3D" parent="Roots"]
-transform = Transform3D(-0.6205, 0.3390, -0.7071, 0.4794, 0.8776, 0.0000, 0.6205, -0.3390, -0.7071, -0.7425, 0.55, 0.7425)
-mesh = SubResource("root")
-
-[node name="Root5" type="MeshInstance3D" parent="Roots"]
-transform = Transform3D(-0.8776, 0.4794, -0.0000, 0.4794, 0.8776, 0.0000, 0.0000, -0.0000, -1.0000, -0.8000, 0.55, 0.0000)
-mesh = SubResource("root")
-
-[node name="Root6" type="MeshInstance3D" parent="Roots"]
-transform = Transform3D(-0.6205, 0.3390, 0.7071, 0.4794, 0.8776, 0.0000, -0.6205, 0.3390, -0.7071, -0.7425, 0.55, -0.7425)
-mesh = SubResource("root")
-
-[node name="Root7" type="MeshInstance3D" parent="Roots"]
-transform = Transform3D(-0.0000, 0.0000, 1.0000, 0.4794, 0.8776, 0.0000, -0.8776, 0.4794, -0.0000, -0.0000, 0.55, -0.8000)
-mesh = SubResource("root")
-
-[node name="Root8" type="MeshInstance3D" parent="Roots"]
-transform = Transform3D(0.6205, -0.3390, 0.7071, 0.4794, 0.8776, 0.0000, -0.6205, 0.3390, 0.7071, 0.7425, 0.55, -0.7425)
-mesh = SubResource("root")
