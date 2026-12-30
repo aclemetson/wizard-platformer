@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://characters/base/face_lab.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://characters/thicket/model/thicket_model.tscn" id="2"]
+
+[node name="FaceLab" node_paths=PackedStringArray("model") instance=ExtResource("1")]
+model = NodePath("Thicket")
+head_height = 1.56
+
+[node name="Thicket" parent="." instance=ExtResource("2")]
+
+[node name="Line" parent="UI/Bottom/Row" index="0"]
+text = "There is a bird on my head. It was there when I woke up."
