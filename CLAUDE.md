@@ -17,16 +17,18 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 - Abilities are small separate scenes or scripts, not logic inside the character.
 - Abilities find what they affect through groups (`damageable`, `burnable`, `growable`), so any mage's ability can work on any object.
 - The camera rig lives in the level, not in a mage. Switching mage changes `CameraRig.target` and `Mage.is_active`.
+- `damageable` objects have `take_damage(amount)`, `burnable` ones have `burn()`. An optional `AimPoint` child tells aim assist where to shoot.
 - Physics layers: 1 world, 2 mages, 3 targets.
 - Primitives only until the core loop is fun.
 - Commit the `.uid` files Godot generates.
 
 ## Checks
 
-Run both before committing (`godot` is the Godot console executable):
+Run all of these before committing (`godot` is the Godot console executable):
 
     godot --headless --path . --import
     godot --headless --fixed-fps 60 --path . --script res://tests/test_movement.gd
+    godot --headless --fixed-fps 60 --path . --script res://tests/test_ember.gd
 
 ## Git
 

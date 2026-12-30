@@ -1,0 +1,32 @@
+class_name Burnable
+extends StaticBody3D
+## An obstacle that fire clears. Stops blocking as soon as it catches.
+
+signal burned
+
+@export var burn_time := 0.5
+
+@onready var _collision: CollisionShape3D = $Collision
+@onready var _visual: Node3D = $Visual
+
+
+func burn() -> void:
+	if not is_in_group("burnable"):
+		return
+	remove_from_group("burnable")
+	_collision.set_deferred("disabled", true)
+	burned.emit()
+
+	var flame := StandardMaterial3D.new()
+	flame.albedo_color = Color(1.0, 0.45, 0.1)
+	flame.emission_enabled = true
+	flame.emission = Color(1.0, 0.35, 0.05)
+	for mesh: MeshInstance3D in _visual.find_children("*", "MeshInstance3D", true, false):
+		var material := mesh.get_active_material(0) as BaseMaterial3D
+		if material and material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			mesh.hide() # A see-through sheet would flare up as a solid block.
+		mesh.material_override = flame
+
+	var tween := create_tween()
+	tween.tween_property(_visual, "scale", Vector3.ONE * 0.01, burn_time).set_ease(Tween.EASE_IN)
+	tween.tween_callback(queue_free)

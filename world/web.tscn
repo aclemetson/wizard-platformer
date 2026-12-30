@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/burnable.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(4, 4, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="film"]
+transparency = 1
+albedo_color = Color(0.9, 0.9, 1, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="silk"]
+albedo_color = Color(0.95, 0.95, 1, 1)
+
+[sub_resource type="BoxMesh" id="sheet"]
+material = SubResource("film")
+size = Vector3(4, 4, 0.05)
+
+[sub_resource type="BoxMesh" id="strand"]
+material = SubResource("silk")
+size = Vector3(4, 0.07, 0.1)
+
+[sub_resource type="BoxMesh" id="diagonal"]
+material = SubResource("silk")
+size = Vector3(5.6, 0.07, 0.1)
+
+[sub_resource type="TorusMesh" id="ring"]
+material = SubResource("silk")
+inner_radius = 0.9
+outer_radius = 0.97
+rings = 8
+ring_segments = 4
+
+[node name="Web" type="StaticBody3D" groups=["burnable"]]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2, 0)
+shape = SubResource("shape")
+
+[node name="AimPoint" type="Marker3D" parent="."]
+position = Vector3(0, 1.4, 0)
+
+[node name="Visual" type="Node3D" parent="."]
+position = Vector3(0, 2, 0)
+
+[node name="Sheet" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("sheet")
+
+[node name="Across" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("strand")
+
+[node name="Upright" type="MeshInstance3D" parent="Visual"]
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("strand")
+
+[node name="DiagonalA" type="MeshInstance3D" parent="Visual"]
+rotation = Vector3(0, 0, 0.7854)
+mesh = SubResource("diagonal")
+
+[node name="DiagonalB" type="MeshInstance3D" parent="Visual"]
+rotation = Vector3(0, 0, -0.7854)
+mesh = SubResource("diagonal")
+
+[node name="InnerRing" type="MeshInstance3D" parent="Visual"]
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("ring")
+
+[node name="OuterRing" type="MeshInstance3D" parent="Visual"]
+rotation = Vector3(1.5708, 0, 0)
+scale = Vector3(1.8, 1, 1.8)
+mesh = SubResource("ring")

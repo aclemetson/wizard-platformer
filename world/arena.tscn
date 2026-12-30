@@ -1,9 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/arena.gd" id="1"]
-[ext_resource type="PackedScene" path="res://characters/base/mage.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://characters/ember/ember.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://characters/base/camera_rig.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://combat/training_dummy.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://world/web.tscn" id="5"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.25, 0.35, 0.7, 1)
@@ -95,14 +96,36 @@ use_collision = true
 size = Vector3(10, 4, 1)
 material = SubResource("stone")
 
+[node name="WebRoomBack" type="CSGBox3D" parent="Blocks"]
+position = Vector3(-17, 2, 6)
+use_collision = true
+size = Vector3(1, 4, 6)
+material = SubResource("stone")
+
+[node name="WebRoomLeft" type="CSGBox3D" parent="Blocks"]
+position = Vector3(-14.5, 2, 8.5)
+use_collision = true
+size = Vector3(4, 4, 1)
+material = SubResource("stone")
+
+[node name="WebRoomRight" type="CSGBox3D" parent="Blocks"]
+position = Vector3(-14.5, 2, 3.5)
+use_collision = true
+size = Vector3(4, 4, 1)
+material = SubResource("stone")
+
 [node name="Spawn" type="Marker3D" parent="."]
 position = Vector3(0, 0.1, 6)
 
 [node name="TrainingDummy" parent="." instance=ExtResource("4")]
 position = Vector3(0, 0, -2)
 
-[node name="Mage" parent="." instance=ExtResource("2")]
+[node name="Web" parent="." instance=ExtResource("5")]
+position = Vector3(-12.7, 0, 6)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="Ember" parent="." instance=ExtResource("2")]
 position = Vector3(0, 0.1, 6)
 
 [node name="CameraRig" parent="." node_paths=PackedStringArray("target") instance=ExtResource("3")]
-target = NodePath("../Mage")
+target = NodePath("../Ember")

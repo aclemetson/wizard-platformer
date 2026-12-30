@@ -49,6 +49,16 @@ func teleport(to: Vector3) -> void:
 	reset_physics_interpolation()
 
 
+## Horizontal direction the camera is looking.
+func camera_forward() -> Vector3:
+	return Vector3.FORWARD.rotated(Vector3.UP, _camera_yaw())
+
+
+## Turns the body at once, for aiming.
+func face(direction: Vector3) -> void:
+	visual.rotation.y = atan2(-direction.x, -direction.z)
+
+
 func _update_vertical(delta: float) -> void:
 	var grounded := is_on_floor()
 	_coyote_left = coyote_time if grounded else _coyote_left - delta
@@ -94,6 +104,9 @@ func _input_direction() -> Vector3:
 	if not is_active:
 		return Vector3.ZERO
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	return Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, _camera_yaw())
+
+
+func _camera_yaw() -> float:
 	var camera := get_viewport().get_camera_3d()
-	var yaw := camera.global_rotation.y if camera else 0.0
-	return Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, yaw)
+	return camera.global_rotation.y if camera else 0.0

@@ -1,0 +1,60 @@
+class_name FireballCaster
+extends Node
+## Throws a fireball where the camera points, bending toward a target near that line.
+
+const TARGET_GROUPS: Array[StringName] = [&"damageable", &"burnable"]
+
+@export var mage: Mage
+@export var fireball_scene: PackedScene
+@export var cooldown := 0.35
+## Where the fireball appears: height above the feet and distance in front.
+@export var muzzle_height := 1.0
+@export var muzzle_distance := 0.6
+
+@export_group("Aim assist")
+@export var assist_range := 16.0
+## Widest sideways angle from the camera's heading that still counts as aiming at a target.
+@export_range(0.0, 90.0) var assist_angle_degrees := 15.0
+
+var _cooldown_left := 0.0
+
+
+func _physics_process(delta: float) -> void:
+	_cooldown_left -= delta
+
+
+# Unhandled, so the click that recaptures the mouse doesn't also throw a fireball.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("attack") and mage.is_active and _cooldown_left <= 0.0:
+		_cast()
+
+
+func _cast() -> void:
+	_cooldown_left = cooldown
+	var chest := mage.global_position + Vector3.UP * muzzle_height
+	var heading := mage.camera_forward()
+	var direction := _assisted(chest, heading)
+	mage.face(direction)
+
+	var fireball: Fireball = fireball_scene.instantiate()
+	fireball.direction = direction
+	fireball.position = chest + direction * muzzle_distance
+	mage.get_parent().add_child(fireball)
+
+
+## Direction to the best-lined-up target, or the plain heading if there is none.
+func _assisted(from: Vector3, heading: Vector3) -> Vector3:
+	var best := heading
+	var best_angle := deg_to_rad(assist_angle_degrees)
+	for group in TARGET_GROUPS:
+		for target: Node3D in get_tree().get_nodes_in_group(group):
+			var aim_point: Node3D = target.get_node_or_null("AimPoint")
+			var offset := (aim_point if aim_point else target).global_position - from
+			var flat := Vector3(offset.x, 0.0, offset.z)
+			if flat.is_zero_approx() or offset.length() > assist_range:
+				continue
+			var angle := heading.angle_to(flat)
+			if angle < best_angle:
+				best_angle = angle
+				best = offset.normalized()
+	return best
