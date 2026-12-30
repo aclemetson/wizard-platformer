@@ -1,37 +1,65 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://combat/charm_bolt.gd" id="1"]
+[ext_resource type="PackedScene" path="res://combat/illusion/moth.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://combat/illusion/charm_burst.tscn" id="3"]
+[ext_resource type="Mesh" path="res://combat/illusion/glimmer_mesh.tres" id="4"]
+[ext_resource type="Mesh" path="res://combat/illusion/smoke_lick_mesh.tres" id="5"]
 
 [sub_resource type="SphereShape3D" id="shape"]
 radius = 0.25
 
-[sub_resource type="StandardMaterial3D" id="flame"]
-transparency = 1
-albedo_color = Color(0.8, 0.5, 1, 1)
-emission_enabled = true
-emission = Color(0.6, 0.2, 1, 1)
-emission_energy_multiplier = 2.0
-
-[sub_resource type="SphereMesh" id="ball"]
-material = SubResource("flame")
-radius = 0.25
-height = 0.5
-radial_segments = 10
-rings = 6
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, -0.6, 0, 0, Vector2(1, 0), -1.4, 0.0, 0, 0]
+point_count = 2
 
 [node name="CharmBolt" type="Area3D"]
 collision_layer = 0
 collision_mask = 13
 script = ExtResource("1")
+burst_scene = ExtResource("3")
 
 [node name="Collision" type="CollisionShape3D" parent="."]
 shape = SubResource("shape")
 
-[node name="Mesh" type="MeshInstance3D" parent="."]
+[node name="Mesh" parent="." instance=ExtResource("2")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
+beats_per_second = 11.0
+
+[node name="Smoke" type="CPUParticles3D" parent="."]
 cast_shadow = 0
-mesh = SubResource("ball")
+amount = 10
+lifetime = 0.35
+local_coords = false
+mesh = ExtResource("5")
+emission_shape = 1
+emission_sphere_radius = 0.08
+particle_flag_align_y = true
+spread = 30.0
+gravity = Vector3(0, 1, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 1.6
+scale_amount_min = 0.16
+scale_amount_max = 0.32
+scale_amount_curve = SubResource("shrink")
+
+[node name="Motes" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 22
+lifetime = 0.8
+local_coords = false
+mesh = ExtResource("4")
+emission_shape = 1
+emission_sphere_radius = 0.2
+spread = 180.0
+gravity = Vector3(0, -0.4, 0)
+initial_velocity_min = 0.1
+initial_velocity_max = 0.6
+scale_amount_min = 0.5
+scale_amount_max = 1.4
+scale_amount_curve = SubResource("shrink")
 
 [node name="Light" type="OmniLight3D" parent="."]
-light_color = Color(0.75, 0.45, 1, 1)
+light_color = Color(0.72, 0.42, 1, 1)
 light_energy = 2.0
 omni_range = 4.0

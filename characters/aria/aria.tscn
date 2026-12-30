@@ -4,45 +4,45 @@
 [ext_resource type="Script" path="res://combat/light_caster.gd" id="2"]
 [ext_resource type="PackedScene" path="res://combat/light_burst.tscn" id="3"]
 [ext_resource type="Script" path="res://combat/patch_caster.gd" id="4"]
-
-[sub_resource type="StandardMaterial3D" id="robe"]
-albedo_color = Color(0.93, 0.92, 0.96, 1)
-
-[sub_resource type="StandardMaterial3D" id="hair_color"]
-albedo_color = Color(0.55, 0.36, 0.2, 1)
-
-[sub_resource type="StandardMaterial3D" id="gold"]
-albedo_color = Color(1, 0.84, 0.35, 1)
-emission_enabled = true
-emission = Color(0.9, 0.65, 0.15, 1)
-
-[sub_resource type="SphereMesh" id="hair"]
-material = SubResource("hair_color")
-radius = 0.31
-height = 0.6
-radial_segments = 10
-rings = 6
-
-[sub_resource type="TorusMesh" id="halo"]
-material = SubResource("gold")
-inner_radius = 0.26
-outer_radius = 0.33
-rings = 16
-ring_segments = 6
+[ext_resource type="PackedScene" path="res://characters/aria/model/aria_model.tscn" id="10"]
+[ext_resource type="Script" path="res://characters/base/mage_animator.gd" id="11"]
+[ext_resource type="Script" path="res://characters/aria/palm_light.gd" id="12"]
 
 [node name="Aria" instance=ExtResource("1")]
 theme_color = Color(1, 0.9, 0.55, 1)
 
 [node name="Body" parent="Visual" index="0"]
-surface_material_override/0 = SubResource("robe")
+visible = false
+
+[node name="Head" parent="Visual" index="1"]
+visible = false
+
+[node name="Nose" parent="Visual" index="2"]
+visible = false
 
 [node name="Brim" parent="Visual" index="3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, 0)
-mesh = SubResource("halo")
+visible = false
 
 [node name="Hat" parent="Visual" index="4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.27, 0.09)
-mesh = SubResource("hair")
+visible = false
+
+[node name="Staff" parent="Visual" index="5"]
+visible = false
+
+[node name="Aria" parent="Visual" index="6" instance=ExtResource("10")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Animator" type="Node" parent="." node_paths=PackedStringArray("mage", "model")]
+script = ExtResource("11")
+mage = NodePath("..")
+model = NodePath("../Visual/Aria")
+casting_face = &"happy"
+staff_length = 0.89
+
+[node name="PalmLight" type="Node" parent="." node_paths=PackedStringArray("mage", "model")]
+script = ExtResource("12")
+mage = NodePath("..")
+model = NodePath("../Visual/Aria")
 
 [node name="LightCaster" type="Node" parent="." node_paths=PackedStringArray("mage")]
 script = ExtResource("2")
@@ -57,3 +57,4 @@ mage = NodePath("..")
 reach = 7.5
 group = &"purifiable"
 method = &"purify"
+move = &"bless"

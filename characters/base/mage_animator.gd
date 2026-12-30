@@ -5,13 +5,17 @@ extends Node
 
 const UPPER_BODY: Array[String] = [
 	"spine", "chest", "head", "scarf_1", "scarf_2", "staff",
-	"upper_arm_L", "forearm_L", "hand_L", "upper_arm_R", "forearm_R", "hand_R"]
+	"upper_arm_L", "forearm_L", "hand_L", "upper_arm_R", "forearm_R", "hand_R",
+	"cloak_L_1", "cloak_L_2", "cloak_L_3", "cloak_C_1", "cloak_C_2", "cloak_C_3", "cloak_R_1", "cloak_R_2", "cloak_R_3",
+	"sleeve_L", "sleeve_tip_L", "sleeve_R", "sleeve_tip_R", "lantern"]
 const LOWER_BODY: Array[String] = [
 	"hips", "thigh_L", "shin_L", "foot_L", "thigh_R", "shin_R", "foot_R"]
 const SWINGS: Array[String] = ["swing_1", "swing_2", "swing_3"]
 ## The legs join in with these while the mage stands still.
-const STEPS: Array[String] = ["swing_1", "swing_2", "swing_3", "cast", "grow"]
-const ACTS: Array[String] = ["swing_1", "swing_2", "swing_3", "cast", "grow", "hurt"]
+const STEPS: Array[String] = [
+	"swing_1", "swing_2", "swing_3", "cast", "grow", "trick", "snap", "send", "bless"]
+const ACTS: Array[String] = [
+	"swing_1", "swing_2", "swing_3", "cast", "grow", "trick", "snap", "send", "bless", "hurt"]
 ## Faster than this, the legs keep running instead of stepping into a swing.
 const STEPPING_SPEED := 2.5
 ## Speed at which the run fully replaces standing.
@@ -22,6 +26,8 @@ const FULL_RUN_SPEED := 3.0
 @export var model: Node3D
 ## The move for standing still.
 @export var idle: StringName = &"idle"
+## The face they make when they use magic.
+@export var casting_face: StringName = &"cocky"
 ## From the staff bone to the end of the staff.
 @export var staff_length := 0.7
 
@@ -117,7 +123,7 @@ func _on_acted(move: StringName) -> void:
 		_step_time = 0.0
 		_tree["parameters/leg_move/transition_request"] = String(move)
 		_tree["parameters/legs/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
-	_make_face(&"angry" if String(move) in SWINGS else &"cocky", 0.6)
+	_make_face(&"angry" if String(move) in SWINGS else casting_face, 0.6)
 
 
 func _act(move: String) -> void:

@@ -32,7 +32,8 @@ func _is_out() -> bool:
 
 
 func _send() -> void:
-	if not _is_out():
+	var raising := not _is_out()
+	if raising:
 		_cast()
 	var heading := mage.camera_forward()
 	mage.face(heading)
@@ -46,6 +47,7 @@ func _send() -> void:
 		_skeleton.send_after(enemy)
 	else:
 		_skeleton.send_to_spot(mage.global_position + heading * spot_distance)
+	mage.acted.emit(&"cast" if raising else &"send")
 
 
 func _best_aligned(candidates: Array[Node], heading: Vector3) -> Node3D:

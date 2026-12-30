@@ -1,14 +1,14 @@
 class_name Projectile
 extends Area3D
-## Flies straight until it hits something, then bursts. Each kind overrides _hit().
+## Flies straight until it hits something, then leaves a burst. Each kind overrides _hit().
 
 @export var speed := 20.0
 @export var lifetime := 1.5
+@export var burst_scene: PackedScene
 
 var direction := Vector3.FORWARD
 
-@onready var _mesh: MeshInstance3D = $Mesh
-@onready var _light: OmniLight3D = $Light
+@onready var _mesh: Node3D = $Mesh
 
 
 func _ready() -> void:
@@ -36,9 +36,7 @@ func _on_body_entered(body: Node3D) -> void:
 
 func _burst() -> void:
 	set_physics_process(false)
-	set_deferred("monitoring", false)
-	var tween := create_tween().set_parallel()
-	tween.tween_property(_mesh, "scale", Vector3.ONE * 2.5, 0.12)
-	tween.tween_property(_mesh, "transparency", 1.0, 0.12)
-	tween.tween_property(_light, "light_energy", 0.0, 0.12)
-	tween.chain().tween_callback(queue_free)
+	var burst: Node3D = burst_scene.instantiate()
+	burst.position = position - direction * 0.15
+	get_parent().add_child(burst)
+	queue_free()

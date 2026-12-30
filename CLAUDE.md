@@ -9,10 +9,12 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 - `characters/base/`: `mage.tscn` (shared movement) and `camera_rig.tscn`. One folder per mage beside it.
 - `characters/base/materials/`: shared look (skin, cloth, wood). A mage's `.glb` is dressed with these by `import_mage_model.gd`, matching Blender materials named `ES_<name>`.
 - `characters/base/animations/`: `mage_moves.res`, the moves every rigged mage starts from. It is generated: edit the poses in `build_moves.gd` and run that script, never the `.res`. A mage with another build has their own script that extends it, like `characters/thicket/build_thicket_moves.gd`.
-- `characters/<mage>/showcase.tscn` (Ember, Thicket): run with F6 to see and play a finished mage in a forest clearing. Both inherit `characters/base/showcase.tscn`.
+- `characters/<mage>/showcase.tscn`: run with F6 to see and play a finished mage in a forest clearing. All inherit `characters/base/showcase.tscn`.
 - `combat/nature/`: Thicket's roots, vine and leaf bursts. `combat/burst.gd` runs every one-off burst.
+- `characters/base/hanging_cloth.gd`: springs for cloaks, sleeves and anything else that hangs. A bone a script turns itself goes in the moves script's `free_bones`.
+- `combat/illusion/`: Wraith's moths, smoke and see-through decoy look. `combat/bones/`: Mortis's skeleton helper, moved in code by `helper_look.gd`. `combat/light/`: Aria's light.
 - `combat/fire/`: Ember's fire. Everything that burns uses `world/flame.gdshader`, so change the look there.
-- `characters/<mage>/face_lab.tscn` (Ember, Thicket): run with F6 to work on a mage's face. Both inherit `characters/base/face_lab.tscn`. `characters/ember/campfire_talk.tscn` shows Ember's in a real shot.
+- `characters/<mage>/face_lab.tscn`: run with F6 to work on a mage's face. All inherit `characters/base/face_lab.tscn`. `characters/ember/campfire_talk.tscn` shows Ember's in a real shot.
 - `world/`: levels. `arena.tscn` is the test arena and main scene.
 - `combat/`: abilities, projectiles, targets.
 - `enemies/`: enemies and their spawn points.
@@ -38,7 +40,7 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 - Physics layers: 1 world, 2 mages, 3 props (mages and fireballs hit them, the camera passes through), 4 ghost walls (block everyone but Mortis and skeletons), 5 illusions (decoys).
 - Reach limits puzzles depend on: jump about 5 m, Ember's jump and dash under 10 m, decoy swap 13 m from the ground. Check bypasses when moving blocks.
 - Target look: soft, film-like stylized characters. The arena stays primitives. It must run on integrated graphics.
-- Faces go through `MageFace` (`express`, `say`, `look_target`). Every mage model needs `HeadPivot`, `FaceMesh`, `EyeballL` and `EyeballR`, and the same face shape names.
+- Faces go through `MageFace` (`express`, `say`, `look_target`). Every mage model needs `HeadPivot`, `FaceMesh`, `EyeballL` and `EyeballR`, and the same face shape names. `resting` on the face is what a mage looks like when neutral.
 - Bodies move through `MageAnimator`, which reads the mage's state and its `acted` signal. An `AttackCaster` names its animation in `move`. Rigged models share one set of bone names, so they can share the moves. Animation never decides gameplay: hits and movement stay in code.
 - Model imports keep `generate_lods` and `ensure_tangents` off: LODs break up the eyes, and the models have no UVs.
 - Commit the `.uid` files Godot generates.

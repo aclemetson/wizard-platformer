@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://combat/burst.gd" id="1"]
+[ext_resource type="Mesh" path="res://combat/illusion/glimmer_mesh.tres" id="mote"]
+[ext_resource type="Mesh" path="res://combat/illusion/smoke_lick_mesh.tres" id="smoke"]
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 0.35), 0.0, 6.0, 0, 0, Vector2(0.18, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.4, 0.0, 0, 0]
+point_count = 3
+
+[node name="SmokeBurst" type="Node3D"]
+script = ExtResource("1")
+lasts = 1.2
+
+[node name="Smoke" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 20
+lifetime = 0.6
+one_shot = true
+explosiveness = 0.95
+mesh = ExtResource("smoke")
+scale_amount_curve = SubResource("shrink")
+direction = Vector3(0, 1, 0)
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 1.2
+emission_ring_radius = 0.45
+emission_ring_inner_radius = 0.15
+position = Vector3(0, 0.7, 0)
+spread = 60.0
+gravity = Vector3(0, 1.5, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 2.0
+damping_min = 1
+damping_max = 2
+scale_amount_min = 0.4
+scale_amount_max = 0.85
+particle_flag_align_y = true
+
+[node name="Motes" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 30
+lifetime = 1.1
+one_shot = true
+explosiveness = 0.95
+mesh = ExtResource("mote")
+scale_amount_curve = SubResource("shrink")
+direction = Vector3(0, 1, 0)
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 1.4
+emission_ring_radius = 0.5
+emission_ring_inner_radius = 0.1
+position = Vector3(0, 0.8, 0)
+spread = 180.0
+gravity = Vector3(0, 0.6, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 2.6
+damping_min = 1.5
+damping_max = 2.5
+scale_amount_min = 0.6
+scale_amount_max = 1.7
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.9, 0)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 3.5
+omni_range = 4.5

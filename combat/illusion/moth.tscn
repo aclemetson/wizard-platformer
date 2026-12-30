@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://combat/illusion/moth.glb" id="1"]
+[ext_resource type="Script" path="res://combat/illusion/moth.gd" id="2"]
+
+[node name="Moth" type="Node3D"]
+script = ExtResource("2")
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)

@@ -6,7 +6,6 @@ extends Projectile
 ## Sideways and upward speed given to whatever it hits.
 @export var push := 8.0
 @export var lift := 3.0
-@export var burst_scene: PackedScene
 
 
 func _ready() -> void:
@@ -29,11 +28,3 @@ func _hit(body: Node3D) -> void:
 		HitPause.play(get_tree())
 	if body.is_in_group("burnable"):
 		body.burn()
-
-
-func _burst() -> void:
-	set_physics_process(false)
-	var burst: Node3D = burst_scene.instantiate()
-	burst.position = position - direction * 0.15
-	get_parent().add_child(burst)
-	queue_free()

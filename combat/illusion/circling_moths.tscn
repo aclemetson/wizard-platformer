@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://combat/illusion/circling_moths.gd" id="1"]
+[ext_resource type="PackedScene" path="res://combat/illusion/moth.tscn" id="2"]
+
+[node name="CirclingMoths" type="Node3D"]
+position = Vector3(0, 1.25, 0)
+script = ExtResource("1")
+
+[node name="MothA" parent="." instance=ExtResource("2")]
+transform = Transform3D(-0.6, 0, 0, 0, 0.6, 0, 0, 0, -0.6, -0.55, 0, 0)
+
+[node name="MothB" parent="." instance=ExtResource("2")]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0.55, 0, 0)

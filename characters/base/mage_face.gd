@@ -47,6 +47,8 @@ const SOUNDS := {
 @export var model: Node3D
 @export var letters_per_second := 14.0
 @export var auto_blink := true
+## Face shapes this mage never quite loses: what their face does when it is doing nothing.
+@export var resting: Dictionary[StringName, float] = {}
 @export_range(0.0, 45.0) var max_eye_turn_degrees := 24.0
 
 ## Added on top of everything else, for tools that set shapes by hand.
@@ -79,6 +81,7 @@ var _head_rest := Basis()
 
 func _ready() -> void:
 	_head_rest = _head.basis
+	express(&"neutral")
 	for i in _face.mesh.get_blend_shape_count():
 		_shapes[_face.mesh.get_blend_shape_name(i)] = i
 		_now[_face.mesh.get_blend_shape_name(i)] = 0.0
@@ -101,6 +104,8 @@ func shape_names() -> Array:
 func express(expression: StringName, strength := 1.0, speed := 8.0) -> void:
 	_mood = {}
 	_mood_speed = speed
+	if expression == &"neutral":
+		_mood = resting.duplicate()
 	for shape: String in EXPRESSIONS[expression]:
 		_mood[StringName(shape)] = EXPRESSIONS[expression][shape] * strength
 

@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://combat/burst.gd" id="1"]
+[ext_resource type="Mesh" path="res://combat/illusion/glimmer_mesh.tres" id="mote"]
+[ext_resource type="Mesh" path="res://combat/illusion/smoke_lick_mesh.tres" id="smoke"]
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 0.35), 0.0, 6.0, 0, 0, Vector2(0.18, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.4, 0.0, 0, 0]
+point_count = 3
+
+[node name="CharmBurst" type="Node3D"]
+script = ExtResource("1")
+lasts = 1.0
+
+[node name="Smoke" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 12
+lifetime = 0.42
+one_shot = true
+explosiveness = 0.95
+mesh = ExtResource("smoke")
+scale_amount_curve = SubResource("shrink")
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, 2, 0)
+initial_velocity_min = 1.4
+initial_velocity_max = 3.2
+damping_min = 5
+damping_max = 8
+scale_amount_min = 0.3
+scale_amount_max = 0.6
+particle_flag_align_y = true
+
+[node name="Motes" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 26
+lifetime = 0.9
+one_shot = true
+explosiveness = 0.95
+mesh = ExtResource("mote")
+scale_amount_curve = SubResource("shrink")
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, 0.8, 0)
+initial_velocity_min = 1
+initial_velocity_max = 3.8
+damping_min = 3
+damping_max = 5
+scale_amount_min = 0.8
+scale_amount_max = 2
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 0, 0)
+light_color = Color(0.72, 0.42, 1, 1)
+light_energy = 4.5
+omni_range = 4.5

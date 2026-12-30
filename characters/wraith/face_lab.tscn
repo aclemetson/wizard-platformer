@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://characters/base/face_lab.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://characters/wraith/model/wraith_model.tscn" id="2"]
+
+[node name="FaceLab" node_paths=PackedStringArray("model") instance=ExtResource("1")]
+model = NodePath("Wraith")
+head_height = 1.57
+
+[node name="Wraith" parent="." instance=ExtResource("2")]
+
+[node name="Line" parent="UI/Bottom/Row" index="0"]
+text = "Was that me, or somebody who looks a great deal like me?"

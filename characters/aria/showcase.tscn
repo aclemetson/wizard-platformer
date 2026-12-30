@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://characters/base/showcase.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://characters/aria/aria.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://world/corruption.tscn" id="3"]
+
+[node name="AriaShowcase" instance=ExtResource("1")]
+
+[node name="Corruption" parent="." instance=ExtResource("3")]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, -4, 0, -6.5)
+
+[node name="Aria" parent="Party" instance=ExtResource("2")]

@@ -3,7 +3,7 @@ extends SceneTree
 ## its face lab. Then plays Ember's campfire scene.
 ## Run: godot --headless --fixed-fps 60 --path . --script res://tests/test_face.gd
 
-const MAGES: Array[String] = ["Ember", "Thicket"]
+const MAGES: Array[String] = ["Ember", "Thicket", "Wraith", "Mortis", "Aria"]
 
 var lab: Node3D
 var face: MageFace
@@ -51,6 +51,8 @@ func _test_expressions() -> void:
 		var off := 0.0
 		for shape: StringName in names:
 			var wanted: float = MageFace.EXPRESSIONS[expression].get(String(shape), 0.0)
+			if expression == &"neutral":
+				wanted = face.resting.get(shape, 0.0)
 			off = maxf(off, absf(face.shape_value(shape) - wanted))
 		_check("%s settles" % expression, off < 0.03, off)
 	face.express(&"neutral")

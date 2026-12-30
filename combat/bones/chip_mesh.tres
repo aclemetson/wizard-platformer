@@ -1,0 +1,12 @@
+[gd_resource type="CapsuleMesh" format=3]
+
+[sub_resource type="StandardMaterial3D" id="look"]
+albedo_color = Color(0.82, 0.78, 0.65, 1)
+roughness = 0.7
+
+[resource]
+material = SubResource("look")
+radius = 0.016
+height = 0.13
+radial_segments = 6
+rings = 2

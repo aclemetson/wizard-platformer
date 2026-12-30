@@ -22,17 +22,12 @@ var _quarry: Node3D
 var _spot := Vector3.ZERO
 var _has_spot := false
 var _hit_left := 0.0
-var _walk_time := 0.0
 
 @onready var _visual: Node3D = $Visual
 
 
 func _ready() -> void:
 	reset_physics_interpolation()
-	_visual.scale = Vector3.ONE * 0.01
-	create_tween().tween_property(_visual, "scale", Vector3.ONE, 0.25).set_trans(
-		Tween.TRANS_BACK
-	).set_ease(Tween.EASE_OUT)
 
 
 func _physics_process(delta: float) -> void:
@@ -46,12 +41,9 @@ func _physics_process(delta: float) -> void:
 		wanted = Vector3.ZERO
 	velocity = Vector3(wanted.x, velocity.y - FALL_GRAVITY * delta, wanted.z)
 	move_and_slide()
-	if wanted.is_zero_approx():
-		_walk_time = 0.0
-	else:
-		_walk_time += delta * 14.0
+	_visual.walking = not wanted.is_zero_approx()
+	if _visual.walking:
 		_visual.rotation.y = lerp_angle(_visual.rotation.y, atan2(-wanted.x, -wanted.z), 0.25)
-	_visual.rotation.z = 0.15 * sin(_walk_time)
 
 
 func send_to_plate(plate: PressurePlate) -> void:
@@ -96,6 +88,7 @@ func _fight(enemy: Node3D) -> Vector3:
 	var approach := _toward(enemy.global_position, hit_range * 0.9)
 	if approach.is_zero_approx() and _hit_left <= 0.0:
 		_hit_left = hit_cooldown
+		_visual.strike()
 		var away := enemy.global_position - global_position
 		away.y = 0.0
 		enemy.take_damage(damage, away.normalized() * push)
@@ -130,6 +123,7 @@ func _ground_ahead(wanted: Vector3) -> bool:
 func _crumble() -> void:
 	set_physics_process(false)
 	remove_from_group("lures")
+	$Collision.set_deferred("disabled", true)
+	_visual.crumble()
 	var tween := create_tween()
-	tween.tween_property(_visual, "scale", Vector3(1.2, 0.01, 1.2), 0.2)
-	tween.tween_callback(queue_free)
+	tween.tween_callback(queue_free).set_delay(1.4)

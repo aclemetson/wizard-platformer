@@ -7,6 +7,7 @@ signal died
 
 const FALL_GRAVITY := 30.0
 const CHARMED_COLOR := Color(0.65, 0.4, 0.95)
+const MOTHS := preload("res://combat/illusion/circling_moths.tscn")
 
 @export var health := 3
 @export var speed := 3.8
@@ -27,6 +28,7 @@ var _hop_time := 0.0
 var _dead := false
 var _skin: StandardMaterial3D
 var _wild_color: Color
+var _moths: Node3D
 
 @onready var _home := global_position
 @onready var _visual: Node3D = $Visual
@@ -93,11 +95,21 @@ func charm(duration: float) -> void:
 	_touch_left = 0.0
 	_skin.albedo_color = CHARMED_COLOR
 	add_to_group("lures") # Other blobs now go for it.
+	if not _moths:
+		_moths = MOTHS.instantiate()
+		add_child(_moths)
 
 
 func _end_charm() -> void:
 	_skin.albedo_color = _wild_color
 	remove_from_group("lures")
+	_drop_moths()
+
+
+func _drop_moths() -> void:
+	if _moths:
+		_moths.queue_free()
+		_moths = null
 
 
 ## Which way to go, or zero to stay put.
@@ -173,6 +185,7 @@ func _animate(flat: Vector3, delta: float) -> void:
 
 func _die() -> void:
 	_dead = true
+	_drop_moths()
 	for group in get_groups():
 		remove_from_group(group)
 	$Collision.set_deferred("disabled", true)

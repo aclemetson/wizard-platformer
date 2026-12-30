@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://characters/base/face_lab.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://characters/mortis/model/mortis_model.tscn" id="2"]
+
+[node name="FaceLab" node_paths=PackedStringArray("model") instance=ExtResource("1")]
+model = NodePath("Mortis")
+head_height = 1.75
+
+[node name="Mortis" parent="." instance=ExtResource("2")]
+
+[node name="Line" parent="UI/Bottom/Row" index="0"]
+text = "Do mind the flowerbed. Somebody lives there. Lived there."

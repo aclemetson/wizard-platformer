@@ -29,6 +29,7 @@ func _send() -> void:
 	_decoy.copy_look(mage.visual)
 	_decoy.position = mage.global_position + Vector3.UP * 0.05
 	mage.get_parent().add_child(_decoy)
+	mage.acted.emit(&"trick")
 
 
 func _swap() -> void:
@@ -36,3 +37,7 @@ func _swap() -> void:
 	mage.teleport(_decoy.global_position)
 	_decoy.stand_in_at(left_behind, stand_in_time)
 	_decoy = null
+	var smoke: Node3D = Decoy.SMOKE.instantiate()
+	smoke.position = mage.position
+	mage.get_parent().add_child(smoke)
+	mage.acted.emit(&"snap")
