@@ -31,6 +31,7 @@ func _run() -> void:
 	await _test_mid_air_switch()
 	await _test_no_free_air_jump()
 	await _test_respawn_after_switch()
+	await _test_picking_mages()
 
 	print("FAILED: %d" % failures if failures else "ALL PASSED")
 	quit(1 if failures else 0)
@@ -64,7 +65,7 @@ func _test_attack_belongs_to_ember() -> void:
 	_tap("attack")
 	await _frames(3)
 	_check("Thicket can't throw fireballs", _fireballs() == 0, _fireballs())
-	_tap("switch_character")
+	_tap("switch_previous")
 	await _frames(3)
 	_check("switches back to Ember", party.active == ember and _only_active_in_play(), party.active)
 	_tap("attack")
@@ -95,7 +96,7 @@ func _test_no_free_air_jump() -> void:
 	await _become(thicket)
 	thicket.teleport(Vector3(-4, 9, 14))
 	await _frames(12)
-	_tap("switch_character")
+	_tap("switch_previous")
 	await _frames(1)
 	Input.action_press("jump")
 	await _frames(3)
@@ -114,14 +115,26 @@ func _test_respawn_after_switch() -> void:
 		thicket.global_position)
 
 
+func _test_picking_mages() -> void:
+	for i in party.mages.size():
+		_tap("mage_%d" % (i + 1))
+		await _frames(2)
+		_check("number key %d" % (i + 1), party.active == party.mages[i], party.active.name)
+	_tap("switch_character")
+	await _frames(2)
+	_check("next wraps to the first mage", party.active == party.mages[0], party.active.name)
+	_tap("switch_previous")
+	await _frames(2)
+	_check("previous wraps to the last mage", party.active == party.mages[-1], party.active.name)
+
+
 func _become(mage: Mage) -> void:
-	if party.active != mage:
-		_tap("switch_character")
+	party.switch_to(mage)
 	await _frames(3)
 
 
 func _only_active_in_play() -> bool:
-	for mage: Mage in [ember, thicket]:
+	for mage in party.mages:
 		var in_play := mage.visible and mage.can_process()
 		if in_play != (mage == party.active):
 			return false

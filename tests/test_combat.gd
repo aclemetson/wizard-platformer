@@ -94,7 +94,7 @@ func _test_switching() -> void:
 	_check("HUD names the active mage",
 		arena.get_node("HUD/Panel/Rows/MageName").text == "Thicket", "")
 	thicket.mana.current = 0.0
-	_tap("switch_character")
+	_tap("switch_previous")
 	await _frames(30)
 	_check("no leftover shot after switching back", _fireballs() == 0, _fireballs())
 	await _frames(30)

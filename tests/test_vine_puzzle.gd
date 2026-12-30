@@ -58,7 +58,7 @@ func _run() -> void:
 		party.active.global_position)
 
 	# Ember finishes, climbing the same vine.
-	await _tap("switch_character")
+	await _tap("switch_previous")
 	await _place(BESIDE_PATCH)
 	_check("Ember climbs it too", await _climb(), party.active.global_position)
 	rig.rotation.y = 0.0
