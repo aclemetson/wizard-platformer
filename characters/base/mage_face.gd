@@ -70,6 +70,7 @@ var _next_blink := 1.5
 var _dart := Vector2.ZERO
 var _next_dart := 1.0
 var _clock := 0.0
+var _head_rest := Basis()
 
 @onready var _face: MeshInstance3D = model.find_child("FaceMesh")
 @onready var _head: Node3D = model.find_child("HeadPivot")
@@ -77,6 +78,7 @@ var _clock := 0.0
 
 
 func _ready() -> void:
+	_head_rest = _head.basis
 	for i in _face.mesh.get_blend_shape_count():
 		_shapes[_face.mesh.get_blend_shape_name(i)] = i
 		_now[_face.mesh.get_blend_shape_name(i)] = 0.0
@@ -192,7 +194,7 @@ func _update_head(delta: float) -> void:
 		goal += Vector3(sin(_clock * 7.1) * 1.6 + _now[&"jaw_open"] * -2.5, sin(_clock * 2.3) * 3.0,
 			sin(_clock * 3.1) * 1.5)
 	_tilt = _tilt.lerp(goal, 1.0 - exp(-6.0 * delta))
-	_head.rotation_degrees = _tilt
+	_head.basis = _head_rest * Basis.from_euler(_tilt * PI / 180.0)
 
 
 func _update_eyes(delta: float) -> void:

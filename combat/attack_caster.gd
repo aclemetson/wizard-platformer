@@ -6,6 +6,8 @@ extends Node
 @export var mage: Mage
 ## The input that sets it off.
 @export var action: StringName = &"special"
+## The animation it plays.
+@export var move: StringName = &"cast"
 @export var cooldown := 0.35
 @export var mana_cost := 20.0
 ## A press this long before the cooldown ends still counts.
@@ -37,6 +39,7 @@ func _physics_process(delta: float) -> void:
 		if mage.mana.spend(mana_cost):
 			_cooldown_left = cooldown
 			_cast()
+			mage.acted.emit(move)
 	_buffer_left -= delta
 
 

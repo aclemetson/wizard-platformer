@@ -8,6 +8,9 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 
 - `characters/base/`: `mage.tscn` (shared movement) and `camera_rig.tscn`. One folder per mage beside it.
 - `characters/base/materials/`: shared look (skin, cloth, wood). A mage's `.glb` is dressed with these by `import_mage_model.gd`, matching Blender materials named `ES_<name>`.
+- `characters/base/animations/`: `mage_moves.res`, the moves shared by every rigged mage. It is generated: edit the poses in `build_moves.gd` and run that script, never the `.res`.
+- `characters/ember/showcase.tscn`: run with F6 to see and play the finished Ember in a forest clearing.
+- `combat/fire/`: Ember's fire. Everything that burns uses `world/flame.gdshader`, so change the look there.
 - `characters/ember/face_lab.tscn` and `campfire_talk.tscn`: run with F6 to work on Ember's face.
 - `world/`: levels. `arena.tscn` is the test arena and main scene.
 - `combat/`: abilities, projectiles, targets.
@@ -22,6 +25,7 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 - The camera rig lives in the level, not in a mage. `party.gd` holds the mages; `Party.active` is the only one in the world, the rest are hidden and disabled.
 - `damageable` objects have `take_damage(amount, knockback)`, `burnable` ones have `burn()`, `growable` ones have `grow()`, `purifiable` ones have `purify()`, `snareable` ones have `snare(duration)`, `charmable` ones have `charm(duration)`. `living` marks what skeletons fight. Enemies chase the `lures` group before mages. An optional `AimPoint` child tells aim assist where to shoot.
 - Buttons: `attack` is the staff swing every mage shares (free), `special` is the mage's own attack, `ability` is their learned ability.
+- The staff swing is a combo: a list of `SwingStep`s on `StaffSwing`, one per press, each naming its own animation. Give a mage its own list for a different style. Early steps push lightly so the next one still reaches.
 - Swings and specials extend `AttackCaster` (cooldown, mana, buffering, aim assist). Thrown ones use `ProjectileCaster` with a `Projectile` subclass.
 - Abilities that work on a nearby patch use `PatchCaster` with a group and a method name.
 - Only `GameSpeed` sets `Engine.time_scale`. Code that must run at normal speed divides `delta` by it.
@@ -34,6 +38,7 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 - Reach limits puzzles depend on: jump about 5 m, Ember's jump and dash under 10 m, decoy swap 13 m from the ground. Check bypasses when moving blocks.
 - Target look: soft, film-like stylized characters. The arena stays primitives. It must run on integrated graphics.
 - Faces go through `MageFace` (`express`, `say`, `look_target`). Every mage model needs `HeadPivot`, `FaceMesh`, `EyeballL` and `EyeballR`, and the same face shape names.
+- Bodies move through `MageAnimator`, which reads the mage's state and its `acted` signal. An `AttackCaster` names its animation in `move`. Rigged models share one set of bone names, so they can share the moves. Animation never decides gameplay: hits and movement stay in code.
 - Model imports keep `generate_lods` and `ensure_tangents` off: LODs break up the eyes, and the models have no UVs.
 - Commit the `.uid` files Godot generates.
 
@@ -54,6 +59,9 @@ Run all of these before committing (`godot` is the Godot console executable):
     godot --headless --fixed-fps 60 --path . --script res://tests/test_staff_and_dash.gd
     godot --headless --fixed-fps 60 --path . --script res://tests/test_wheel.gd
     godot --headless --fixed-fps 60 --path . --script res://tests/test_face.gd
+    godot --headless --fixed-fps 60 --path . --script res://tests/test_animation.gd
+    godot --headless --fixed-fps 60 --path . --script res://tests/test_combo.gd
+    godot --headless --fixed-fps 60 --path . --script res://tests/test_fire.gd
 
 ## Git
 

@@ -4,6 +4,8 @@ extends StaticBody3D
 
 signal burned
 
+const BURNING := preload("res://combat/fire/burning.tscn")
+
 @export var burn_time := 0.5
 
 @onready var _collision: CollisionShape3D = $Collision
@@ -17,8 +19,14 @@ func burn() -> void:
 	_collision.set_deferred("disabled", true)
 	burned.emit()
 
+	var fire: FireBurst = BURNING.instantiate()
+	fire.transform = transform * _collision.transform
+	get_parent().add_child(fire)
+	var box := _collision.shape as BoxShape3D
+	fire.fill(box.size / 2.0 if box else Vector3.ONE * 0.5, burn_time)
+
 	var flame := StandardMaterial3D.new()
-	flame.albedo_color = Color(1.0, 0.45, 0.1)
+	flame.albedo_color = Color(1.0, 0.42, 0.13)
 	flame.emission_enabled = true
 	flame.emission = Color(1.0, 0.35, 0.05)
 	for mesh: MeshInstance3D in _visual.find_children("*", "MeshInstance3D", true, false):
