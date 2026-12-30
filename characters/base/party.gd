@@ -27,6 +27,7 @@ func _ready() -> void:
 			mages.append(child)
 			child.leave_play()
 			child.hit.connect(_on_hit)
+			child.healed.connect(_on_healed)
 	active = mages[0]
 	active.enter_play()
 	camera_rig.target = active
@@ -64,6 +65,11 @@ func switch_to(mage: Mage) -> void:
 
 func restore_health() -> void:
 	health = max_health
+	health_changed.emit(health)
+
+
+func _on_healed(amount: int) -> void:
+	health = mini(health + amount, max_health)
 	health_changed.emit(health)
 
 
