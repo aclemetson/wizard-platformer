@@ -8,23 +8,22 @@ signal switched(mage: Mage)
 @export var camera_rig: CameraRig
 
 var active: Mage
-
-var _mages: Array[Mage] = []
+var mages: Array[Mage] = []
 
 
 func _ready() -> void:
 	for child in get_children():
 		if child is Mage:
-			_mages.append(child)
+			mages.append(child)
 			child.leave_play()
-	active = _mages[0]
+	active = mages[0]
 	active.enter_play()
 	camera_rig.target = active
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("switch_character"):
-		switch_to(_mages[(_mages.find(active) + 1) % _mages.size()])
+		switch_to(mages[(mages.find(active) + 1) % mages.size()])
 
 
 func switch_to(mage: Mage) -> void:

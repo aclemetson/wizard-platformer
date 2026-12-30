@@ -11,6 +11,7 @@ albedo_color = Color(0.82, 0.24, 0.14, 1)
 albedo_color = Color(0.95, 0.5, 0.14, 1)
 
 [node name="Ember" instance=ExtResource("1")]
+theme_color = Color(1, 0.6, 0.25, 1)
 
 [node name="Body" parent="Visual" index="0"]
 surface_material_override/0 = SubResource("robe")
