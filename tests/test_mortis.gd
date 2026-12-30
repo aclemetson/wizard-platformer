@@ -40,6 +40,7 @@ func _test_drain() -> void:
 	await _frames(3)
 	_check("key 5 picks Mortis", party.active == mortis, party.active.name)
 	party.health = 3
+	party.health_changed.emit(3)
 	rig.rotation.y = 0.0
 	_tap("attack")
 	await _frames(40)
@@ -50,9 +51,11 @@ func _test_drain() -> void:
 	mortis.mana.current = 100.0
 	_tap("attack")
 	await _until(func() -> bool: return blob.health < 3, 60)
-	await _frames(2)
-	_check("draining a blob hurts it and heals the party", blob.health == 2 and party.health == 4,
-		[blob.health, party.health])
+	_check("draining a blob hurts it", blob.health == 2 and party.health == 3, blob.health)
+	await _frames(35)
+	_check("the wisp brings the health back", party.health == 4, party.health)
+	var pip: ColorRect = arena.get_node("HUD/Panel/Rows/Health").get_child(3)
+	_check("the new health block flashes", pip.color.g > 0.35, pip.color)
 	blob.free()
 
 
