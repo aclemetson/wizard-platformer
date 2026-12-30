@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://characters/base/mage.tscn" id="1"]
+[ext_resource type="Script" path="res://combat/projectile_caster.gd" id="2"]
+[ext_resource type="PackedScene" path="res://combat/drain_bolt.tscn" id="3"]
+[ext_resource type="Script" path="res://combat/skeleton_caster.gd" id="4"]
+[ext_resource type="PackedScene" path="res://combat/skeleton.tscn" id="5"]
+
+[sub_resource type="StandardMaterial3D" id="robe"]
+albedo_color = Color(0.16, 0.18, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="pale"]
+albedo_color = Color(0.86, 0.88, 0.82, 1)
+
+[sub_resource type="StandardMaterial3D" id="band"]
+albedo_color = Color(0.3, 0.75, 0.55, 1)
+
+[sub_resource type="CylinderMesh" id="top_hat"]
+material = SubResource("robe")
+top_radius = 0.27
+bottom_radius = 0.24
+height = 0.55
+radial_segments = 12
+
+[node name="Mortis" instance=ExtResource("1")]
+collision_mask = 5
+theme_color = Color(0.55, 0.95, 0.75, 1)
+
+[node name="Body" parent="Visual" index="0"]
+surface_material_override/0 = SubResource("robe")
+
+[node name="Head" parent="Visual" index="1"]
+surface_material_override/0 = SubResource("pale")
+
+[node name="Nose" parent="Visual" index="2"]
+surface_material_override/0 = SubResource("pale")
+
+[node name="Brim" parent="Visual" index="3"]
+surface_material_override/0 = SubResource("band")
+
+[node name="Hat" parent="Visual" index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+mesh = SubResource("top_hat")
+
+[node name="DrainCaster" type="Node" parent="." node_paths=PackedStringArray("mage")]
+script = ExtResource("2")
+projectile_scene = ExtResource("3")
+mage = NodePath("..")
+cooldown = 0.7
+mana_cost = 40.0
+assist_range = 12.0
+
+[node name="SkeletonCaster" type="Node" parent="." node_paths=PackedStringArray("mage")]
+script = ExtResource("4")
+mage = NodePath("..")
+skeleton_scene = ExtResource("5")

@@ -28,7 +28,7 @@ bottom_radius = 0.85
 height = 0.1
 radial_segments = 16
 
-[node name="PressurePlate" type="Area3D"]
+[node name="PressurePlate" type="Area3D" groups=["plates"]]
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("1")

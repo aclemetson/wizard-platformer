@@ -18,5 +18,6 @@ func _cast() -> void:
 
 	var projectile: Projectile = projectile_scene.instantiate()
 	projectile.direction = direction
+	projectile.caster = mage
 	projectile.position = chest + direction * muzzle_distance
 	mage.get_parent().add_child(projectile)
