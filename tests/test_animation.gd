@@ -1,14 +1,15 @@
 extends SceneTree
-## Checks that Ember's model moves with what the mage does.
+## Checks that the finished mages' models move with what the mage does.
 ## Run: godot --headless --fixed-fps 60 --path . --script res://tests/test_animation.gd
 
 const ARENA := preload("res://world/arena.tscn")
 
 var arena: Node3D
 var party: Party
-var ember: Mage
+var mage: Mage
 var animator: MageAnimator
 var skeleton: Skeleton3D
+var sole: Vector3
 var failures := 0
 
 
@@ -21,20 +22,37 @@ func _initialize() -> void:
 func _run() -> void:
 	party = arena.get_node("Party")
 	arena.get_node("CameraRig").rotation.y = 0.0
-	ember = party.get_node("Ember")
-	party.switch_to(ember)
-	animator = ember.get_node("Animator")
-	skeleton = animator.model.find_child("Skeleton3D")
-	await _place()
+	await _become("Ember", Vector2(0.095, 0.17))
 	_test_setup()
 	await _test_starting_on_the_ground()
 	await _test_running()
 	await _test_jump()
-	await _test_attacks()
-	await _test_dash_and_hurt()
+	await _test_swing()
+	await _test_fireball()
+	await _test_dash()
+	await _test_hurt()
 	await _test_switching()
+	await _become("Thicket", Vector2(0.17, 0.2))
+	_test_setup()
+	await _test_running()
+	await _test_jump()
+	await _test_swing()
+	await _test_roots()
+	await _test_growing()
+	await _test_hurt()
 	print("FAILED: %d" % failures if failures else "ALL PASSED")
 	quit(1 if failures else 0)
+
+
+## toe is where the left foot's toes touch the ground: sideways and forward.
+func _become(mage_name: String, toe: Vector2) -> void:
+	print("-- ", mage_name)
+	mage = party.get_node(mage_name)
+	party.switch_to(mage)
+	animator = mage.get_node("Animator")
+	skeleton = animator.model.find_child("Skeleton3D")
+	sole = Vector3(toe.x, 0.0, toe.y)
+	await _place()
 
 
 func _test_setup() -> void:
@@ -43,8 +61,8 @@ func _test_setup() -> void:
 		if mesh.layers != 2:
 			wrong.append(mesh.name)
 	_check("model stays out of the landing shadow", wrong.is_empty(), wrong)
-	_check("old body is hidden", not ember.get_node("Visual/Body").visible, "")
-	_check("model faces the way the mage does", _toe().dot(ember.facing()) > 0.0, _toe())
+	_check("old body is hidden", not mage.get_node("Visual/Body").visible, "")
+	_check("model faces the way the mage does", _toe().dot(mage.facing()) > 0.0, _toe())
 
 
 ## A slow first frame can land the mage before the animator ever looks, so it never sees a fall.
@@ -77,6 +95,7 @@ func _test_running() -> void:
 
 func _test_jump() -> void:
 	await _place()
+	var standing := _bone("hips").y - mage.global_position.y
 	Input.action_press("jump")
 	await _frames(8)
 	_check("rises", animator.state == &"rise", animator.state)
@@ -86,42 +105,82 @@ func _test_jump() -> void:
 	var lowest := INF
 	for i in 40:
 		await process_frame
-		if ember.is_grounded():
-			lowest = minf(lowest, _bone("hips").y - ember.global_position.y)
-	_check("bends its knees on landing", lowest < 0.85, lowest)
+		if mage.is_grounded():
+			lowest = minf(lowest, _bone("hips").y - mage.global_position.y)
+	_check("bends its knees on landing", lowest < standing - 0.05, [lowest, standing])
 	_check("back on the ground", animator.state == &"ground", animator.state)
 
 
-func _test_attacks() -> void:
+func _test_swing() -> void:
 	await _place()
 	var rest := _staff_tip()
 	_tap("attack")
 	var reach := 0.0
 	for i in 14:
 		await process_frame
-		reach = maxf(reach, (_staff_tip() - ember.global_position).dot(ember.facing()))
+		reach = maxf(reach, (_staff_tip() - mage.global_position).dot(mage.facing()))
 	_check("staff swings out in front", reach > 0.8, reach)
 	await _frames(40)
 	_check("staff comes back", _staff_tip().distance_to(rest) < 0.2, _staff_tip().distance_to(rest))
-	ember.mana.current = 100.0
+
+
+func _test_fireball() -> void:
+	mage.mana.current = 100.0
 	_tap("special")
-	reach = 0.0
+	var reach := 0.0
 	for i in 10:
 		await process_frame
-		reach = maxf(reach, (_bone("hand_L") - ember.global_position).dot(ember.facing()))
+		reach = maxf(reach, (_bone("hand_L") - mage.global_position).dot(mage.facing()))
 	_check("hand throws the fireball", reach > 0.3, reach)
 	await _frames(50)
 
 
-func _test_dash_and_hurt() -> void:
+func _test_dash() -> void:
 	await _place()
 	_tap("ability")
 	await _frames(5)
 	_check("dashes", animator.state == &"dash", animator.state)
 	await _frames(40)
+
+
+func _test_roots() -> void:
+	await _place()
+	mage.mana.current = 100.0
+	var standing := _bone("hips").y
+	_tap("special")
+	var lowest := INF
+	var flare := 0.0
+	for i in 20:
+		await process_frame
+		lowest = minf(lowest, _bone("hips").y)
+		flare = maxf(flare, skeleton.get_bone_pose_scale(skeleton.find_bone("sprout")).y)
+	_check("drops its weight onto the staff", lowest < standing - 0.05, [lowest, standing])
+	_check("seedling flares up", flare > 1.3, flare)
+	var snares := arena.find_children("*", "RootSnare", true, false)
+	_check("roots come up", snares.size() == 1 and snares[0].get_node("Roots").get_child_count() > 5, snares)
+	await _frames(190)
+	_check("roots go away", arena.find_children("*", "RootSnare", true, false).is_empty(), "")
+	var size := skeleton.get_bone_pose_scale(skeleton.find_bone("sprout")).y
+	_check("seedling settles", absf(size - 1.0) < 0.05, size)
+
+
+func _test_growing() -> void:
+	await _place()
+	var patch: Growable = arena.get_node("VinePatch")
+	mage.teleport(patch.global_position + Vector3(2.5, 0.1, 2.5))
+	await _frames(30)
+	mage.mana.current = 100.0
+	var rest := _bone("hand_L").y
+	_tap("ability")
+	await _frames(45)
+	_check("raises a hand to lift the vine", _bone("hand_L").y > rest + 0.2, _bone("hand_L").y - rest)
+	await _frames(60)
+
+
+func _test_hurt() -> void:
 	await _place()
 	var upright := _lean()
-	ember.take_damage(1, Vector3(0, 3, 3))
+	mage.take_damage(1, Vector3(0, 3, 3))
 	await _frames(8)
 	_check("rocks back when hit", _lean() < upright - 0.1, [_lean(), upright])
 	await _frames(150)
@@ -134,7 +193,7 @@ func _test_switching() -> void:
 	await _frames(4)
 	party.switch_to(party.get_node("Thicket"))
 	await _frames(10)
-	party.switch_to(ember)
+	party.switch_to(mage)
 	await _frames(3)
 	_check("an old swing doesn't carry on after switching", _staff_tip().distance_to(rest) < 0.2,
 		_staff_tip().distance_to(rest))
@@ -148,14 +207,14 @@ func _watch(frames: int) -> Dictionary:
 	for i in frames:
 		await process_frame
 		var thigh := _bone("shin_L") - _bone("thigh_L")
-		var angle := atan2(thigh.dot(ember.facing()), -thigh.y)
+		var angle := atan2(thigh.dot(mage.facing()), -thigh.y)
 		least = minf(least, angle)
 		most = maxf(most, angle)
 		for side: String in ["L", "R"]:
 			var bone := skeleton.find_bone("foot_" + side)
-			var sole := skeleton.get_bone_global_rest(bone).affine_inverse() * Vector3(0.095, 0.0, 0.17)
-			var point := skeleton.global_transform * skeleton.get_bone_global_pose(bone) * sole
-			low = minf(low, point.y - ember.global_position.y)
+			var toe := skeleton.get_bone_global_rest(bone).affine_inverse() * (sole * Vector3(1 if side == "L" else -1, 1, 1))
+			var point := skeleton.global_transform * skeleton.get_bone_global_pose(bone) * toe
+			low = minf(low, point.y - mage.global_position.y)
 	return {swing = most - least, low = low}
 
 
@@ -169,7 +228,7 @@ func _toe() -> Vector3:
 
 
 func _lean() -> float:
-	return (_bone("head") - _bone("hips")).normalized().dot(ember.facing())
+	return (_bone("head") - _bone("hips")).normalized().dot(mage.facing())
 
 
 func _staff_tip() -> Vector3:
@@ -178,8 +237,8 @@ func _staff_tip() -> Vector3:
 
 
 func _place() -> void:
-	ember.teleport(Vector3(0, 0.05, 15))
-	ember.visual.rotation.y = 0.0
+	mage.teleport(Vector3(0, 0.05, 15))
+	mage.visual.rotation.y = 0.0
 	await _frames(40)
 
 

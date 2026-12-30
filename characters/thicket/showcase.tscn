@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://characters/base/showcase.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://characters/thicket/thicket.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://world/vine_patch.tscn" id="3"]
+
+[node name="ThicketShowcase" instance=ExtResource("1")]
+
+[node name="VinePatch" parent="." instance=ExtResource("3")]
+position = Vector3(-4.2, 0, -4.5)
+
+[node name="Thicket" parent="Party" instance=ExtResource("2")]

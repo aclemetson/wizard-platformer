@@ -1,22 +1,34 @@
 extends SceneTree
-## Writes mage_moves.res, the moves every rigged mage shares. Edit the poses below, then run:
+## Writes mage_moves.res, the moves every rigged mage starts from. Edit the poses below, then run:
 ## godot --headless --path . --script res://characters/base/animations/build_moves.gd
 ##
 ## A pose gives turns in degrees around the model's own axes: the model faces +Z, its left is +X.
 ## Positive X leans forward (or swings an arm or leg back), Y turns left, Z leans right.
 ## A bone name ending in "!" is turned relative to the world instead of to its parent.
 ## "feet" is how high the lowest foot is, so the hips always sit at the right height.
+##
+## A mage with a different build extends this script, points it at their own model and overrides
+## the poses that should differ. See characters/thicket/build_thicket_moves.gd.
 
-const MODEL := "res://characters/ember/model/ember.glb"
-const OUTPUT := "res://characters/base/animations/mage_moves.res"
+var model_path := "res://characters/ember/model/ember.glb"
+var output_path := "res://characters/base/animations/mage_moves.res"
+## Where the left sole touches the ground: sideways, heel and toe.
+var sole := Vector3(0.095, -0.07, 0.17)
 
 var _skeleton: Skeleton3D
 
 
 func _initialize() -> void:
-	var model: Node = load(MODEL).instantiate()
+	var model: Node = load(model_path).instantiate()
 	_skeleton = model.find_child("Skeleton3D")
 	var library := AnimationLibrary.new()
+	_add_moves(library)
+	print("save: ", ResourceSaver.save(library, output_path, ResourceSaver.FLAG_COMPRESS))
+	model.free()
+	quit()
+
+
+func _add_moves(library: AnimationLibrary) -> void:
 	library.add_animation(&"idle", _make(2.8, true, 14, _idle))
 	library.add_animation(&"idle_palm", _make(2.8, true, 14, _idle_palm))
 	library.add_animation(&"run", _make(0.52, true, 20, _run))
@@ -29,9 +41,6 @@ func _initialize() -> void:
 	library.add_animation(&"swing_3", _swing(0.16, 0.5, _overhead(), _slam(0.0), _slam(1.0)))
 	library.add_animation(&"cast", _from_keys(0.4, {0.0: _gather(), 0.05: _throw(), 0.2: _throw(), 0.4: _stand()}))
 	library.add_animation(&"hurt", _from_keys(0.35, {0.0: _recoil(), 0.12: _recoil(), 0.35: _stand()}))
-	print("save: ", ResourceSaver.save(library, OUTPUT, ResourceSaver.FLAG_COMPRESS))
-	model.free()
-	quit()
 
 
 # ---- poses
@@ -300,8 +309,8 @@ func _lowest_foot(placed: Array[Transform3D]) -> float:
 	var lowest := INF
 	for side: String in ["L", "R"]:
 		var foot := _skeleton.find_bone("foot_" + side)
-		var x := 0.095 if side == "L" else -0.095
-		for z: float in [-0.07, 0.17]:
+		var x := sole.x if side == "L" else -sole.x
+		for z: float in [sole.y, sole.z]:
 			var point := _skeleton.get_bone_global_rest(foot).affine_inverse() * Vector3(x, 0.0, z)
 			lowest = minf(lowest, (placed[foot] * point).y)
 	return lowest

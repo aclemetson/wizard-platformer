@@ -19,7 +19,7 @@ func burn() -> void:
 	_collision.set_deferred("disabled", true)
 	burned.emit()
 
-	var fire: FireBurst = BURNING.instantiate()
+	var fire: Burst = BURNING.instantiate()
 	fire.transform = transform * _collision.transform
 	get_parent().add_child(fire)
 	var box := _collision.shape as BoxShape3D

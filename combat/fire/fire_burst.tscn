@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://combat/fire/fire_burst.gd" id="1"]
+[ext_resource type="Script" path="res://combat/burst.gd" id="1"]
 [ext_resource type="QuadMesh" path="res://combat/fire/lick_mesh.tres" id="2"]
 [ext_resource type="SphereMesh" path="res://combat/fire/spark_mesh.tres" id="3"]
 

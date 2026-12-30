@@ -1,6 +1,6 @@
-class_name FireBurst
+class_name Burst
 extends Node3D
-## A short burst of flame. Frees itself once the last spark is out.
+## A short burst of particles and light. Frees itself once the last one is out.
 
 @export var lasts := 0.8
 
