@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://characters/mortis/model/mortis.glb" id="1"]
+[ext_resource type="Script" path="res://characters/base/mage_face.gd" id="2"]
+[ext_resource type="AnimationLibrary" path="res://characters/mortis/mortis_moves.res" id="3"]
+[ext_resource type="Script" path="res://characters/base/hanging_cloth.gd" id="4"]
+[ext_resource type="PackedScene" path="res://world/flame.tscn" id="5"]
+[ext_resource type="Material" path="res://world/ghost_flame.tres" id="6"]
+
+
+[node name="MortisModel" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Face" type="Node" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("2")
+model = NodePath("../Model")
+
+[node name="Moves" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Model/MortisModel/Rig")
+libraries = {
+&"": ExtResource("3")
+}
+
+[node name="Cloth" type="Node" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("4")
+model = NodePath("../Model")
+chains = PackedStringArray("lantern>lantern")
+stiffness = 3.0
+drag = 0.12
+weight = 1.5
+
+[node name="PalmFlame" parent="." instance=ExtResource("5")]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0.419, 1.285, 0.325)
+material_override = ExtResource("6")
+light_energy = 0.16
+
+[node name="Light" parent="PalmFlame" index="0"]
+light_color = Color(0.35, 1, 0.62, 1)
+omni_range = 1.4
+
+[node name="LanternFlame" parent="." instance=ExtResource("5")]
+transform = Transform3D(0.14, 0, 0, 0, 0.14, 0, 0, 0, 0.14, -0.257, 1.58, 0.289)
+material_override = ExtResource("6")
+light_energy = 0.16
+
+[node name="Light" parent="LanternFlame" index="0"]
+light_color = Color(0.35, 1, 0.62, 1)
+omni_range = 1.8
+
+[editable path="PalmFlame"]
+[editable path="LanternFlame"]

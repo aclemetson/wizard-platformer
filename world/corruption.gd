@@ -10,6 +10,8 @@ signal purified
 @export var push := Vector3(0.0, 6.0, 9.0)
 @export var clear_time := 0.8
 
+const CLEANSE := preload("res://combat/light/cleanse_burst.tscn")
+
 @onready var _visual: Node3D = $Visual
 @onready var _size: Vector3 = $Collision.shape.size
 
@@ -37,6 +39,7 @@ func purify() -> void:
 	remove_from_group("purifiable")
 	set_physics_process(false)
 	purified.emit()
+	add_child(CLEANSE.instantiate())
 	var tween := create_tween().set_parallel()
 	for mesh: MeshInstance3D in _visual.get_children():
 		var material: StandardMaterial3D = mesh.get_active_material(0).duplicate()
@@ -45,4 +48,6 @@ func purify() -> void:
 		tween.tween_property(material, "albedo_color", pale, clear_time * 0.4)
 		tween.tween_property(mesh, "scale", Vector3(1.0, 0.01, 1.0), clear_time)
 		tween.tween_property(mesh, "transparency", 1.0, clear_time)
+	# The sparks take longer to rise than the ground does to clear.
+	tween.chain().tween_interval(2.4)
 	tween.chain().tween_callback(queue_free)

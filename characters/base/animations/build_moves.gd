@@ -14,6 +14,8 @@ var model_path := "res://characters/ember/model/ember.glb"
 var output_path := "res://characters/base/animations/mage_moves.res"
 ## Where the left sole touches the ground: sideways, heel and toe.
 var sole := Vector3(0.095, -0.07, 0.17)
+## Bones the moves leave alone, because a script moves them.
+var free_bones: Array[String] = []
 
 var _skeleton: Skeleton3D
 
@@ -23,6 +25,10 @@ func _initialize() -> void:
 	_skeleton = model.find_child("Skeleton3D")
 	var library := AnimationLibrary.new()
 	_add_moves(library)
+	for move in library.get_animation_list():
+		for bone in free_bones:
+			var animation := library.get_animation(move)
+			animation.remove_track(animation.find_track("Skeleton3D:" + bone, Animation.TYPE_ROTATION_3D))
 	print("save: ", ResourceSaver.save(library, output_path, ResourceSaver.FLAG_COMPRESS))
 	model.free()
 	quit()

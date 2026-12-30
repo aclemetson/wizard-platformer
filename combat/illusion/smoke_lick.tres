@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/flame.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/tip_color = Color(0.16, 0.06, 0.36, 1)
+shader_parameter/body_color = Color(0.42, 0.2, 0.8, 1)
+shader_parameter/core_color = Color(0.9, 0.76, 1, 1)
+shader_parameter/speed = 0.8
+shader_parameter/lone = true

@@ -40,6 +40,22 @@ func _run() -> void:
 	await _test_roots()
 	await _test_growing()
 	await _test_hurt()
+	await _become("Wraith", Vector2(0.1, 0.18))
+	await _test_body()
+	await _test_moth()
+	await _test_decoy()
+	await _test_hurt()
+	await _become("Mortis", Vector2(0.1, 0.23))
+	await _test_body()
+	await _test_lantern()
+	await _test_raising()
+	await _test_hurt()
+	await _become("Aria", Vector2(0.09, 0.36))
+	await _test_body()
+	await _test_sleeves()
+	await _test_light()
+	await _test_blessing()
+	await _test_hurt()
 	print("FAILED: %d" % failures if failures else "ALL PASSED")
 	quit(1 if failures else 0)
 
@@ -177,6 +193,113 @@ func _test_growing() -> void:
 	await _frames(60)
 
 
+func _test_body() -> void:
+	_test_setup()
+	await _test_running()
+	await _test_jump()
+	await _test_swing()
+
+
+func _test_moth() -> void:
+	await _place()
+	mage.mana.current = 100.0
+	_tap("special")
+	await _frames(4)
+	_check("a moth flies off", arena.find_children("*", "CharmBolt", true, false).size() == 1, "")
+	await _frames(4)
+	var palm := skeleton.find_bone("palm")
+	_check("the one in the hand is gone", skeleton.get_bone_pose_scale(palm).x < 0.2, skeleton.get_bone_pose_scale(palm))
+	await _frames(90)
+	_check("another one comes", skeleton.get_bone_pose_scale(palm).x > 0.9, skeleton.get_bone_pose_scale(palm))
+
+
+func _test_decoy() -> void:
+	await _place()
+	arena.get_node("CameraRig").rotation.y = PI / 2.0
+	mage.mana.current = 100.0
+	var upright := _lean()
+	_tap("ability")
+	await _frames(24)
+	_check("takes a bow", _lean() > upright + 0.3, [_lean(), upright])
+	var decoys := arena.find_children("*", "Decoy", true, false)
+	var moves: AnimationPlayer = decoys[0].find_child("Moves", true, false)
+	_check("the decoy runs", moves.current_animation == "run", moves.current_animation)
+	var copy: Skeleton3D = decoys[0].find_child("Skeleton3D", true, false)
+	var before := copy.get_bone_pose_rotation(copy.find_bone("thigh_L"))
+	await _frames(8)
+	_check("on its own legs", before.angle_to(copy.get_bone_pose_rotation(copy.find_bone("thigh_L"))) > 0.1, "")
+	await _frames(90)
+	_check("then stands", moves.current_animation == "idle", moves.current_animation)
+	decoys[0].vanish()
+	arena.get_node("CameraRig").rotation.y = 0.0
+	await _frames(60)
+
+
+func _test_lantern() -> void:
+	Input.action_press("move_right")
+	var least := 1.0
+	for i in 50:
+		await process_frame
+		least = minf(least, -_direction("lantern").y)
+	Input.action_release("move_right")
+	_check("the lantern hangs down on the run", least > 0.5, least)
+	await _frames(60)
+	_check("and settles", -_direction("lantern").y > 0.95, _direction("lantern"))
+
+
+func _test_raising() -> void:
+	await _place()
+	mage.mana.current = 100.0
+	_tap("special")
+	await _frames(5)
+	var low := _bone("hand_L").y
+	await _frames(20)
+	_check("draws the skeleton up by hand", _bone("hand_L").y > low + 0.4, [low, _bone("hand_L").y])
+	await _frames(50)
+	var rest := _staff_tip()
+	_tap("ability")
+	await _frames(14)
+	_check("points where it should go", (_staff_tip() - rest).dot(mage.facing()) > 0.3, _staff_tip() - rest)
+	for skeleton_out in arena.find_children("*", "Skeleton", true, false):
+		skeleton_out.queue_free()
+	await _frames(40)
+
+
+func _test_sleeves() -> void:
+	await _place()
+	_check("sleeves hang", -_direction("sleeve_L").y > 0.95, _direction("sleeve_L"))
+	mage.mana.current = 100.0
+	_tap("special")
+	await _frames(24)
+	_check("and still do with the arms up", _bone("hand_L").y - mage.global_position.y > 1.3 \
+		and -_direction("sleeve_L").y > 0.7, [_bone("hand_L").y, _direction("sleeve_L")])
+	await _frames(80)
+
+
+func _test_light() -> void:
+	await _place()
+	mage.mana.current = 100.0
+	_tap("special")
+	await _frames(12)
+	var palm := skeleton.find_bone("palm")
+	_check("the light in the hand flares", skeleton.get_bone_pose_scale(palm).x > 1.3, skeleton.get_bone_pose_scale(palm))
+	await _frames(110)
+	_check("and settles", absf(skeleton.get_bone_pose_scale(palm).x - 1.0) < 0.05, skeleton.get_bone_pose_scale(palm))
+
+
+func _test_blessing() -> void:
+	var taint: Corruption = arena.get_node("Corruption")
+	mage.teleport(taint.global_position + taint.global_basis.z * 5.0 + Vector3.UP * 0.1)
+	await _frames(30)
+	mage.mana.current = 100.0
+	var rest := (_bone("hand_L") - mage.global_position).dot(mage.facing())
+	_tap("ability")
+	await _frames(38)
+	var reach := (_bone("hand_L") - mage.global_position).dot(mage.facing())
+	_check("holds a hand out over the ground", reach > rest + 0.1, [reach, rest])
+	await _frames(60)
+
+
 func _test_hurt() -> void:
 	await _place()
 	var upright := _lean()
@@ -220,6 +343,11 @@ func _watch(frames: int) -> Dictionary:
 
 func _bone(bone_name: String) -> Vector3:
 	return skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(bone_name)).origin
+
+
+## Which way a bone points.
+func _direction(bone_name: String) -> Vector3:
+	return (skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(bone_name))).basis.y.normalized()
 
 
 func _toe() -> Vector3:
