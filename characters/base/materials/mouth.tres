@@ -2,5 +2,5 @@
 
 [resource]
 vertex_color_use_as_albedo = true
-roughness = 0.4
+shading_mode = 0
 cull_mode = 2
