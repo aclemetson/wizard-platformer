@@ -17,8 +17,8 @@ func _process(delta: float) -> void:
 	_mesh.rotate_y(spin_speed * delta)
 
 
-func _on_body_entered(_body: Node3D) -> void:
-	if not monitoring:
+func _on_body_entered(body: Node3D) -> void:
+	if not monitoring or body is not Mage:
 		return
 	set_deferred("monitoring", false)
 	collected.emit()

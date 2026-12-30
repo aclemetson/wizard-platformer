@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://characters/base/mage.tscn" id="1"]
+[ext_resource type="Script" path="res://combat/decoy_caster.gd" id="2"]
+[ext_resource type="PackedScene" path="res://combat/decoy.tscn" id="3"]
+
+[sub_resource type="StandardMaterial3D" id="robe"]
+albedo_color = Color(0.25, 0.16, 0.4, 1)
+
+[sub_resource type="StandardMaterial3D" id="hood_cloth"]
+albedo_color = Color(0.5, 0.32, 0.78, 1)
+
+[sub_resource type="SphereMesh" id="hood"]
+material = SubResource("hood_cloth")
+radius = 0.33
+height = 0.8
+radial_segments = 8
+rings = 5
+
+[node name="Wraith" instance=ExtResource("1")]
+theme_color = Color(0.78, 0.6, 1, 1)
+
+[node name="Body" parent="Visual" index="0"]
+surface_material_override/0 = SubResource("robe")
+
+[node name="Brim" parent="Visual" index="3"]
+visible = false
+
+[node name="Hat" parent="Visual" index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.12)
+mesh = SubResource("hood")
+
+[node name="DecoyCaster" type="Node" parent="." node_paths=PackedStringArray("mage")]
+script = ExtResource("2")
+mage = NodePath("..")
+decoy_scene = ExtResource("3")
