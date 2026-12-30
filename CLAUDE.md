@@ -22,6 +22,8 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 - Buttons: `attack` is the staff swing every mage shares (free), `special` is the mage's own attack, `ability` is their learned ability.
 - Swings and specials extend `AttackCaster` (cooldown, mana, buffering, aim assist). Thrown ones use `ProjectileCaster` with a `Projectile` subclass.
 - Abilities that work on a nearby patch use `PatchCaster` with a group and a method name.
+- Only `GameSpeed` sets `Engine.time_scale`. Code that must run at normal speed divides `delta` by it.
+- `MageWheel` takes input in `_input`, so spells and the camera must keep using `_unhandled_input`.
 - Health belongs to the `Party`, not to one mage.
 - Spells pay through `mage.mana.spend(cost)`. Each mage has their own mana.
 - Skeletons share the mages' physics layer, so plates feel them. Decoys don't: illusions weigh nothing. Anything only a real mage may trigger checks `body is Mage`.
@@ -46,6 +48,7 @@ Run all of these before committing (`godot` is the Godot console executable):
     godot --headless --fixed-fps 60 --path . --script res://tests/test_aria.gd
     godot --headless --fixed-fps 60 --path . --script res://tests/test_mortis.gd
     godot --headless --fixed-fps 60 --path . --script res://tests/test_staff_and_dash.gd
+    godot --headless --fixed-fps 60 --path . --script res://tests/test_wheel.gd
 
 ## Git
 

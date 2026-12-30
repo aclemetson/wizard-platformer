@@ -13,10 +13,13 @@ var _shown_health := 0
 
 @onready var _name_label: Label = $Panel/Rows/MageName
 @onready var _pips: HBoxContainer = $Panel/Rows/Health
+@onready var _wheel: MageWheel = $MageWheel
 @onready var _bar: ProgressBar = $Panel/Rows/ManaBar
 
 
 func _ready() -> void:
+	_wheel.party = party
+	party.defeated.connect(_wheel.cancel)
 	party.switched.connect(_show_mage)
 	for mage in party.mages:
 		mage.mana.refused.connect(_on_refused)
