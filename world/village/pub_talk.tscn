@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/village/pub.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://characters/ember/model/ember_model.tscn" id="43"]
+[ext_resource type="PackedScene" path="res://characters/aria/model/aria_model.tscn" id="44"]
+[ext_resource type="PackedScene" path="res://characters/wraith/model/wraith_model.tscn" id="45"]
+[ext_resource type="PackedScene" path="res://characters/mortis/model/mortis_model.tscn" id="46"]
+[ext_resource type="PackedScene" path="res://characters/thicket/model/thicket_model.tscn" id="47"]
+[ext_resource type="PackedScene" path="res://characters/mentor/model/mentor_model.tscn" id="48"]
+[ext_resource type="PackedScene" path="res://world/talk/talk.tscn" id="49"]
+
+[sub_resource type="CameraAttributesPractical" id="lens"]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 2.6
+dof_blur_far_transition = 3.0
+dof_blur_amount = 0.07
+
+[sub_resource type="Environment" id="room"]
+background_mode = 1
+background_color = Color(0.02, 0.025, 0.06, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.46, 0.66, 1)
+ambient_light_energy = 0.5
+tonemap_mode = 4
+tonemap_exposure = 1.15
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.04
+adjustment_enabled = true
+adjustment_saturation = 1.05
+
+[node name="PubTalk" type="Node3D"]
+
+[node name="Environment2" type="WorldEnvironment" parent="."]
+environment = SubResource("room")
+
+[node name="Pub" parent="." instance=ExtResource("16")]
+
+[node name="Cast" type="Node3D" parent="."]
+
+[node name="Ember" parent="Cast" instance=ExtResource("43")]
+position = Vector3(1.218, 0, -3.172)
+rotation = Vector3(0, -2.318, 0)
+
+[node name="Moves" parent="Cast/Ember"]
+autoplay = &"sit"
+
+[node name="Aria" parent="Cast" instance=ExtResource("44")]
+position = Vector3(1.586, 0, -4.791)
+rotation = Vector3(0, -1.271, 0)
+
+[node name="Moves" parent="Cast/Aria"]
+autoplay = &"sit"
+
+[node name="Wraith" parent="Cast" instance=ExtResource("45")]
+position = Vector3(0.368, 0, -5.919)
+rotation = Vector3(0, -0.224, 0)
+
+[node name="Moves" parent="Cast/Wraith"]
+autoplay = &"sit"
+
+[node name="Mortis" parent="Cast" instance=ExtResource("46")]
+position = Vector3(-1.218, 0, -5.428)
+rotation = Vector3(0, 0.824, 0)
+
+[node name="Moves" parent="Cast/Mortis"]
+autoplay = &"sit"
+
+[node name="Thicket" parent="Cast" instance=ExtResource("47")]
+position = Vector3(-1.662, 0, -3.786)
+rotation = Vector3(0, 1.871, 0)
+
+[node name="Moves" parent="Cast/Thicket"]
+autoplay = &"sit"
+
+[node name="Mentor" parent="Cast" instance=ExtResource("48")]
+position = Vector3(-0.368, 0, -2.681)
+rotation = Vector3(0, 2.918, 0)
+
+[node name="Moves" parent="Cast/Mentor"]
+autoplay = &"sit"
+
+[node name="Cameras" type="Node3D" parent="."]
+
+[node name="Wide" type="Camera3D" parent="Cameras"]
+position = Vector3(1.0, 1.9, -0.75)
+rotation = Vector3(-0.2, 0.25, 0)
+fov = 52.0
+
+[node name="Hearth" type="Camera3D" parent="Cameras"]
+position = Vector3(-2.5, 1.8, -1.7)
+rotation = Vector3(-0.17, -0.74, 0)
+fov = 48.0
+
+[node name="Talk" parent="." node_paths=PackedStringArray("cast", "cameras") instance=ExtResource("49")]
+script_file = "res://world/village/pub_talk.txt"
+cast = NodePath("../Cast")
+cameras = NodePath("../Cameras")
+name_colors = Dictionary[StringName, Color]({
+&"Ember": Color(1, 0.6, 0.25, 1),
+&"Thicket": Color(0.6, 0.9, 0.35, 1),
+&"Wraith": Color(0.78, 0.6, 1, 1),
+&"Aria": Color(1, 0.9, 0.55, 1),
+&"Mentor": Color(0.62, 0.78, 1, 1),
+&"Mortis": Color(0.55, 0.95, 0.75, 1)
+})
+lens = SubResource("lens")
+starts_over = true

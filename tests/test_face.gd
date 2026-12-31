@@ -3,7 +3,7 @@ extends SceneTree
 ## its face lab. Then plays Ember's campfire scene.
 ## Run: godot --headless --fixed-fps 60 --path . --script res://tests/test_face.gd
 
-const MAGES: Array[String] = ["Ember", "Thicket", "Wraith", "Mortis", "Aria"]
+const MAGES: Array[String] = ["Ember", "Thicket", "Wraith", "Mortis", "Aria", "Mentor"]
 
 var lab: Node3D
 var face: MageFace

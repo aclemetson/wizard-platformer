@@ -50,6 +50,8 @@ const SOUNDS := {
 ## Face shapes this mage never quite loses: what their face does when it is doing nothing.
 @export var resting: Dictionary[StringName, float] = {}
 @export_range(0.0, 45.0) var max_eye_turn_degrees := 24.0
+## How far the head turns after what the eyes look at. 0 leaves it to the eyes.
+@export_range(0.0, 80.0) var max_head_turn_degrees := 0.0
 
 ## Added on top of everything else, for tools that set shapes by hand.
 var manual := {}
@@ -114,6 +116,11 @@ func say(line: String) -> void:
 	_line = line
 	_talk_time = 0.0
 	spoken = 0
+
+
+## The point between the eyes, in world space.
+func eye_position() -> Vector3:
+	return (_eyes[0].global_position + _eyes[1].global_position) / 2.0
 
 
 func is_talking() -> bool:
@@ -198,6 +205,13 @@ func _update_head(delta: float) -> void:
 	if is_talking():
 		goal += Vector3(sin(_clock * 7.1) * 1.6 + _now[&"jaw_open"] * -2.5, sin(_clock * 2.3) * 3.0,
 			sin(_clock * 3.1) * 1.5)
+	if has_look_target and max_head_turn_degrees > 0.0:
+		var rest := (_head.get_parent() as Node3D).global_transform * Transform3D(_head_rest, _head.position)
+		var aim := (rest.affine_inverse() * look_target - _eyes[0].position).normalized()
+		var limit := max_head_turn_degrees
+		# Not quite all the way: the eyes do the rest.
+		goal += Vector3(clampf(-rad_to_deg(asin(aim.y)) * 0.7, -14.0, 20.0),
+			clampf(rad_to_deg(atan2(aim.x, aim.z)) * 0.8, -limit, limit), 0.0)
 	_tilt = _tilt.lerp(goal, 1.0 - exp(-6.0 * delta))
 	_head.basis = _head_rest * Basis.from_euler(_tilt * PI / 180.0)
 
