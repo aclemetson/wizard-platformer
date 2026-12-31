@@ -22,6 +22,9 @@ var _index := -1
 
 func _ready() -> void:
 	_face.has_look_target = true
+	# The flame goes where the hand goes.
+	MageAnimator.hold($Ember/PalmFlame, $Ember, "hand_L")
+	BodyLanguage.give_to($Ember, ["R"])
 	_next()
 
 
