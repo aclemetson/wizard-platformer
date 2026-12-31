@@ -4,7 +4,7 @@ extends Area3D
 
 var pressed := false
 
-@onready var _button: MeshInstance3D = $Button
+@onready var _button: MeshInstance3D = find_child("Button", true, false)
 @onready var _up_height := _button.position.y
 @onready var _material: StandardMaterial3D = _button.get_active_material(0).duplicate()
 

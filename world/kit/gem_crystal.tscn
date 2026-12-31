@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/crystal.gd" id="1"]
+[ext_resource type="PackedScene" path="res://world/kit/crystal.glb" id="2"]
+[ext_resource type="PackedScene" path="res://world/kit/crystal_burst.tscn" id="3"]
+
+[sub_resource type="SphereShape3D" id="shape"]
+radius = 0.8
+
+[node name="GemCrystal" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1")
+burst_scene = ExtResource("3")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Mesh" type="Node3D" parent="."]
+physics_interpolation_mode = 2
+
+[node name="Gem" parent="Mesh" instance=ExtResource("2")]
+
+[node name="Light" type="OmniLight3D" parent="Mesh"]
+light_color = Color(0.4, 0.9, 1, 1)
+light_energy = 1.2
+omni_range = 4.0

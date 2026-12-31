@@ -16,6 +16,10 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 - `combat/fire/`: Ember's fire. Everything that burns uses `world/flame.gdshader`, so change the look there.
 - `characters/<mage>/face_lab.tscn`: run with F6 to work on a mage's face. All inherit `characters/base/face_lab.tscn`. `characters/ember/campfire_talk.tscn` shows Ember's in a real shot.
 - `world/`: levels. `arena.tscn` is the test arena and main scene.
+- `world/jungle/jungle.tscn`: the first real level, run with F6. Ten crystals, seven open the temple.
+- `world/kit/`: reusable jungle pieces, puzzle scenes and `materials/`. Models are dressed by `import_kit.gd`; Blender objects named `*-convcolonly` become their collision.
+- `world/kit/ground.gd`: a `Ground` is shaped by its `GroundArea` and `GroundPath` children. After moving one, press Rebuild (or run `bake_ground.gd`), which saves the `GroundData`. `Scatter` strews one kit piece over a Ground, for looks only.
+- `world/level.gd`: counts crystals, opens the gate, and puts a fallen mage back in the last `LevelArea` they entered. Each `LevelArea` has its own title, fog and light.
 - `combat/`: abilities, projectiles, targets.
 - `enemies/`: one folder per enemy, on a shared `enemy.gd` (behaviour) and `enemy_look.gd` (animation in code, no rig). `enemies/showcase.tscn` is a clearing to fight them in: run with F6. Enemy models are dressed like the mages', from `characters/base/materials/`.
 - `ui/`, `assets/`, `tests/`
@@ -31,6 +35,9 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 - The staff swing is a combo: a list of `SwingStep`s on `StaffSwing`, one per press, each naming its own animation. Give a mage its own list for a different style. Early steps push lightly so the next one still reaches.
 - `dodge` is a free move all mages share (`characters/base/dodge.gd`): same reach and timing, but each mage's own animation. Ground only, and it can't lengthen a jump. `Mage.is_untouchable()` says when nothing can hurt.
 - An enemy overrides `_act()` and names what it is doing in `state`; its look reads that and never decides anything. Every attack has a windup that can be seen and dodged, and touching an enemy that isn't attacking is harmless. Stray magic glows hot pink in all of them.
+- `breakable` objects have `smash(heading)` (a charging Rootback does it), `lightable` ones have `light_up()` (Aria's light burst). Doors extend `SinkingDoor`.
+- An `EnemySpawn` with `respawn_delay` 0 stays beaten, and `sleeps_beyond` rests its enemy while the mage is far away. Use both in levels.
+- Ledges only a vine should reach need steep sides: check that nobody can jump up the bank beside them.
 - Things Aria's light knocks out of the air are in `swattable` and have `swat()`.
 - Swings and specials extend `AttackCaster` (cooldown, mana, buffering, aim assist). Thrown ones use `ProjectileCaster` with a `Projectile` subclass.
 - Abilities that work on a nearby patch use `PatchCaster` with a group and a method name.
@@ -70,6 +77,7 @@ Run all of these before committing (`godot` is the Godot console executable):
     godot --headless --fixed-fps 60 --path . --script res://tests/test_fire.gd
     godot --headless --fixed-fps 60 --path . --script res://tests/test_dodge.gd
     godot --headless --fixed-fps 60 --path . --script res://tests/test_creatures.gd
+    godot --headless --fixed-fps 60 --path . --script res://tests/test_jungle.gd
 
 ## Git
 

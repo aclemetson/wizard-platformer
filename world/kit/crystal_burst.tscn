@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://combat/burst.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="look"]
+shading_mode = 0
+albedo_color = Color(0.7, 1.5, 1.8, 1)
+
+[sub_resource type="SphereMesh" id="spark"]
+material = SubResource("look")
+radius = 0.045
+height = 0.16
+radial_segments = 5
+rings = 1
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, -0.4, 0, 0, Vector2(1, 0), -1.6, 0.0, 0, 0]
+point_count = 2
+
+[node name="CrystalBurst" type="Node3D"]
+script = ExtResource("1")
+lasts = 1.1
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 26
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("spark")
+emission_shape = 1
+emission_sphere_radius = 0.25
+direction = Vector3(0, 1, 0)
+spread = 120.0
+gravity = Vector3(0, -2.5, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 4.0
+damping_min = 2.0
+damping_max = 3.0
+angle_max = 180.0
+scale_amount_min = 0.6
+scale_amount_max = 1.4
+scale_amount_curve = SubResource("shrink")
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(0.5, 0.95, 1, 1)
+light_energy = 3.0
+omni_range = 5.0
