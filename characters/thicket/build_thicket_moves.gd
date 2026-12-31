@@ -90,6 +90,14 @@ func _fall(t: float) -> Dictionary:
 	return pose
 
 
+## A barrel going downhill.
+func _dodge(t: float) -> Dictionary:
+	var pose := _roll(t, 0.62)
+	pose["thigh_L"] *= 0.8
+	pose["thigh_R"] *= 0.8
+	return pose
+
+
 ## The staff comes up...
 func _lift() -> Dictionary:
 	return _add(_stand(), {

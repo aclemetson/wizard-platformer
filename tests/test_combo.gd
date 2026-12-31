@@ -65,10 +65,10 @@ func _test_hits() -> void:
 	arena.get_node("CameraRig").rotation.y = -PI / 2.0 # Along the open floor, away from the wall.
 	for mage_name: String in ["Ember", "Thicket"]:
 		await _use(mage_name)
-		var blob: Blob = load("res://enemies/blob.tscn").instantiate()
-		blob.position = Vector3(1.6, 0.1, 15)
-		blob.health = 10
-		arena.add_child(blob)
+		var gloop: Gloop = load("res://enemies/gloop/gloop.tscn").instantiate()
+		gloop.position = Vector3(1.6, 0.1, 15)
+		gloop.health = 10
+		arena.add_child(gloop)
 		await _frames(2)
 		var health: Array[int] = []
 		var away: Array[float] = []
@@ -76,12 +76,12 @@ func _test_hits() -> void:
 		for i in 3:
 			_tap("attack")
 			await _frames(18 if i < 2 else 30)
-			health.append(blob.health)
-			away.append(snappedf(blob.global_position.distance_to(party.active.global_position), 0.01))
+			health.append(gloop.health)
+			away.append(snappedf(gloop.global_position.distance_to(party.active.global_position), 0.01))
 		_check("%s lands the whole combo on a free blob" % mage_name, health == [9, 8, 6], [health, away])
 		_check("%s's last hit sends it flying" % mage_name, away[2] > away[1] + 0.8, away)
 		_check("%s isn't touched during it" % mage_name, party.health == hurt, party.health)
-		blob.free()
+		gloop.free()
 		await _frames(60)
 
 

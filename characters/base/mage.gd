@@ -44,6 +44,10 @@ var _can_cut_jump := false
 var _stagger_left := 0.0
 var _dash_left := 0.0
 var _dash_velocity := Vector3.ZERO
+var _dodge_left := 0.0
+var _dodge_time := 1.0
+var _dodge_velocity := Vector3.ZERO
+var _safe_left := 0.0
 # Kept here rather than read from is_on_floor(), which goes stale while a mage is out of play.
 var _grounded := false
 
@@ -62,8 +66,11 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_safe_left -= delta
 	if _dash_left > 0.0:
 		_update_dash(delta)
+	elif _dodge_left > 0.0:
+		_update_dodge(delta)
 	else:
 		_update_vertical(delta)
 		_update_horizontal(delta)
@@ -80,6 +87,7 @@ func teleport(to: Vector3) -> void:
 	_can_cut_jump = false
 	_stagger_left = 0.0
 	_dash_left = 0.0
+	_dodge_left = 0.0
 	_grounded = false
 	reset_physics_interpolation()
 
@@ -93,13 +101,15 @@ func enter_play() -> void:
 func leave_play() -> void:
 	hide()
 	_dash_left = 0.0
+	_dodge_left = 0.0
+	_safe_left = 0.0
 	process_mode = Node.PROCESS_MODE_DISABLED
 
 
 ## Carries on from another mage's exact movement state, so a switch works mid-jump.
 func copy_motion(from: Mage) -> void:
 	global_position = from.global_position
-	velocity = from.velocity.limit_length(run_speed) if from.is_dashing() else from.velocity
+	velocity = from.velocity.limit_length(run_speed) if from.is_dashing() or from.is_dodging() else from.velocity
 	visual.rotation = from.visual.rotation
 	_coyote_left = from._coyote_left
 	_buffer_left = from._buffer_left
@@ -120,6 +130,7 @@ func heal(amount: int) -> void:
 func knock_back(push: Vector3) -> void:
 	velocity = push
 	_dash_left = 0.0
+	_dodge_left = 0.0
 	_stagger_left = stagger_time
 	_buffer_left = 0.0
 	_coyote_left = 0.0
@@ -139,7 +150,7 @@ func facing() -> Vector3:
 
 ## Where the stick points, or the way the body faces if it is let go.
 func move_direction() -> Vector3:
-	var direction := _input_direction()
+	var direction := input_direction()
 	return facing() if direction.is_zero_approx() else direction.normalized()
 
 
@@ -151,6 +162,15 @@ func is_dashing() -> bool:
 	return _dash_left > 0.0
 
 
+func is_dodging() -> bool:
+	return _dodge_left > 0.0
+
+
+## Nothing can hurt a mage during a dash or the first part of a dodge.
+func is_untouchable() -> bool:
+	return is_dashing() or (is_dodging() and _safe_left > 0.0)
+
+
 func is_staggered() -> bool:
 	return _stagger_left > 0.0
 
@@ -160,6 +180,17 @@ func dash(direction: Vector3, speed: float, seconds: float) -> void:
 	face(direction)
 	_dash_velocity = direction * speed
 	_dash_left = seconds
+	_dodge_left = 0.0
+	_can_cut_jump = false
+	_coyote_left = 0.0
+
+
+## A quick move along the ground, fast at first. Unlike a dash it falls off ledges.
+func dodge(direction: Vector3, distance: float, seconds: float, safe_seconds: float) -> void:
+	_dodge_velocity = direction * distance / seconds
+	_dodge_time = seconds
+	_dodge_left = seconds
+	_safe_left = safe_seconds
 	_can_cut_jump = false
 	_coyote_left = 0.0
 
@@ -174,6 +205,20 @@ func _update_dash(delta: float) -> void:
 	_dash_left -= delta
 	if _dash_left <= 0.0:
 		velocity = _dash_velocity.limit_length(run_speed)
+
+
+func _update_dodge(delta: float) -> void:
+	# From 1.4 times the average speed down to 0.6 times.
+	var pace := 0.6 + 0.8 * _dodge_left / _dodge_time
+	velocity = Vector3(_dodge_velocity.x * pace, velocity.y, _dodge_velocity.z * pace)
+	if not _grounded:
+		velocity.y = maxf(velocity.y - 2.0 * jump_height / (time_to_fall * time_to_fall) * delta, -max_fall_speed)
+	# A jump pressed now waits for the end, or it would carry the dodge's speed over a gap.
+	if is_active and Input.is_action_just_pressed("jump"):
+		_buffer_left = jump_buffer_time + _dodge_left
+	else:
+		_buffer_left -= delta
+	_dodge_left -= delta
 
 
 func _update_vertical(delta: float) -> void:
@@ -204,7 +249,7 @@ func _update_horizontal(delta: float) -> void:
 	_stagger_left -= delta
 	if _stagger_left > 0.0:
 		return
-	var direction := _input_direction()
+	var direction := input_direction()
 	var rate := air_acceleration
 	if _grounded:
 		rate = ground_deceleration if direction.is_zero_approx() else ground_acceleration
@@ -219,7 +264,7 @@ func _update_horizontal(delta: float) -> void:
 
 
 ## Stick or key input turned to match the camera. Length is 0 to 1.
-func _input_direction() -> Vector3:
+func input_direction() -> Vector3:
 	if not is_active:
 		return Vector3.ZERO
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")

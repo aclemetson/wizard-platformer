@@ -106,7 +106,7 @@ func _nearest_enemy() -> Node3D:
 	var within := sight
 	for enemy: Node3D in get_tree().get_nodes_in_group("living"):
 		var distance := global_position.distance_to(enemy.global_position)
-		if distance < within and not (enemy is Blob and enemy.is_charmed()):
+		if distance < within and not (enemy is Enemy and enemy.is_charmed()):
 			within = distance
 			best = enemy
 	return best

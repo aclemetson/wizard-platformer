@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://combat/burst.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="look"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.72, 0.68, 0.58, 0.32)
+
+[sub_resource type="SphereMesh" id="puff"]
+material = SubResource("look")
+radius = 0.12
+height = 0.2
+radial_segments = 10
+rings = 5
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 0.4), 0.0, 6.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.4, 0.0, 0, 0]
+point_count = 3
+
+[node name="DustBurst" type="Node3D"]
+script = ExtResource("1")
+lasts = 0.8
+
+[node name="Dust" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0.08, 0)
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 0.55
+one_shot = true
+explosiveness = 0.9
+mesh = SubResource("puff")
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 85.0
+gravity = Vector3(0, 0.6, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 2.0
+damping_min = 2.0
+damping_max = 3.0
+scale_amount_min = 0.6
+scale_amount_max = 1.4
+scale_amount_curve = SubResource("shrink")

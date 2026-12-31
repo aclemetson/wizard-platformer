@@ -48,16 +48,16 @@ func _test_burst() -> void:
 	_check("healing stops at full", party.health == 5, party.health)
 	await _frames(60)
 
-	var blob: Blob = load("res://enemies/blob.tscn").instantiate()
-	blob.position = Vector3(3, 0.1, 14)
-	arena.add_child(blob)
+	var gloop: Gloop = load("res://enemies/gloop/gloop.tscn").instantiate()
+	gloop.position = Vector3(3, 0.1, 14)
+	arena.add_child(gloop)
 	aria.teleport(Vector3(1, 0.05, 14))
 	aria.mana.current = 100.0
 	_tap("special")
 	await _frames(25)
-	_check("burst throws a blob back unhurt", blob.global_position.x > 4.0 and blob.health == 3,
-		blob.global_position)
-	blob.queue_free()
+	_check("burst throws a gloop back unhurt", gloop.global_position.x > 4.0 and gloop.health == 3,
+		gloop.global_position)
+	gloop.queue_free()
 
 
 func _test_corruption() -> void:

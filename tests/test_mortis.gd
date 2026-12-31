@@ -45,11 +45,11 @@ func _test_companion() -> void:
 	await _frames(40)
 	_check("it follows", _skeletons()[0].global_position.distance_to(mortis.global_position) < 3.0,
 		_skeletons()[0].global_position)
-	var blob := await _blob_at(Vector3(14, 0.1, 14))
+	var gloop := await _gloop_at(Vector3(14, 0.1, 14))
 	var health := party.health
-	var blob_id := blob.get_instance_id()
-	await _until(func() -> bool: return not is_instance_id_valid(blob_id), 400)
-	_check("it beats a blob by itself", not is_instance_id_valid(blob_id), "")
+	var gloop_id := gloop.get_instance_id()
+	await _until(func() -> bool: return not is_instance_id_valid(gloop_id), 400)
+	_check("it beats a gloop by itself", not is_instance_id_valid(gloop_id), "")
 	_check("Mortis is left alone and gains nothing", party.health == health, party.health)
 	await _until(func() -> bool: return _skeletons().is_empty(), 900)
 	_check("it crumbles in time", _skeletons().is_empty(), _skeletons().size())
@@ -113,12 +113,12 @@ func _place(at: Vector3) -> void:
 	await _frames(8)
 
 
-func _blob_at(at: Vector3) -> Blob:
-	var blob: Blob = load("res://enemies/blob.tscn").instantiate()
-	blob.position = at
-	arena.add_child(blob)
+func _gloop_at(at: Vector3) -> Gloop:
+	var gloop: Gloop = load("res://enemies/gloop/gloop.tscn").instantiate()
+	gloop.position = at
+	arena.add_child(gloop)
 	await _frames(3)
-	return blob
+	return gloop
 
 
 func _walk(target: Vector3, limit: int) -> void:

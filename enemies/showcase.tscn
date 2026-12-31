@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://characters/base/showcase.tscn" id="1"]
+[ext_resource type="Script" path="res://enemies/showcase.gd" id="2"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://characters/ember/ember.tscn" id="ember"]
+[ext_resource type="PackedScene" path="res://characters/thicket/thicket.tscn" id="thicket"]
+[ext_resource type="PackedScene" path="res://characters/wraith/wraith.tscn" id="wraith"]
+[ext_resource type="PackedScene" path="res://characters/aria/aria.tscn" id="aria"]
+[ext_resource type="PackedScene" path="res://characters/mortis/mortis.tscn" id="mortis"]
+
+[node name="EnemyShowcase" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Ember" parent="Party" instance=ExtResource("ember")]
+position = Vector3(0, 0.1, 3)
+
+[node name="Thicket" parent="Party" instance=ExtResource("thicket")]
+position = Vector3(0, 0.1, 3)
+
+[node name="Wraith" parent="Party" instance=ExtResource("wraith")]
+position = Vector3(0, 0.1, 3)
+
+[node name="Aria" parent="Party" instance=ExtResource("aria")]
+position = Vector3(0, 0.1, 3)
+
+[node name="Mortis" parent="Party" instance=ExtResource("mortis")]
+position = Vector3(0, 0.1, 3)
+
+[node name="HUD" parent="." node_paths=PackedStringArray("party") instance=ExtResource("3")]
+party = NodePath("../Party")
+
+[node name="Keys" type="Label" parent="HUD"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -44.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "Z Gloop    X Puffcap    C Rootback    V all three    Shift dodge"
+horizontal_alignment = 1
+mouse_filter = 2

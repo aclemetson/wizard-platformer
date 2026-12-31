@@ -95,6 +95,23 @@ func _fall(t: float) -> Dictionary:
 	return pose
 
 
+## Turns once on her toes and simply isn't there any more.
+func _dodge(t: float) -> Dictionary:
+	var open := smoothstep(0.0, 0.2, t) * (1.0 - smoothstep(0.75, 1.0, t))
+	var pose := _add(_stand(), {
+		"feet": 0.06 * open, "hips": Vector3(4 * open, -360.0 * smoothstep(0.0, 0.95, t), 0),
+		"spine": Vector3(-4, 0, 6) * open, "chest": Vector3(-6, 0, 4) * open,
+		"upper_arm_L": Vector3(-20, 0, 58) * open, "forearm_L": Vector3(-8, 0, 0) * open,
+		"upper_arm_R": Vector3(-16, 0, -46) * open, "sleeves": Vector3(52, 0, 0) * open,
+		"thigh_L": Vector3(-24, 0, 0) * open, "shin_L": Vector3(50, 0, 0) * open,
+	})
+	# Turned with the body, not held still against it.
+	for bone: String in ["head", "hand_L", "hand_R", "foot_L", "foot_R"]:
+		var still: Vector3 = pose[bone + "!"]
+		pose[bone + "!"] = Vector3(still.x, pose.hips.y, still.z)
+	return pose
+
+
 ## Landing has to show even in the robe, so the knees bend about as far as anyone's.
 func _crouch(depth: float) -> Dictionary:
 	var pose := super(depth)

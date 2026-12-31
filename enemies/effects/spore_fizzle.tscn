@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://combat/burst.gd" id="1"]
+[ext_resource type="Mesh" path="res://enemies/effects/cloud_mesh.tres" id="cloud"]
+[ext_resource type="Mesh" path="res://combat/light/ray_mesh.tres" id="spark"]
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 0.35), 0.0, 6.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.4, 0.0, 0, 0]
+point_count = 3
+
+[node name="SporeFizzle" type="Node3D"]
+script = ExtResource("1")
+lasts = 0.8
+
+[node name="Cloud" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 7
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.95
+mesh = ExtResource("cloud")
+scale_amount_curve = SubResource("shrink")
+direction = Vector3(0, 1, 0)
+emission_shape = 1
+emission_sphere_radius = 0.25
+initial_velocity_min = 0.6
+initial_velocity_max = 1.6
+damping_min = 2
+damping_max = 3
+gravity = Vector3(0, 0.6, 0)
+spread = 180
+scale_amount_min = 0.5
+scale_amount_max = 1.0
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 12
+lifetime = 0.6
+one_shot = true
+explosiveness = 0.95
+mesh = ExtResource("spark")
+scale_amount_curve = SubResource("shrink")
+direction = Vector3(0, 1, 0)
+emission_shape = 1
+emission_sphere_radius = 0.25
+initial_velocity_min = 1.5
+initial_velocity_max = 3.5
+damping_min = 3
+damping_max = 5
+gravity = Vector3(0, 0, 0)
+spread = 180
+scale_amount_min = 0.6
+scale_amount_max = 1.5
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.85, 0.5, 1)
+light_energy = 2
+omni_range = 4.0

@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://combat/staff_swing.gd" id="4"]
 [ext_resource type="Script" path="res://combat/swing_step.gd" id="5"]
 [ext_resource type="Script" path="res://combat/staff_trail.gd" id="6"]
+[ext_resource type="Script" path="res://characters/base/dodge.gd" id="7"]
+[ext_resource type="PackedScene" path="res://characters/base/dust_burst.tscn" id="8"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
@@ -183,6 +185,11 @@ material_override = SubResource("trail")
 cast_shadow = 0
 script = ExtResource("6")
 mage = NodePath("..")
+
+[node name="Dodge" type="Node" parent="." node_paths=PackedStringArray("mage")]
+script = ExtResource("7")
+mage = NodePath("..")
+burst_scene = ExtResource("8")
 
 [node name="LandingShadow" type="Decal" parent="."]
 physics_interpolation_mode = 1
