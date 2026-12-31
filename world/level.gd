@@ -71,6 +71,7 @@ func _on_collected() -> void:
 func _on_finished() -> void:
 	if _memory:
 		_memory.keep_finished()
+	Sound.ui(&"level_done")
 	finished.emit(found, total)
 
 

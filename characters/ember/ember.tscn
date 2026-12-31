@@ -55,6 +55,7 @@ model = NodePath("../Visual/Ember")
 
 [node name="FireballCaster" type="Node" parent="." node_paths=PackedStringArray("mage")]
 script = ExtResource("2")
+sound = &"fire_cast"
 mage = NodePath("..")
 assist_groups = Array[StringName]([&"damageable", &"burnable"])
 projectile_scene = ExtResource("3")

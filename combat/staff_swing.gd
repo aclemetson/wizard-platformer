@@ -56,6 +56,7 @@ func _cast() -> void:
 	_windup_left = _step.windup
 	_trail.sweep(0.05 if _step.whirl else _step.windup, _step.whirl if _step.whirl else 0.14)
 	mage.whirl(_step.whirl)
+	Sound.at(mage, &"swing_heavy" if _step.damage > 1 or _step.whirl else &"swing")
 	if _tween:
 		_tween.kill()
 	_staff.rotation = _step.staff_from
@@ -80,4 +81,5 @@ func _strike() -> void:
 		target.take_damage(_step.damage, offset.normalized() * push + Vector3.UP * _step.lift)
 		hit = true
 	if hit:
+		Sound.at(mage, &"hit_heavy" if _step.damage > 1 else &"hit")
 		HitPause.play(get_tree(), _step.hit_pause)

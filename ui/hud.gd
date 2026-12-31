@@ -60,6 +60,7 @@ func _show_health(health: int) -> void:
 
 
 func _on_refused() -> void:
+	Sound.ui(&"no_mana")
 	if _flash:
 		_flash.kill()
 	_bar.modulate = Color(1.0, 0.35, 0.35)

@@ -9,6 +9,7 @@ point_count = 3
 
 [node name="StrayBurst" type="Node3D"]
 script = ExtResource("1")
+sound = &"stray_magic"
 lasts = 1.5
 
 [node name="Motes" type="CPUParticles3D" parent="."]

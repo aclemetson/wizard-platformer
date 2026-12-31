@@ -10,6 +10,7 @@ point_count = 3
 
 [node name="SporeFizzle" type="Node3D"]
 script = ExtResource("1")
+sound = &"spore"
 lasts = 0.8
 
 [node name="Cloud" type="CPUParticles3D" parent="."]

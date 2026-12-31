@@ -44,6 +44,7 @@
 [ext_resource type="PackedScene" path="res://characters/base/camera_rig.tscn" id="57"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="58"]
 [ext_resource type="PackedScene" path="res://ui/level_hud.tscn" id="59"]
+[ext_resource type="AudioStream" path="res://assets/sounds/loop_night.ogg" id="night"]
 
 [sub_resource type="Sky" id="sky"]
 sky_material = ExtResource("2")
@@ -770,3 +771,9 @@ party = NodePath("../Party")
 
 [node name="LevelHUD" parent="." node_paths=PackedStringArray("level") instance=ExtResource("59")]
 level = NodePath("..")
+
+[node name="Night" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("night")
+volume_db = 0.0
+autoplay = true
+bus = &"Surroundings"

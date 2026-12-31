@@ -3,12 +3,15 @@ extends Node3D
 ## A short burst of particles and light. Frees itself once the last one is out.
 
 @export var lasts := 0.8
+## What it sounds like, by its name in Sound.
+@export var sound: StringName
 
 @onready var _light: OmniLight3D = get_node_or_null("Light")
 
 
 func _ready() -> void:
 	reset_physics_interpolation()
+	Sound.at(self, sound)
 	for part: Node in find_children("*", "CPUParticles3D"):
 		part.emitting = true
 	var tween := create_tween()

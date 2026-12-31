@@ -38,6 +38,7 @@ func light_up() -> void:
 		return
 	remove_from_group("lightable")
 	bloomed.emit()
+	Sound.at(self, &"bloom")
 	for i in _petals.size():
 		var petal: Node3D = _petals[i]
 		create_tween().tween_property(petal, "quaternion", _opened(petal), open_time).set_delay(

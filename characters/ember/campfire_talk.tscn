@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://world/forest_stage.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://characters/ember/model/ember_model.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://world/flame.tscn" id="4"]
+[ext_resource type="AudioStream" path="res://assets/sounds/loop_night.ogg" id="night"]
+[ext_resource type="AudioStream" path="res://assets/sounds/loop_fire.ogg" id="fire_loop"]
 
 [sub_resource type="CameraAttributesPractical" id="lens"]
 dof_blur_far_enabled = true
@@ -104,3 +106,15 @@ text = "Ember"
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 24
 autowrap_mode = 2
+
+[node name="Night" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("night")
+volume_db = -3.0
+autoplay = true
+bus = &"Surroundings"
+
+[node name="Fire" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("fire_loop")
+volume_db = -3.0
+autoplay = true
+bus = &"Surroundings"

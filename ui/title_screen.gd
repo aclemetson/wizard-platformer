@@ -33,6 +33,7 @@ func _ready() -> void:
 	_list_places()
 	_seat_mages()
 	_back()
+	Sound.give_to_buttons(self)
 
 
 func _process(_delta: float) -> void:

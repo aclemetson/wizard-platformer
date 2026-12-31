@@ -9,6 +9,8 @@ signal healed(amount: int)
 signal acted(move: StringName)
 ## Whirls round once in this many seconds, for animation. 0 stops it.
 signal whirled(seconds: float)
+## A foot came down while running.
+signal stepped
 
 @export_group("Run")
 @export var run_speed := 7.0

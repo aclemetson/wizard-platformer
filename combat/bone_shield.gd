@@ -70,6 +70,7 @@ func absorb() -> bool:
 	_blow_left = blow_time
 	var broken: Node3D = _bones.pop_back()
 	_puff(broken.global_position)
+	Sound.at(self, &"bone_break")
 	broken.queue_free()
 	HitPause.play(get_tree())
 	return true

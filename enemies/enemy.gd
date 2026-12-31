@@ -7,6 +7,10 @@ extends CharacterBody3D
 signal died
 
 const FALL_GRAVITY := 30.0
+## What can be heard when it starts doing something, if its voice has that sound.
+const CRIES: Dictionary[StringName, String] = {
+	&"windup": "_ready", &"leap": "_leap", &"charge": "_charge", &"dizzy": "_dizzy",
+}
 const MOTHS := preload("res://combat/illusion/circling_moths.tscn")
 const STRAY_BURST := preload("res://enemies/effects/stray_burst.tscn")
 
@@ -22,6 +26,8 @@ const STRAY_BURST := preload("res://enemies/effects/stray_burst.tscn")
 @export var push := 9.0
 ## Knocked out of whatever it was doing for this long after a hit.
 @export var stun_time := 0.35
+## Its sounds are called <voice>_hurt and <voice>_<what CRIES says>.
+@export var voice: StringName
 
 var state := &"move"
 var state_time := 0.0
@@ -75,8 +81,15 @@ func _interrupt() -> void:
 
 
 func _enter(next: StringName) -> void:
+	if next != state and next in CRIES:
+		_cry(CRIES[next])
 	state = next
 	state_time = 0.0
+
+
+func _cry(what: String) -> void:
+	if StringName(voice + what) in Sound.BANK:
+		Sound.at(self, voice + what)
 
 
 func is_charmed() -> bool:
@@ -92,6 +105,8 @@ func take_damage(amount: int, knockback := Vector3.ZERO) -> void:
 	if _dead:
 		return
 	health -= amount
+	if amount > 0:
+		_cry("_hurt")
 	HitFlash.play(_visual)
 	_visual.hurt()
 	if not is_held():

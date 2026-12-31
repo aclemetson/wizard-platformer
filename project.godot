@@ -18,6 +18,7 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 
 Startup="*res://game/startup.gd"
 CurtainLayer="*res://ui/curtain.tscn"
+SoundPlayer="*res://audio/sound.gd"
 
 [display]
 

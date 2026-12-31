@@ -22,6 +22,7 @@ func _ready() -> void:
 		get_tree().call_group(&"level", &"return_to_area"))
 	%Title.pressed.connect(func() -> void: Curtain.go(Places.TITLE))
 	%Quit.pressed.connect(func() -> void: get_tree().quit())
+	Sound.give_to_buttons(self)
 
 
 # Comes before _unhandled_input, where the camera would let go of the mouse.

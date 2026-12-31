@@ -65,6 +65,11 @@
 [ext_resource type="PackedScene" path="res://characters/base/camera_rig.tscn" id="63"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="64"]
 [ext_resource type="PackedScene" path="res://ui/level_hud.tscn" id="65"]
+[ext_resource type="Script" path="res://audio/scene_music.gd" id="scene_music"]
+[ext_resource type="AudioStream" path="res://assets/music/under_the_canopy.ogg" id="canopy"]
+[ext_resource type="AudioStream" path="res://assets/sounds/loop_jungle.ogg" id="birds"]
+[ext_resource type="AudioStream" path="res://assets/sounds/loop_water.ogg" id="water_loop"]
+[ext_resource type="AudioStream" path="res://assets/sounds/loop_waterfall.ogg" id="fall_loop"]
 
 [sub_resource type="ProceduralSkyMaterial" id="dawn"]
 sky_top_color = Color(0.2, 0.46, 0.62, 1)
@@ -598,22 +603,22 @@ square = true
 
 [node name="Water" type="Node3D" parent="."]
 
-[node name="Marsh" type="MeshInstance3D" parent="Water"]
+[node name="Marsh" type="MeshInstance3D" parent="Water" groups=["water"]]
 position = Vector3(-52, -0.6, -4.5)
 cast_shadow = 0
 mesh = SubResource("marsh_water")
 
-[node name="River" type="MeshInstance3D" parent="Water"]
+[node name="River" type="MeshInstance3D" parent="Water" groups=["water"]]
 position = Vector3(49, -10, -2)
 cast_shadow = 0
 mesh = SubResource("river")
 
-[node name="RuinsPool" type="MeshInstance3D" parent="Water"]
+[node name="RuinsPool" type="MeshInstance3D" parent="Water" groups=["water"]]
 position = Vector3(32.5, -10, -43.5)
 cast_shadow = 0
 mesh = SubResource("pit_water")
 
-[node name="ChasmPool" type="MeshInstance3D" parent="Water"]
+[node name="ChasmPool" type="MeshInstance3D" parent="Water" groups=["water"]]
 position = Vector3(0, -10, -97.5)
 cast_shadow = 0
 mesh = SubResource("pit_water")
@@ -1970,3 +1975,40 @@ party = NodePath("../Party")
 
 [node name="LevelHUD" parent="." node_paths=PackedStringArray("level") instance=ExtResource("65")]
 level = NodePath("..")
+
+[node name="Music" type="Node" parent="."]
+script = ExtResource("scene_music")
+stream = ExtResource("canopy")
+
+[node name="Birds" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("birds")
+volume_db = -7.0
+autoplay = true
+bus = &"Surroundings"
+
+[node name="WaterfallSound" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(42.5, -4, -20.6)
+stream = ExtResource("fall_loop")
+volume_db = 4.0
+unit_size = 9.0
+autoplay = true
+max_distance = 45.0
+bus = &"Surroundings"
+
+[node name="RiverSound" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(49, -8, 2)
+stream = ExtResource("water_loop")
+volume_db = 2.0
+unit_size = 9.0
+autoplay = true
+max_distance = 40.0
+bus = &"Surroundings"
+
+[node name="MarshSound" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(-52, -0.6, -4.5)
+stream = ExtResource("water_loop")
+volume_db = -8.0
+unit_size = 6.0
+autoplay = true
+max_distance = 25.0
+bus = &"Surroundings"

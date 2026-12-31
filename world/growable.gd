@@ -37,6 +37,7 @@ func grow() -> void:
 	_stalk.show()
 	_stalk.scale = Vector3(0.3, 0.01, 0.3)
 	_burst(global_position)
+	Sound.at(self, &"grow")
 	var top: float = _leaves.map(func(leaf: Node3D) -> float: return leaf.position.y).max()
 	var tween := create_tween().set_parallel()
 	tween.tween_property(_stalk, "scale", Vector3.ONE, grow_time)

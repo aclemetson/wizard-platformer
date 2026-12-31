@@ -22,6 +22,7 @@ func open() -> void:
 		return
 	is_open = true
 	opened.emit()
+	Sound.at(self, &"door")
 	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(self, "position:y", position.y - drop, open_time).set_trans(
 		Tween.TRANS_QUAD

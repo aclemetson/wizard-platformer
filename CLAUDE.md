@@ -35,6 +35,8 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. Everything i
 - `enemies/`: one folder per enemy, on a shared `enemy.gd` (behaviour) and `enemy_look.gd` (animation in code, no rig). `enemies/showcase.tscn` is a clearing to fight them in: run with F6. Enemy models are dressed like the mages', from `characters/base/materials/`.
 - `game/`: what belongs to the whole game. `Settings` (sound, graphics, keys) and `Progress` (the saved game) are static, so any script can use them. `places.gd` lists what the title screen can open: add new levels there.
 - `ui/title_screen.tscn` is the main scene. `pause_menu.tscn` is part of `hud.tscn`; put it in any other scene that is watched or played. `Curtain.go(path)` changes scene behind a fade. All menus use `menu_theme.tres`.
+- `audio/sound.gd`: `Sound.at(node, &"name")` plays an effect at a place, `Sound.ui()` a flat one, `Sound.music()` fades the music over. A name stands for `assets/sounds/<name>_1.ogg`, `_2` and so on, with its loudness in `BANK`. A `Burst` names its `sound`, an `AttackCaster` too, and an enemy its `voice`. Loops that belong to a place (birds, water, fire) are `AudioStreamPlayer`s in the scene on the Surroundings bus; `SceneMusic` gives a scene its music. `Surface` says what is underfoot: put a new wooden kit piece in its list, and shallow water in the `water` group.
+- Sounds must be CC0, with their source in `assets/sounds/CREDITS.md`. `assets/music/build_music.py` composes the music: edit and run it, never the `.ogg`.
 - `ui/`, `assets/` (fonts with their licences), `tests/`
 
 ## Conventions

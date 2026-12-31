@@ -9,6 +9,7 @@ point_count = 3
 
 [node name="CleanseBurst" type="Node3D"]
 script = ExtResource("1")
+sound = &"cleanse"
 lasts = 3.2
 
 [node name="Motes" type="CPUParticles3D" parent="."]

@@ -28,6 +28,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if is_instance_valid(_shield) and _shield.is_up():
 		if _held_for >= hold_time:
 			_shield.fling()
+			Sound.at(mage, &"whoosh")
 			mage.acted.emit(&"send")
 	elif mage.mana.spend(mana_cost):
 		_raise()
@@ -39,3 +40,4 @@ func _raise() -> void:
 	mage.add_child(_shield)
 	mage.guard = _shield
 	mage.acted.emit(&"ward")
+	Sound.at(mage, &"bones", 2.0)

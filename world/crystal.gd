@@ -25,6 +25,7 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	set_deferred("monitoring", false)
 	collected.emit()
+	Sound.at(self, &"crystal")
 	if burst_scene:
 		var burst: Node3D = burst_scene.instantiate()
 		burst.position = position

@@ -18,6 +18,8 @@ const ACTS: Array[String] = [
 	"swing_1", "swing_2", "swing_3", "swing_4", "cast", "grow", "trick", "snap", "send", "bless", "ward", "hurt"]
 ## Faster than this, the legs keep running instead of stepping into a swing.
 const STEPPING_SPEED := 2.5
+## How far through the run the first foot comes down. The other does half a run later.
+const FOOT_DOWN := 0.375
 ## Speed at which the run fully replaces standing.
 const FULL_RUN_SPEED := 3.0
 
@@ -36,6 +38,7 @@ var state := &"ground"
 
 var _tree := AnimationTree.new()
 var _run := 0.0
+var _last_foot := 0
 var _was_grounded := true
 var _fall_speed := 0.0
 var _was_staggered := false
@@ -112,6 +115,12 @@ func _process(delta: float) -> void:
 	_run = lerpf(_run, clampf(speed / FULL_RUN_SPEED, 0.0, 1.0), 1.0 - exp(-14.0 * delta))
 	_tree["parameters/go/blend_amount"] = _run
 	_tree["parameters/pace/scale"] = clampf(speed / mage.run_speed, 0.45, 1.3)
+	# Counts the feet coming down, which they do in the same places of everybody's run.
+	var run_length := _player.get_animation(&"run").length
+	var foot := posmod(floori(float(_tree["parameters/run/current_position"]) / run_length * 2.0 - 2.0 * FOOT_DOWN), 2)
+	if foot != _last_foot and next == &"ground" and _run > 0.35:
+		mage.stepped.emit()
+	_last_foot = foot
 
 	# A run carries straight on through a landing; only a standing one bends the knees.
 	if grounded and not _was_grounded and _fall_speed > 4.0 and speed < 2.5:

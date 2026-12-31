@@ -30,6 +30,7 @@ func _send() -> void:
 	_decoy.position = mage.global_position + Vector3.UP * 0.05
 	mage.get_parent().add_child(_decoy)
 	mage.acted.emit(&"trick")
+	Sound.at(mage, &"smoke", 0.0, 1.2)
 
 
 func _swap() -> void:
