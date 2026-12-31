@@ -13,6 +13,12 @@ signal finished
 
 ## How far the cast turn their heads to look at each other.
 const HEAD_TURN := 48.0
+## How a listener's face answers the speaker's, and how strongly.
+const REACTIONS := {
+	&"happy": [&"happy", 0.45], &"laughing": [&"happy", 0.8], &"cocky": [&"thinking", 0.45],
+	&"angry": [&"worried", 0.5], &"worried": [&"worried", 0.4], &"sad": [&"worried", 0.55],
+	&"surprised": [&"surprised", 0.35], &"thinking": [&"thinking", 0.35],
+}
 
 @export_file("*.txt") var script_file := ""
 ## Holds a mage's model for each speaker, named like in the script.
@@ -21,6 +27,8 @@ const HEAD_TURN := 48.0
 @export var name_colors: Dictionary[StringName, Color] = {}
 @export var lens: CameraAttributes
 @export var starts_over := false
+## Hands that hold something and shouldn't gesture: "L", "R" or both, for each name.
+@export var busy_hands: Dictionary[StringName, Array] = {}
 
 var lines: Array[Dictionary] = []
 ## What is wrong with the script, in words.
@@ -47,6 +55,8 @@ func _ready() -> void:
 		face.max_head_turn_degrees = HEAD_TURN
 		face.has_look_target = true
 		_faces[actor.name] = face
+		BodyLanguage.give_to(actor, busy_hands.get(actor.name, [] as Array[String]))
+		face.paused.connect(_on_paused.bind(face))
 		_hold_lights(actor)
 	read(FileAccess.get_file_as_string(script_file))
 	for problem in problems:
@@ -120,6 +130,9 @@ func next() -> void:
 		speaker = face
 	speaker.express(line.face)
 	speaker.say(line.words)
+	for other: MageFace in _faces.values():
+		if other != speaker:
+			_react(other, line.face)
 	_name.text = line.who
 	_name.add_theme_color_override("font_color", name_colors.get(line.who, Color.WHITE))
 	_words.text = line.words
@@ -149,6 +162,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		speaker.stop_talking()
 	else:
 		next()
+
+
+## Everyone who listens shows it, each in their own time.
+func _react(listener: MageFace, mood: StringName) -> void:
+	var said := index
+	await get_tree().create_timer(randf_range(0.35, 0.9)).timeout
+	if index != said or listener == speaker:
+		return
+	if REACTIONS.has(mood):
+		listener.express(REACTIONS[mood][0], REACTIONS[mood][1], 4.0)
+	else:
+		listener.express(&"neutral", 1.0, 4.0)
+
+
+func _on_paused(face: MageFace) -> void:
+	if face == speaker and _listener and randf() < 0.4:
+		_listener.nod(randf_range(0.5, 1.0))
 
 
 func _next_other(who: StringName) -> MageFace:

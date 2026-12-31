@@ -34,6 +34,7 @@ func _ready() -> void:
 	%Reset.pressed.connect(_reset)
 	%Copy.pressed.connect(_copy)
 	_place_camera()
+	BodyLanguage.give_to(model, ["L", "R"])
 
 
 func _process(_delta: float) -> void:

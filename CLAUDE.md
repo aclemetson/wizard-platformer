@@ -15,6 +15,8 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. Everything i
 - `combat/illusion/`: Wraith's moths, smoke and see-through decoy look. `combat/bones/`: Mortis's skeleton helper, moved in code by `helper_look.gd`. `combat/light/`: Aria's light.
 - `combat/fire/`: Ember's fire. Everything that burns uses `world/flame.gdshader`, so change the look there.
 - `characters/<mage>/face_lab.tscn`: run with F6 to work on a mage's face. All inherit `characters/base/face_lab.tscn`. `characters/ember/campfire_talk.tscn` shows Ember's in a real shot.
+- `characters/base/body_language.gd`: breathing, a posture for each mood and hands that move with the words. `BodyLanguage.give_to(model, busy_hands)` adds it in scenes; it isn't used while playing.
+- `characters/base/materials/human_skin.gdshader` and `eye.gdshader`: painted skin and a one-ball eye, so far only for Ember. Her head is shaped from MakeHuman's CC0 base mesh.
 - `world/`: levels. `arena.tscn` is the test arena and main scene.
 - `world/jungle/jungle.tscn`: the first real level, run with F6. Ten crystals, seven open the temple.
 - `world/kit/`: reusable jungle pieces, puzzle scenes and `materials/`. Plants bend away from the mage (`foliage.gdshaderinc`, told where they are by `Party`). Models are dressed by `import_kit.gd`; Blender objects named `*-convcolonly` become their collision.
@@ -54,7 +56,7 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. Everything i
 - Physics layers: 1 world, 2 mages, 3 props (mages and fireballs hit them, the camera passes through), 4 ghost walls (block everyone but Mortis and skeletons), 5 illusions (decoys).
 - Reach limits puzzles depend on: jump about 5 m, Ember's jump and dash under 10 m, decoy swap 13 m from the ground. Check bypasses when moving blocks.
 - Target look: soft, film-like stylized characters. The arena stays primitives. It must run on integrated graphics.
-- Faces go through `MageFace` (`express`, `say`, `look_target`). Every mage model needs `HeadPivot`, `FaceMesh`, `EyeballL` and `EyeballR`, and the same face shape names. `resting` on the face is what a mage looks like when neutral.
+- Faces go through `MageFace` (`express`, `say`, `look_target`). Every mage model needs `HeadPivot`, `FaceMesh`, `EyeballL` and `EyeballR`, and the same face shape names. `resting` on the face is what a mage looks like when neutral. A face with more shapes also gets `FINER` on top of `EXPRESSIONS`. `liveliness` 0 holds a face still, for tests.
 - Bodies move through `MageAnimator`, which reads the mage's state and its `acted` signal. An `AttackCaster` names its animation in `move`. Rigged models share one set of bone names, so they can share the moves. Animation never decides gameplay: hits and movement stay in code.
 - Model imports keep `generate_lods` and `ensure_tangents` off: LODs break up the eyes, and the models have no UVs.
 - Commit the `.uid` files Godot generates.

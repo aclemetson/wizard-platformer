@@ -25,6 +25,7 @@ func _run() -> void:
 		face.finished_talking.connect(func() -> void: finished += 1)
 		lab.get_node("%FollowMouse").button_pressed = false
 		face.auto_blink = false
+		face.liveliness = 0.0
 		await _frames(5)
 		await _test_expressions()
 		await _test_talking()
@@ -39,7 +40,10 @@ func _run() -> void:
 func _test_expressions() -> void:
 	var names := face.shape_names()
 	var missing: Array[String] = []
-	for table: Dictionary in [MageFace.EXPRESSIONS, MageFace.SOUNDS]:
+	var tables := [MageFace.EXPRESSIONS, MageFace.SOUNDS]
+	if &"brow_inner_L" in names:
+		tables.append(MageFace.FINER)
+	for table: Dictionary in tables:
 		for shapes: Dictionary in table.values():
 			for shape: String in shapes:
 				if shape != "tilt" and not StringName(shape) in names:
@@ -50,9 +54,7 @@ func _test_expressions() -> void:
 		await _frames(60)
 		var off := 0.0
 		for shape: StringName in names:
-			var wanted: float = MageFace.EXPRESSIONS[expression].get(String(shape), 0.0)
-			if expression == &"neutral":
-				wanted = face.resting.get(shape, 0.0)
+			var wanted: float = face.recipe(expression).get(shape, 0.0)
 			off = maxf(off, absf(face.shape_value(shape) - wanted))
 		_check("%s settles" % expression, off < 0.03, off)
 	face.express(&"neutral")
