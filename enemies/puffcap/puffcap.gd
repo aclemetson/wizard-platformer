@@ -49,7 +49,7 @@ func _act(delta: float) -> Vector3:
 
 func _lob(target: Node3D) -> void:
 	var spore: Spore = spore_scene.instantiate()
-	spore.from = position + Vector3.UP * 0.95
+	spore.from = global_position + Vector3.UP * 0.95
 	spore.to = target.global_position
 	spore.damage = damage
 	spore.hits_enemies = is_charmed()

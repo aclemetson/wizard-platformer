@@ -55,6 +55,8 @@ func _test_puffcap() -> void:
 	var puffcap: Enemy = await _bring(1, "Ember", Vector3(0, 0.05, 2))
 	await _until(func() -> bool: return not _spores().is_empty(), 200)
 	_check("a puffcap lobs a spore", _spores().size() == 1, "")
+	var start: Vector3 = _spores()[0].from - puffcap.global_position
+	_check("the spore leaves from the puffcap itself", Vector2(start.x, start.z).length() < 0.3 and start.y > 0.0, start)
 	await _frames(90)
 	_check("which hurts who stays put", party.health == 4, party.health)
 	await _until(func() -> bool: return not _spores().is_empty(), 300)
