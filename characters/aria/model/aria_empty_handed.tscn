@@ -7,4 +7,6 @@
 script = ExtResource("2")
 chest_front = 0.145
 chin_drop = 0.13
+sleeve_depth = 0.085
+finger_depth = 0.0085
 shy_of = Array[StringName]([&"brow"])

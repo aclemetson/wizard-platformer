@@ -7,6 +7,8 @@ const PUB_TALK := preload("res://world/village/pub_talk.tscn")
 var scene: Node
 var talk: Talk
 var failures := 0
+## Where every finger joint is once the hands have been placed, by mage.
+var joints := {}
 
 
 func _initialize() -> void:
@@ -19,11 +21,13 @@ func _initialize() -> void:
 func _run() -> void:
 	await _frames(10)
 	talk.set_process(false)
-	talk.speaker.stop_talking()
+	for who: StringName in talk._hands:
+		talk._hands[who].get_skeleton().skeleton_updated.connect(_note_joints.bind(who))
 	_test_empty_hands()
 	await _test_rests()
 	await _test_every_gesture()
 	await _test_toast()
+	await _test_sip()
 	_test_script()
 	print("FAILED: %d" % failures if failures else "ALL PASSED")
 	quit(1 if failures else 0)
@@ -45,6 +49,32 @@ func _test_empty_hands() -> void:
 		func(staff: Node) -> bool: return staff.get_child_count(true) > 0), "")
 
 
+## Poses set by a modifier can only be read while the skeleton updates.
+func _note_joints(who: StringName) -> void:
+	var hands: HandLanguage = talk._hands[who]
+	var skeleton := hands.get_skeleton()
+	var found: Array[Vector3] = []
+	for arm in hands._arms:
+		for finger: Array in arm.bones:
+			for bone: int in finger:
+				var pose := skeleton.global_transform * skeleton.get_bone_global_pose(bone)
+				found.append(pose.origin)
+				if bone == finger[2]:
+					found.append(pose * (Vector3.UP * skeleton.get_bone_rest(bone).origin.length() * 0.8))
+	joints[who] = found
+
+
+## How far the nearest finger is from sinking into the table, in metres. Below 0 it has.
+func _room_under_fingers() -> float:
+	var room := INF
+	for who: StringName in joints:
+		var hands: HandLanguage = talk._hands[who]
+		for joint: Vector3 in joints[who]:
+			if Vector2(joint.x - hands.table_top.x, joint.z - hands.table_top.z).length() < hands.table_radius:
+				room = minf(room, joint.y - hands.table_top.y - hands.finger_depth * 0.8)
+	return room
+
+
 ## Hands lie on the table: not in it, not above it.
 func _test_rests() -> void:
 	for hands in _all():
@@ -56,6 +86,11 @@ func _test_rests() -> void:
 		for side: String in ["L", "R"]:
 			var above := hands.wrist(side).y - hands.table_top.y
 			_check("%s rests a hand (%s) on the table" % [who, side], above > 0.02 and above < 0.10, above)
+	for habit: Array in [[&"table", &"table"], [&"table_near", &"table_near"], [&"folded_under", &"folded_over"]]:
+		for hands in _all():
+			hands.set_habits([habit])
+		await _frames(120)
+		_check("no finger is in the table (%s)" % habit[1], _room_under_fingers() > -0.002, _room_under_fingers())
 
 
 func _test_every_gesture() -> void:
@@ -70,23 +105,27 @@ func _test_every_gesture() -> void:
 			hands.gesture(gesture)
 		var before := {}
 		var fastest := 0.0
+		var by := ""
 		var lowest := INF
 		var bones_fine := true
+		var room := INF
 		for i in 110:
 			await process_frame
+			room = minf(room, _room_under_fingers())
 			for who: StringName in talk._hands:
 				var hands: HandLanguage = talk._hands[who]
 				for side: String in ["L", "R"]:
 					var at := hands.wrist(side)
 					var key := who + side
-					if before.has(key):
-						fastest = maxf(fastest, at.distance_to(before[key]))
+					if before.has(key) and at.distance_to(before[key]) > fastest:
+						fastest = at.distance_to(before[key])
+						by = "%s, frame %d" % [key, i]
 					before[key] = at
 					bones_fine = bones_fine and at.is_finite()
 					if Vector2(at.x - hands.table_top.x, at.z - hands.table_top.z).length() < hands.table_radius:
 						lowest = minf(lowest, at.y - hands.table_top.y)
-		_check("%s stays out of the table" % gesture, bones_fine and lowest > 0.0, lowest)
-		_check("%s moves without a jump" % gesture, fastest < 0.12, fastest)
+		_check("%s stays out of the table" % gesture, bones_fine and lowest > 0.0 and room > -0.004, [lowest, room])
+		_check("%s moves without a jump" % gesture, fastest < 0.12, [fastest, by])
 	for hands in _all():
 		hands.settle()
 	await _frames(120)
@@ -95,6 +134,7 @@ func _test_every_gesture() -> void:
 
 func _test_toast() -> void:
 	var hands: HandLanguage = talk._hands[&"Aria"]
+	await _frames(120)
 	var home := hands.mug.global_position
 	hands.gesture(&"toast")
 	await _frames(80)
@@ -102,6 +142,14 @@ func _test_toast() -> void:
 	_check("without spilling", hands.mug.global_basis.y.normalized().y > 0.9, hands.mug.global_basis.y.y)
 	await _frames(420)
 	_check("and it is put back", hands.mug.global_position.distance_to(home) < 0.001, hands.mug.global_position.distance_to(home))
+
+
+func _test_sip() -> void:
+	var hands: HandLanguage = talk._hands[&"Mortis"]
+	hands.gesture(&"sip")
+	await _frames(110)
+	var rim := hands.mug.global_transform * Vector3(0.0, HandLanguage.MUG_SIZE.y, 0.0)
+	_check("a sip brings the mug to the mouth", rim.distance_to(hands.face.eye_position() + Vector3.DOWN * 0.1) < 0.16, rim.distance_to(hands.face.eye_position()))
 
 
 func _test_script() -> void:

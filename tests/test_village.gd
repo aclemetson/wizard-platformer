@@ -22,10 +22,14 @@ func _run() -> void:
 	var scene: Node = PUB_TALK.instantiate()
 	root.add_child(scene)
 	talk = scene.get_node("Talk")
+	# First with somebody who clicks, then by itself.
+	talk.plays_itself = false
 	await _frames(5)
 	_test_seats()
 	await _test_talk()
 	_test_mistakes()
+	scene.free()
+	await _test_cutscene()
 	print("FAILED: %d" % failures if failures else "ALL PASSED")
 	quit(1 if failures else 0)
 
@@ -58,13 +62,15 @@ func _test_seats() -> void:
 
 func _test_talk() -> void:
 	_check("nobody shares a stool", talk.cast.get_child_count() == 6, talk.cast.get_child_count())
-	_check("the script reads without mistakes", talk.problems.is_empty() and talk.lines.size() == 13, talk.problems)
+	_check("the script reads without mistakes", talk.problems.is_empty() and talk.lines.size() == 20, talk.problems)
 	await _frames(20)
 	_check("words appear as they are said", talk._words.visible_characters in range(1, 30), talk._words.visible_characters)
 	await _press_jump()
-	_check("the first press finishes the line", talk.index == 0 and not talk.speaker.is_talking(), talk.index)
+	var first := talk.index
+	_check("clicking skips the silences", first == 1 and talk.lines[0].words.is_empty(), first)
+	_check("the first press finishes the line", not talk.speaker.is_talking(), talk.index)
 	await _press_jump()
-	_check("the second moves on", talk.index == 1 and talk._name.text == talk.lines[1].who, talk._name.text)
+	_check("the second moves on", talk.index == first + 1 and talk._name.text == talk.lines[first + 1].who, talk._name.text)
 	await _frames(60)
 	var ember: MageFace = talk.cast.get_node("Ember/Face")
 	var speaker := talk.speaker
@@ -75,10 +81,10 @@ func _test_talk() -> void:
 	_check("heads turn to the speaker", ahead.angle_to(to_speaker) < before.angle_to(to_speaker) - 0.1, rad_to_deg(ahead.angle_to(to_speaker)))
 	var camera := root.get_camera_3d()
 	_check("the speaker is in the shot", camera.is_position_in_frustum(speaker.eye_position()), camera.name)
-	for i in talk.lines.size() - 1:
+	for i in talk.lines.filter(func(line: Dictionary) -> bool: return line.words != "").size() - 1:
 		await _press_jump()
 		await _press_jump()
-	_check("it starts over after the last line", talk.index == 0, talk.index)
+	_check("it starts over after the last line", talk.index == first, talk.index)
 	var ended := [false]
 	talk.finished.connect(func() -> void: ended[0] = true)
 	talk.starts_over = false
@@ -99,6 +105,88 @@ func _test_opening() -> void:
 	await _frames(8)
 	var eyes := opening.speaker.eye_position()
 	_check("the first close shot is aimed at the eyes", absf(opening._shot.global_position.y - eyes.y) < 0.1, opening._shot.global_position.y - eyes.y)
+	scene.free()
+
+
+## Plays by itself: in its own time, with silences, people who cut in, and a way out.
+func _test_cutscene() -> void:
+	var scene: Node = PUB_TALK.instantiate()
+	talk = scene.get_node("Talk")
+	talk.script_file = ""
+	talk.starts_over = false
+	root.add_child(scene)
+	talk.read("Everyone (happy, Wide, for 1): [Ember laughing]\nEmber (cocky, medium): I put it out. [pause 1] Mostly.\n"
+		+ "Aria (worried, close, cuts in): Mostly?\nMortis (thinking, over Aria, after 1.5): I see.")
+	_check("stage directions are understood", talk.problems.is_empty() and talk.lines[0].hold == 1.0 and talk.lines[1].silences == {14: 1.0}
+		and talk.lines[2].cuts_in and talk.lines[3].gap == 1.5 and talk.lines[3].shot == [&"over", &"Aria"], talk.lines)
+	await _frames(5)
+	talk.play()
+	var ended := [false]
+	talk.finished.connect(func() -> void: ended[0] = true)
+	var began: Array[float] = []
+	var both := false
+	var hidden := true
+	var clock := 0.0
+	var ember: MageFace = talk.cast.get_node("Ember/Face")
+	var aria: MageFace = talk.cast.get_node("Aria/Face")
+	var quiet_since := 0.0
+	var waited := 0.0
+	while not ended[0] and clock < 25.0:
+		await process_frame
+		clock += 1.0 / 60.0
+		if began.size() <= talk.index and talk.index < talk.lines.size():
+			began.append(clock)
+			if talk.index == 3:
+				waited = clock - quiet_since
+		if talk.speaker and talk.speaker.is_talking():
+			quiet_since = clock
+		both = both or (ember.is_talking() and aria.is_talking())
+		if talk.index == 1 and ember.spoken < 14:
+			hidden = hidden and not "Mostly" in talk._subtitles.said()
+	_check("nobody has to click", ended[0] and began.size() == 4, [began, clock])
+	_check("a silent moment lasts as long as it should", absf(began[1] - began[0] - 1.2) < 0.15, began)
+	_check("somebody can cut in", both, both)
+	_check("or wait before answering", absf(waited - 1.5) < 0.1, waited)
+	_check("subtitles don't run ahead of a pause", hidden, hidden)
+	ended[0] = false
+	talk.play()
+	await _frames(30)
+	Input.action_press("jump")
+	await _frames(110)
+	Input.action_release("jump")
+	_check("holding the button skips it", ended[0], ended[0])
+	await _test_whole_cutscene(scene)
+
+
+## The one in the pub: everybody who speaks is seen, and no camera stands in somebody's head.
+func _test_whole_cutscene(old: Node) -> void:
+	old.free()
+	var scene: Node = PUB_TALK.instantiate()
+	talk = scene.get_node("Talk")
+	talk.starts_over = false
+	root.add_child(scene)
+	var ended := [false]
+	talk.finished.connect(func() -> void: ended[0] = true)
+	var nearest := INF
+	var unseen: Array[String] = []
+	var frames := 0
+	while not ended[0] and frames < 6000:
+		await process_frame
+		frames += 1
+		var camera := root.get_camera_3d()
+		if frames % 10 or camera != talk._shot:
+			continue
+		for face in talk._shot.faces:
+			nearest = minf(nearest, face.eye_position().distance_to(camera.global_position))
+		var subject := talk._shot.subject
+		if subject:
+			var ahead: Vector3 = subject._head.global_basis * subject._head_rest.inverse() * Vector3.BACK
+			var turned := rad_to_deg(ahead.angle_to(camera.global_position - subject.eye_position()))
+			if turned > 100.0 or not camera.is_position_in_frustum(subject.eye_position()):
+				unseen.append("line %d: %d" % [talk.index, turned])
+	_check("the pub talk plays to its end", ended[0] and frames > 2400, frames)
+	_check("cameras keep their distance", nearest > 0.45, nearest)
+	_check("whoever is filmed shows their face", unseen.size() < 4, unseen)
 	scene.free()
 
 

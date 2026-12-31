@@ -7,3 +7,5 @@
 script = ExtResource("2")
 chest_front = 0.16
 chin_drop = 0.175
+sleeve_depth = 0.067
+finger_depth = 0.0095

@@ -30,10 +30,10 @@ const POSES := {
 	# at rest
 	&"sides": {from = &"shoulder", at = [0.10, -0.95, 0.10], fingers = [0.05, -1, 0.12], palm = [-1, 0, -0.1], shape = &"relaxed", elbow = [0.4, 0, -1]},
 	&"lap": {from = &"lap", at = [0.0, 0.0, 0.0], fingers = [-0.55, -0.12, 0.8], palm = [0, -1, 0], shape = &"relaxed", elbow = [0.8, 0, -0.6]},
-	&"table": {from = &"table", at = [-0.12, 0.030, 0.16], fingers = [-0.55, -0.06, 0.8], palm = [-0.12, -1, 0], shape = &"relaxed", elbow = [1, -0.5, -0.3]},
-	&"table_near": {from = &"table", at = [-0.02, 0.030, 0.10], fingers = [-0.95, -0.06, 0.4], palm = [-0.1, -1, 0], shape = &"flat", elbow = [1, -0.4, -0.3]},
+	&"table": {from = &"table", at = [0.03, 0.030, 0.14], fingers = [-0.42, -0.10, 0.9], palm = [-0.12, -1, 0], shape = &"relaxed", elbow = [1, -0.5, -0.3]},
+	&"table_near": {from = &"table", at = [0.06, 0.030, 0.10], fingers = [-0.80, -0.10, 0.6], palm = [-0.1, -1, 0], shape = &"flat", elbow = [1, -0.4, -0.3]},
 	&"folded_under": {from = &"middle", at = [0.125, 0.030, 0.13], fingers = [-1, -0.04, 0.22], palm = [0, -1, 0.1], shape = &"relaxed", elbow = [1, -0.4, -0.2]},
-	&"folded_over": {from = &"middle", at = [0.075, 0.068, 0.155], fingers = [-1, -0.10, 0.34], palm = [0, -1, 0.1], shape = &"relaxed", elbow = [1, -0.4, -0.2]},
+	&"folded_over": {from = &"middle", at = [0.085, 0.092, 0.150], fingers = [-1, -0.10, 0.34], palm = [0, -1, 0.1], shape = &"relaxed", elbow = [1, -0.4, -0.2]},
 	&"mug": {from = &"mug", at = [0, 0, 0], fingers = [-0.2, 0.05, 1], palm = [-1, 0, -0.2], shape = &"grip", elbow = [1, -0.6, -0.3]},
 	&"chin": {from = &"chin", at = [0.040, -0.075, 0.030], fingers = [-0.45, 0.85, -0.05], palm = [-0.1, 0.25, -1], shape = &"loose_fist", elbow = [0.35, -1, 0.35]},
 	# while talking
@@ -55,7 +55,8 @@ const POSES := {
 	&"slap": {from = &"table", at = [-0.05, 0.030, 0.20], fingers = [-0.25, -0.03, 1], palm = [0, -1, 0], shape = &"flat", elbow = [1, -0.5, -0.3]},
 	&"slap_up": {from = &"table", at = [-0.05, 0.170, 0.16], fingers = [-0.2, 0.5, 1], palm = [0, -1, 0.5], shape = &"open", elbow = [1, -0.5, -0.3]},
 	&"brow": {from = &"brow", at = [0.075, -0.070, 0.050], fingers = [-0.80, 0.62, -0.05], palm = [-0.1, 0, -1], shape = &"cup", elbow = [0.6, -1, 0.3]},
-	&"toast": {from = &"shoulder", at = [0.02, 0.12, 0.72], fingers = [-0.25, 0.1, 1], palm = [-1, 0, -0.15], shape = &"grip", elbow = [0.9, -1, 0]},
+	&"toast": {from = &"shoulder", at = [0.02, 0.12, 0.72], fingers = [-0.25, 0.1, 1], palm = [-1, 0, -0.15], shape = &"grip", elbow = [0.9, -1, 0], lifts = 0.25},
+	&"sip": {from = &"lips", at = [0, 0, 0], fingers = [-0.2, 0.62, 0.8], palm = [-1, 0, -0.2], shape = &"grip", elbow = [0.8, -0.9, 0.1], lifts = 1.0},
 }
 
 ## What each gesture does, as steps of [seconds, pose for the lead hand, pose for the other hand].
@@ -78,6 +79,7 @@ const GESTURES := {
 	&"slap": {steps = [[0.24, &"slap_up", &""], [0.20, &"slap", &""], [0.22, &"slap_up", &""], [1.1, &"slap", &""]], lean = 4.0, fast = true},
 	&"brow": {steps = [[1.9, &"brow", &""]], lean = 7.0},
 	&"toast": {steps = [[2.6, &"toast", &""]], mug = true},
+	&"sip": {steps = [[1.7, &"sip", &""]], mug = true},
 }
 
 ## What suits a mood when nothing was asked for.
@@ -98,6 +100,15 @@ const FINGERS: Array[String] = ["index", "middle", "ring", "little", "thumb"]
 const HOLD := Vector2(0.455, 0.212)
 ## How far cloth hangs away from the arm that wears it, in radians.
 const HANG_LIMIT := 0.7
+## How much of a loose sleeve holds the arm up when it lies on a table. The rest gives way.
+const FIRM := 0.6
+## Fingers bend back this far when something is in their way, in radians.
+const BENT_BACK := 0.6
+## How thick a finger is at its knuckle, its two joints and its tip, against `finger_depth`.
+const FINGER_TAPER: Array[float] = [1.55, 1.45, 1.2, 1.0]
+## How wide a mug is, how high, and how far a hand backs off to let go of it.
+const MUG_SIZE := Vector2(0.056, 0.17)
+const LET_GO := 0.075
 const MUG_HANDLE := Vector3(-0.088, 0.085, 0.0)
 
 
@@ -129,6 +140,12 @@ class Arm:
 	var beat := 1.0
 	var beat_size := 0.0
 	var started := false
+	## Has a mug's handle in it, or is still getting clear of it.
+	var gripping := false
+	## How far the hand was lifted off what is under it.
+	var rise := 0.0
+	## Where the flesh of this hand is, for the other one to lie on.
+	var flesh := PackedVector3Array()
 	## The wrist's place this frame, for whatever is held.
 	var placed := Transform3D()
 
@@ -143,6 +160,9 @@ class Arm:
 @export var lap_height := 0.13
 ## How far the chin is below the eyes.
 @export var chin_drop := 0.145
+## How far a sleeve stands out from the arm, and how thick a finger is from its bone to its pad.
+@export var sleeve_depth := 0.07
+@export var finger_depth := 0.009
 ## Gestures that don't suit what they wear.
 @export var shy_of: Array[StringName] = []
 ## Resting places to change between, as [left, right]. Each mage can have their own habits.
@@ -170,6 +190,8 @@ var _asked := false
 var _mug_home := Transform3D()
 var _mug_grip := Transform3D()
 var _holding := false
+## How far a held mug may tip with the hand: 0 keeps it level.
+var _tip := 0.25
 var _mug_arm := 1
 
 
@@ -182,6 +204,8 @@ static func give_to(model: Node3D, on_body: BodyLanguage) -> HandLanguage:
 		hands.chest_front = model.chest_front
 		hands.lap_height = model.lap_height
 		hands.chin_drop = model.chin_drop
+		hands.sleeve_depth = model.sleeve_depth
+		hands.finger_depth = model.finger_depth
 		hands.shy_of = model.shy_of
 	on_body.busy_hands = ["L", "R"]
 	var skeleton: Skeleton3D = model.find_child("Skeleton3D")
@@ -189,6 +213,7 @@ static func give_to(model: Node3D, on_body: BodyLanguage) -> HandLanguage:
 	# After the body and before the springs.
 	skeleton.move_child(hands, on_body.get_index() + 1)
 	hands._find_arms(skeleton)
+	ClothOnTable.give_to(skeleton, hands)
 	hands.face.stressed.connect(hands._on_stressed)
 	return hands
 
@@ -312,8 +337,9 @@ func _free_hand() -> int:
 
 
 func _mug_side() -> int:
-	var skeleton := get_skeleton()
-	return 0 if (skeleton.global_transform.affine_inverse() * mug.global_position).x > 0.0 else 1
+	if _holding:
+		return _mug_arm
+	return 0 if (get_skeleton().global_transform.affine_inverse() * _mug_home.origin).x > 0.0 else 1
 
 
 func _next_step() -> void:
@@ -349,7 +375,9 @@ func _process_modification_with_delta(delta: float) -> void:
 	var skeleton := get_skeleton()
 	_clock += delta
 	if is_gesturing():
-		_step_left -= delta
+		# A mug has to be in the hand before it can go up.
+		if not GESTURES[_gesture].get("mug", false) or _holding:
+			_step_left -= delta
 		var last: bool = _step == GESTURES[_gesture].steps.size() - 1
 		# A gesture that was asked for is held a little: it belongs to the words around it.
 		if _step_left <= 0.0 and (not last or not _asked or _step_left < -1.0):
@@ -401,8 +429,32 @@ func _move(skeleton: Skeleton3D, arm: Arm, leads: bool, fast: bool, delta: float
 		palm = palm.rotated(Vector3.RIGHT, 0.32 * dip)
 	if leads:
 		goal.y += sin(_clock * 3.4) * _sway
-	if mug and not arm.pose in [&"mug", &"toast"]:
-		goal.y = maxf(goal.y, _over_mug(skeleton, arm, goal, along))
+	var shape: Dictionary = SHAPES[pose.shape]
+	if mug and not _holding:
+		var for_mug: bool = arm.pose == &"mug" or pose.has("lifts")
+		var grip := _place(skeleton, arm, POSES[&"mug"], shoulder)
+		var off := _way(POSES[&"mug"].palm, arm) * -1.0
+		var backed_off := (arm.at - grip).dot(off)
+		if for_mug:
+			# Onto the handle from the outside.
+			var beside := (arm.at - grip - off * backed_off).length()
+			goal = grip + off * LET_GO * smoothstep(0.012, 0.06, beside)
+			arm.gripping = beside < 0.03
+			along = _way(POSES[&"mug"].fingers, arm)
+			palm = -off
+			if backed_off > 0.03:
+				shape = SHAPES[&"cup"]
+		elif arm.gripping and backed_off < LET_GO * 0.8:
+			goal = grip + off * LET_GO
+			along = _way(POSES[&"mug"].fingers, arm)
+			palm = -off
+			shape = SHAPES[&"cup"]
+		else:
+			arm.gripping = false
+			if pose.from in [&"table", &"middle"]:
+				goal = _beside_mug(skeleton, arm, goal, along)
+			else:
+				goal.y = maxf(goal.y, _over_mug(skeleton, arm, goal, along))
 	var turned := Quaternion(_frame(along, palm))
 	if not arm.started:
 		arm.started = true
@@ -416,10 +468,18 @@ func _move(skeleton: Skeleton3D, arm: Arm, leads: bool, fast: bool, delta: float
 		arm.speed += ((goal - arm.at) * pull * pull - arm.speed * 2.0 * pull) * dt
 		arm.at += arm.speed * dt
 	arm.turn = arm.turn.slerp(turned, 1.0 - exp(-pull * 0.75 * delta))
+	if mug and not _holding and not arm.gripping:
+		var push := _round_mug(skeleton, arm).limit_length(1.5 * delta)
+		arm.at += push
+		if push and arm.speed.dot(push) < 0.0:
+			arm.speed = arm.speed.slide(push.normalized())
 	var hand_at := arm.at
-	hand_at.y = maxf(hand_at.y, _floor_under(skeleton, hand_at) + 0.026)
+	hand_at.y = maxf(hand_at.y, floor_under(hand_at) + maxf(sleeve_depth * FIRM, finger_depth * 3.0))
+	# Fingers open where they meet the table, and the hand rises by what still doesn't fit.
+	hand_at = _within_reach(arm, shoulder, hand_at)
+	hand_at.y += _shape(skeleton, arm, shape, hand_at, dip if in_air else 0.0, pull, delta)
+	hand_at = _within_reach(arm, shoulder, hand_at)
 	_bend(skeleton, arm, shoulder, hand_at, _way(pose.elbow, arm), delta)
-	_shape(skeleton, arm, SHAPES[pose.shape], dip if in_air else 0.0, pull, delta)
 
 
 func _way(direction: Array, arm: Arm) -> Vector3:
@@ -446,6 +506,14 @@ func _place(skeleton: Skeleton3D, arm: Arm, pose: Dictionary, shoulder: Vector3)
 			var frame := _frame(_way(pose.fingers, arm), _way(pose.palm, arm))
 			var handle := to_model * (_mug_home * MUG_HANDLE)
 			return handle - frame * Vector3(0.0, HOLD.x, HOLD.y) * arm.hand_length
+		&"lips":
+			var head := skeleton.get_bone_global_pose(skeleton.find_bone("head")).basis.orthonormalized()
+			head *= skeleton.get_bone_global_rest(skeleton.find_bone("head")).basis.orthonormalized().inverse()
+			var lips := to_model * face.eye_position() + head * Vector3(0.0, -chin_drop * 0.62, 0.02)
+			# The near side of the rim goes to the lips.
+			var frame := _frame(_way(pose.fingers, arm), _way(pose.palm, arm))
+			var held := Transform3D(frame, Vector3.ZERO) * _mug_grip
+			return lips + Vector3(0.0, 0.0, 0.012) - held * Vector3(0.0, MUG_SIZE.y, 0.0) + (held.basis.y.normalized().cross(Vector3.LEFT)).normalized() * MUG_SIZE.x
 		&"chin", &"brow":
 			var eyes := to_model * face.eye_position()
 			var head := skeleton.get_bone_global_pose(skeleton.find_bone("head")).basis.orthonormalized()
@@ -473,13 +541,65 @@ func _over_mug(skeleton: Skeleton3D, arm: Arm, wrist_at: Vector3, along: Vector3
 	return needed
 
 
-## How high the table is under a point, in the skeleton's space.
-func _floor_under(skeleton: Skeleton3D, point: Vector3) -> float:
+## Where a hand can lie on the table without the mug being in the way: a little further in.
+func _beside_mug(skeleton: Skeleton3D, arm: Arm, wrist_at: Vector3, along: Vector3) -> Vector3:
+	var middle := skeleton.global_transform.affine_inverse() * mug.global_position
+	var least := MUG_SIZE.x + arm.hand_length * 0.3
+	for turn in 3:
+		for part: float in [0.0, 0.35, 0.7, 1.0]:
+			var point := wrist_at + along * arm.hand_length * part
+			var away := Vector2(point.x - middle.x, point.z - middle.z)
+			if away.length() < least:
+				# Towards the middle of the body, and never to the far side of the mug.
+				var out := Vector2(-signf(middle.x) * maxf(absf(away.x), 0.03), away.y * 0.4).normalized() * least
+				wrist_at.x += out.x - away.x
+				wrist_at.z += out.y - away.y
+	return wrist_at
+
+
+## How far to the side a hand has to be to go round the mug.
+func _round_mug(skeleton: Skeleton3D, arm: Arm) -> Vector3:
+	var middle := skeleton.global_transform.affine_inverse() * mug.global_position
+	var push := Vector3.ZERO
+	for point in arm.flesh:
+		var away := Vector3(point.x - middle.x, 0.0, point.z - middle.z)
+		var inside := MUG_SIZE.x + finger_depth * 1.5 - away.length()
+		if inside > push.length() and point.y > middle.y - 0.02 and point.y < middle.y + MUG_SIZE.y:
+			# Towards the mage: that is where the arm comes from.
+			push = (away.normalized() + Vector3.FORWARD * 0.6).normalized() * inside
+	return push
+
+
+## Hands folded on the table lie on each other: how high the lower one is under a point.
+func _other_hand(arm: Arm, point: Vector3) -> float:
+	var under := -INF
+	var wide := finger_depth * 2.6
+	for part in _arms[0].flesh:
+		var away := Vector2(point.x - part.x, point.z - part.z).length_squared()
+		if away < wide * wide:
+			under = maxf(under, part.y + sqrt(wide * wide - away))
+	return under
+
+
+## How high the table is under a point, in the skeleton's space. Beside the table it falls away
+## steeply, so nothing jumps when it comes over the edge.
+func floor_under(point: Vector3) -> float:
 	if not _has_table():
 		return -INF
-	var middle := skeleton.global_transform.affine_inverse() * table_top
-	var away := Vector2(point.x - middle.x, point.z - middle.z).length()
-	return middle.y if away < table_radius + 0.01 and point.y > middle.y - 0.16 else -INF
+	var middle := get_skeleton().global_transform.affine_inverse() * table_top
+	var beyond := Vector2(point.x - middle.x, point.z - middle.z).length() - table_radius
+	return middle.y - maxf(beyond, 0.0) * 5.0 if beyond < 0.12 else -INF
+
+
+## Brings a wrist in to where the arm can put it, without letting it down.
+func _within_reach(arm: Arm, shoulder: Vector3, hand_at: Vector3) -> Vector3:
+	var far := arm.reach() * 0.985
+	var drop := hand_at.y - shoulder.y
+	var out := Vector2(hand_at.x - shoulder.x, hand_at.z - shoulder.z)
+	if out.length_squared() + drop * drop <= far * far or absf(drop) >= far:
+		return hand_at
+	out = out.normalized() * sqrt(far * far - drop * drop)
+	return Vector3(shoulder.x + out.x, hand_at.y, shoulder.z + out.y)
 
 
 func _bend(skeleton: Skeleton3D, arm: Arm, shoulder: Vector3, hand_at: Vector3, elbow_way: Vector3, delta: float) -> void:
@@ -490,19 +610,16 @@ func _bend(skeleton: Skeleton3D, arm: Arm, shoulder: Vector3, hand_at: Vector3, 
 	var along := (arm.lengths.x * arm.lengths.x - arm.lengths.y * arm.lengths.y + far * far) / (2.0 * far)
 	var aside := sqrt(maxf(arm.lengths.x * arm.lengths.x - along * along, 0.0))
 	var pole := (elbow_way - ahead * elbow_way.dot(ahead)).normalized()
-	# The elbow swings up and out until the forearm clears the table.
+	# The elbow swings up and out until the forearm clears the table, or as nearly as it can.
 	var needed := 0.0
-	while needed < 1.9:
-		var elbow := shoulder + ahead * along + pole.rotated(ahead, needed * arm.out) * aside
-		var clear := true
-		for i in 6:
-			var point := elbow.lerp(hand_at, i / 6.0)
-			clear = clear and point.y >= _floor_under(skeleton, point) + 0.03
-		if clear:
+	var best := -INF
+	for turn in 14:
+		var room := _room_under(shoulder + ahead * along + pole.rotated(ahead, turn * 0.12 * arm.out) * aside, hand_at)
+		if room > best + 0.001:
+			best = room
+			needed = turn * 0.12
+		if room >= sleeve_depth * FIRM - 0.004:
 			break
-		needed += 0.12
-	if needed >= 1.9:
-		needed = 0.0
 	arm.lift = lerpf(arm.lift, needed, 1.0 - exp(-12.0 * delta))
 	var at_elbow := shoulder + ahead * along + pole.rotated(ahead, arm.lift * arm.out) * aside
 	var hinge := (at_elbow - shoulder).cross(hand_at - at_elbow).normalized()
@@ -515,24 +632,83 @@ func _bend(skeleton: Skeleton3D, arm: Arm, shoulder: Vector3, hand_at: Vector3, 
 	arm.placed = Transform3D(Basis(arm.turn), hand_at)
 
 
-func _shape(skeleton: Skeleton3D, arm: Arm, shape: Dictionary, dip: float, pull: float, delta: float) -> void:
+## The least height a forearm has above the table.
+func _room_under(elbow: Vector3, hand_at: Vector3) -> float:
+	var room := INF
+	for i in 7:
+		var point := elbow.lerp(hand_at, i / 6.0)
+		room = minf(room, point.y - floor_under(point))
+	return room
+
+
+## Shapes the fingers for a hand at `hand_at`, and returns how far that hand has to rise for them.
+func _shape(skeleton: Skeleton3D, arm: Arm, shape: Dictionary, hand_at: Vector3, dip: float, pull: float, delta: float) -> float:
+	var hand := Transform3D(Basis(arm.turn) * arm.hand_frame.inverse() * arm.rests[2], hand_at)
+	var folded: bool = arm == _arms[1] and POSES[arm.pose].from in [&"table", &"middle"] \
+		and POSES[_arms[0].pose].from in [&"table", &"middle"] and arm.placed.origin.distance_to(_arms[0].placed.origin) < 0.32
+	var under := func(point: Vector3) -> float:
+		return maxf(floor_under(point), _other_hand(arm, point)) if folded else floor_under(point)
+	var palm := hand_at + Basis(arm.turn).z * finger_depth * 3.0
+	var rise := maxf(0.0, under.call(palm) - palm.y)
+	var flesh := PackedVector3Array()
 	for f in 5:
 		# The little finger leads and the first one follows, and none of them is ever quite still.
 		var ease_in := 1.0 - exp(-(pull * 1.1 + f * 1.2) * delta)
 		var alive := sin(_clock * (0.8 + 0.13 * f) + f * 1.7 + arm.out) * 1.6 - dip * 9.0
+		var at := hand * skeleton.get_bone_rest(arm.bones[f][0]).origin
+		var frame := hand.basis
+		var depth := finger_depth * (1.3 if f == 4 else 1.0)
+		rise = maxf(rise, under.call(at) + depth * FINGER_TAPER[0] - at.y)
+		for part: float in [0.35, 0.7, 1.0]:
+			flesh.append(hand_at.lerp(at, part))
 		for j in 3:
 			var index := f * 3 + j
 			var goal: float = shape[FINGERS[f]][j] + (alive if f < 4 else 0.0)
 			arm.curls[index] = lerpf(arm.curls[index], goal, ease_in)
 			var bone: int = arm.bones[f][j]
 			var rest := skeleton.get_bone_global_rest(bone).basis.orthonormalized()
-			var turn := Quaternion((rest.inverse() * arm.axes[f]).normalized(), deg_to_rad(arm.curls[index]))
+			var axis := (rest.inverse() * arm.axes[f]).normalized()
+			var start := skeleton.get_bone_rest(bone).basis.get_rotation_quaternion()
 			if j == 0 and f < 4:
 				# Spread fans the fingers out from the middle one.
 				var fan := (1.0 - f) * arm.curls[15] * arm.out
-				turn = Quaternion((rest.inverse() * arm.axes[5]).normalized(), deg_to_rad(fan)) * turn
-			skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_rest(bone).basis.get_rotation_quaternion() * turn)
+				start *= Quaternion((rest.inverse() * arm.axes[5]).normalized(), deg_to_rad(fan))
+			frame = frame * Basis(start)
+			var next := skeleton.get_bone_rest(arm.bones[f][j + 1]).origin if j < 2 \
+				else Vector3.UP * skeleton.get_bone_rest(bone).origin.length() * 0.9
+			var clear: float = under.call(at + frame * next) + depth * FINGER_TAPER[j + 1]
+			var curl := _curl_above(deg_to_rad(arm.curls[index]), frame, axis, next, clear - at.y)
+			skeleton.set_bone_pose_rotation(bone, start * Quaternion(axis, curl))
+			frame = frame * Basis(axis, curl)
+			flesh.append(at + frame * next * 0.5)
+			at += frame * next
+			flesh.append(at)
+			rise = maxf(rise, clear - at.y)
 	arm.curls[15] = lerpf(arm.curls[15], shape.spread, 1.0 - exp(-pull * delta))
+	# Quick enough for the table, but one hand climbs over the other instead of jumping up.
+	rise = minf(rise, arm.rise + 2.5 * delta)
+	arm.rise = rise
+	for i in flesh.size():
+		flesh[i].y += rise
+	arm.flesh = flesh
+	return rise
+
+
+## The curl nearest to `wanted` that keeps the end of a finger bone `clear` above its joint.
+func _curl_above(wanted: float, frame: Basis, axis: Vector3, bone: Vector3, clear: float) -> float:
+	if clear == -INF:
+		return wanted
+	# The height of the end is a wave as the joint turns: flat + size * cos(turn - top).
+	var flat := (frame * (axis * axis.dot(bone))).y
+	var ahead := (frame * (bone - axis * axis.dot(bone))).y
+	var aside := (frame * axis.cross(bone)).y
+	var size := Vector2(ahead, aside).length()
+	if size < 0.0001 or clear - flat <= -size:
+		return wanted
+	var top := atan2(aside, ahead)
+	var spare := acos(minf((clear - flat) / size, 1.0))
+	var curl := top + clampf(wrapf(wanted - top, -PI, PI), -spare, spare)
+	return clampf(wrapf(curl, -PI, PI), minf(wanted, -BENT_BACK), maxf(wanted, 1.6))
 
 
 ## A raised mug goes with the hand, and is put back where it stood.
@@ -541,21 +717,26 @@ func _carry_mug(skeleton: Skeleton3D) -> void:
 		return
 	var arm := _arms[_mug_side()] if not _holding else _arms[_mug_arm]
 	var hand := skeleton.global_transform * arm.placed
+	var grip := skeleton.global_transform * _place(skeleton, arm, POSES[&"mug"], Vector3.ZERO)
 	if not _holding:
-		if arm.pose == &"toast":
+		if POSES[arm.pose].has("lifts") and arm.gripping and hand.origin.distance_to(grip) < 0.02:
 			_holding = true
 			_mug_arm = _arms.find(arm)
 			_mug_grip = hand.affine_inverse() * _mug_home
 		return
 	mug.global_transform = hand * _mug_grip
 	# The mug stays upright, or nearly.
-	var level := Quaternion(mug.global_basis.y.normalized(), (mug.global_basis.y.normalized() + Vector3.UP * 3.0).normalized())
+	_tip = lerpf(_tip, POSES[arm.pose].get("lifts", 0.25), 0.08)
+	var level := Quaternion(mug.global_basis.y.normalized(), Vector3.UP.slerp(mug.global_basis.y.normalized(), _tip).normalized())
 	mug.global_basis = Basis(level) * mug.global_basis
-	if arm.pose != &"toast":
+	if not POSES[arm.pose].has("lifts"):
 		if arm.pose != &"mug":
 			arm.pose = &"mug"
 			arm.rest_pose = &"mug"
-		if mug.global_position.distance_to(_mug_home.origin) < 0.012:
+		# It settles where it stood as the hand gets there.
+		var off := hand.origin.distance_to(grip)
+		mug.global_transform = mug.global_transform.interpolate_with(_mug_home, 1.0 - smoothstep(0.015, 0.08, off))
+		if off < 0.015:
 			_holding = false
 			mug.global_transform = _mug_home
 

@@ -88,7 +88,7 @@ rotation = Vector3(0, 0.455, 0)
 position = Vector3(-1.423, 0, -3.860)
 
 [node name="Mug4" parent="Pub"]
-position = Vector3(-1.052, 0.85, -4.348)
+position = Vector3(-1.109, 0.85, -4.330)
 rotation = Vector3(0, -0.901, 0)
 
 [node name="Stool5" parent="Pub"]
@@ -232,7 +232,7 @@ habits = Dictionary[StringName, Array]({
 &"Wraith": [[&"mug", &"chin"], [&"mug", &"table"], [&"table", &"table"]],
 &"Aria": [[&"folded_under", &"folded_over"], [&"table_near", &"mug"]],
 &"Mentor": [[&"table", &"mug"], [&"folded_under", &"folded_over"]],
-&"Mortis": [[&"table_near", &"mug"], [&"folded_under", &"folded_over"], [&"lap", &"mug"]]
+&"Mortis": [[&"table_near", &"mug"], [&"folded_under", &"folded_over"]]
 })
 name_colors = Dictionary[StringName, Color]({
 &"Ember": Color(1, 0.6, 0.25, 1),
@@ -243,4 +243,13 @@ name_colors = Dictionary[StringName, Color]({
 &"Mortis": Color(0.55, 0.95, 0.75, 1)
 })
 lens = SubResource("lens")
+plays_itself = true
+pace = Dictionary[StringName, float]({
+&"Ember": 16.5,
+&"Thicket": 12.0,
+&"Wraith": 15.5,
+&"Aria": 14.5,
+&"Mentor": 12.5,
+&"Mortis": 11.5
+})
 starts_over = true

@@ -14,6 +14,9 @@ const LEFT_BEHIND: Array[String] = ["StaffMesh", "LanternMesh", "PalmMesh", "Spr
 @export var lap_height := 0.13
 ## How far the chin is below the eyes.
 @export var chin_drop := 0.145
+## How far a sleeve stands out from the arm, and how thick a finger is from its bone to its pad.
+@export var sleeve_depth := 0.07
+@export var finger_depth := 0.009
 ## Gestures that don't suit what they wear.
 @export var shy_of: Array[StringName] = []
 
