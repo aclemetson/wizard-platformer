@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/kit/materials/foliage.gdshader" id="1"]
+[ext_resource type="Shader" path="res://world/kit/materials/undergrowth.gdshader" id="1"]
 
 [resource]
 shader = ExtResource("1")
@@ -8,4 +8,5 @@ shader_parameter/sway = 0.05
 shader_parameter/speed = 1.3
 shader_parameter/full_height = 1.0
 shader_parameter/variety = 0.2
-shader_parameter/clear_view = 5.2
+shader_parameter/rustle_reach = 1.7
+shader_parameter/rustle_push = 0.38

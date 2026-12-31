@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bffqxllopvsjk"
-path="res://.godot/imported/cocoons.glb-a6e9a07d82086dec70ef4e23b2d36481.scn"
+uid="uid://7cw3ganup3ks"
+path="res://.godot/imported/cocoon.glb-afb3b5423cc61008eb62991bf93a11c8.scn"
 
 [deps]
 
-source_file="res://world/kit/cocoons.glb"
-dest_files=["res://.godot/imported/cocoons.glb-a6e9a07d82086dec70ef4e23b2d36481.scn"]
+source_file="res://world/kit/cocoon.glb"
+dest_files=["res://.godot/imported/cocoon.glb-afb3b5423cc61008eb62991bf93a11c8.scn"]
 
 [params]
 

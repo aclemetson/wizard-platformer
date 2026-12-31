@@ -17,7 +17,7 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 - `characters/<mage>/face_lab.tscn`: run with F6 to work on a mage's face. All inherit `characters/base/face_lab.tscn`. `characters/ember/campfire_talk.tscn` shows Ember's in a real shot.
 - `world/`: levels. `arena.tscn` is the test arena and main scene.
 - `world/jungle/jungle.tscn`: the first real level, run with F6. Ten crystals, seven open the temple.
-- `world/kit/`: reusable jungle pieces, puzzle scenes and `materials/`. Models are dressed by `import_kit.gd`; Blender objects named `*-convcolonly` become their collision.
+- `world/kit/`: reusable jungle pieces, puzzle scenes and `materials/`. Plants bend away from the mage (`foliage.gdshaderinc`, told where they are by `Party`). Models are dressed by `import_kit.gd`; Blender objects named `*-convcolonly` become their collision.
 - `world/kit/ground.gd`: a `Ground` is shaped by its `GroundArea` and `GroundPath` children. After moving one, press Rebuild (or run `bake_ground.gd`), which saves the `GroundData`. `Scatter` strews one kit piece over a Ground, for looks only.
 - `world/level.gd`: counts crystals, opens the gate, and puts a fallen mage back in the last `LevelArea` they entered. Each `LevelArea` has its own title, fog and light.
 - `combat/`: abilities, projectiles, targets.

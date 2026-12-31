@@ -26,6 +26,7 @@ func _run() -> void:
 	level.finished.connect(func(_found: int, _total: int) -> void: is_finished = true)
 	await _frames(10)
 	_check("there are ten crystals to find", level.total == 10, level.total)
+	_test_hanging()
 	_send_away_enemies()
 	await _test_glade()
 	await _test_spider_hollow()
@@ -41,6 +42,35 @@ func _run() -> void:
 	await _test_temple()
 	print("FAILED: %d" % failures if failures else "ALL PASSED")
 	quit(1 if failures else 0)
+
+
+## Cocoons have to be tied to wood, and the boughs that carry vines have to reach into the banks.
+func _test_hanging() -> void:
+	var wood: Array[MeshInstance3D] = []
+	for tree in level.get_node("Scenery").get_children():
+		if tree.name.begins_with("TreeDead"):
+			wood.append(tree.get_node("Wood"))
+	var shapes := {}
+	for mesh in wood:
+		shapes[mesh] = mesh.mesh.generate_triangle_mesh()
+	var cocoons := 0
+	var loose: Array[String] = []
+	for thing: Node3D in level.get_node("Scenery").get_children():
+		if thing.name.begins_with("Cocoon"):
+			cocoons += 1
+			var is_tied := wood.any(func(mesh: MeshInstance3D) -> bool:
+				# Straight through its knot, from above to below, there has to be a branch.
+				var into := mesh.global_transform.affine_inverse()
+				return not shapes[mesh].intersect_segment(into * (thing.global_position + Vector3.UP * 0.2),
+						into * (thing.global_position + Vector3.DOWN * 0.2)).is_empty())
+			if not is_tied:
+				loose.append(thing.name)
+		elif thing.name.begins_with("HangingVines"):
+			for end: Vector3 in [Vector3(-8.6, 0, 0), Vector3(8.6, 0, 0)]:
+				var at := thing.global_transform * end
+				if ground.data.height_at(at.x, at.z) < at.y + 0.3:
+					loose.append(thing.name)
+	_check("everything that hangs is attached to something", cocoons > 0 and loose.is_empty(), "%d cocoons, loose: %s" % [cocoons, loose])
 
 
 ## The puzzles are tested in peace. The beetle and the temple guards are needed, so they stay.

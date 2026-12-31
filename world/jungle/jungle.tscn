@@ -31,7 +31,7 @@
 [ext_resource type="PackedScene" path="res://world/kit/ruin_pillar.glb" id="29"]
 [ext_resource type="PackedScene" path="res://world/kit/lily_pads.glb" id="30"]
 [ext_resource type="PackedScene" path="res://world/kit/reeds.glb" id="31"]
-[ext_resource type="PackedScene" path="res://world/kit/cocoons.glb" id="32"]
+[ext_resource type="PackedScene" path="res://world/kit/cocoon.glb" id="32"]
 [ext_resource type="PackedScene" path="res://world/kit/shrooms_amber.glb" id="33"]
 [ext_resource type="PackedScene" path="res://world/kit/hanging_vines.glb" id="34"]
 [ext_resource type="PackedScene" path="res://world/kit/light_shaft.tscn" id="35"]
@@ -1136,21 +1136,85 @@ position = Vector3(-54.351, -0.604, -7.143)
 rotation = Vector3(0, 59.69, 0)
 scale = Vector3(0.938, 0.938, 0.938)
 
-[node name="Cocoons" parent="Scenery" instance=ExtResource("32")]
-position = Vector3(31.4, 3.502, 26.3)
-rotation = Vector3(0, 10.961, 0)
+[node name="Cocoon" parent="Scenery" instance=ExtResource("32")]
+position = Vector3(32.568, 3.661, 25.65)
+rotation = Vector3(0, 0.4, 0)
+scale = Vector3(0.75, 0.75, 0.75)
 
-[node name="Cocoons2" parent="Scenery" instance=ExtResource("32")]
-position = Vector3(45.3, 3.896, 38.2)
-rotation = Vector3(0, 15.813, 0)
+[node name="Cocoon2" parent="Scenery" instance=ExtResource("32")]
+position = Vector3(29.768, 4.656, 25.347)
+rotation = Vector3(0, 2.6, 0)
+scale = Vector3(1.05, 1.05, 1.05)
 
-[node name="Cocoons3" parent="Scenery" instance=ExtResource("32")]
-position = Vector3(34.2, 3.393, 40.3)
-rotation = Vector3(0, 11.938, 0)
+[node name="Cocoon3" parent="Scenery" instance=ExtResource("32")]
+position = Vector3(31.073, 5.344, 27.521)
+rotation = Vector3(0, 4.6, 0)
+scale = Vector3(0.9, 0.9, 0.9)
 
-[node name="Cocoons4" parent="Scenery" instance=ExtResource("32")]
-position = Vector3(48.8, 3.272, 25.2)
-rotation = Vector3(0, 17.034, 0)
+[node name="Cocoon4" parent="Scenery" instance=ExtResource("32")]
+position = Vector3(31.611, 5.998, 25.215)
+rotation = Vector3(0, 1.2, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="Cocoon5" parent="Scenery" instance=ExtResource("32")]
+position = Vector3(44.618, 3.978, 36.79)
+rotation = Vector3(0, 1.971, 0)
+scale = Vector3(0.75, 0.75, 0.75)
+
+[node name="Cocoon6" parent="Scenery" instance=ExtResource("32")]
+position = Vector3(44.287, 5.064, 39.844)
+rotation = Vector3(0, 4.171, 0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="Cocoon7" parent="Scenery" instance=ExtResource("32")]
+position = Vector3(46.659, 5.814, 38.42)
+rotation = Vector3(0, 6.171, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Cocoon8" parent="Scenery" instance=ExtResource("32")]
+position = Vector3(44.144, 6.528, 37.834)
+rotation = Vector3(0, 2.771, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="Cocoon9" parent="Scenery" instance=ExtResource("32")]
+position = Vector3(33.425, 3.288, 40.988)
+rotation = Vector3(0, 4.065, 0)
+scale = Vector3(0.75, 0.75, 0.75)
+
+[node name="Cocoon10" parent="Scenery" instance=ExtResource("32")]
+position = Vector3(35.767, 4.193, 39.955)
+rotation = Vector3(0, 6.265, 0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="Cocoon11" parent="Scenery" instance=ExtResource("32")]
+position = Vector3(33.751, 4.818, 38.836)
+rotation = Vector3(0, 8.265, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Cocoon12" parent="Scenery" instance=ExtResource("32")]
+position = Vector3(34.376, 5.413, 40.895)
+rotation = Vector3(0, 4.865, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="Cocoon13" parent="Scenery" instance=ExtResource("32")]
+position = Vector3(49.488, 3.268, 26.575)
+rotation = Vector3(0, 5.636, 0)
+scale = Vector3(0.75, 0.75, 0.75)
+
+[node name="Cocoon14" parent="Scenery" instance=ExtResource("32")]
+position = Vector3(48.455, 4.173, 24.233)
+rotation = Vector3(0, 7.836, 0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="Cocoon15" parent="Scenery" instance=ExtResource("32")]
+position = Vector3(47.336, 4.798, 26.249)
+rotation = Vector3(0, 9.836, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Cocoon16" parent="Scenery" instance=ExtResource("32")]
+position = Vector3(49.395, 5.393, 25.624)
+rotation = Vector3(0, 6.436, 0)
+scale = Vector3(0.7, 0.7, 0.7)
 
 [node name="ShroomsAmber" parent="Scenery" instance=ExtResource("33")]
 position = Vector3(30, 5.156, 42)
@@ -1193,31 +1257,25 @@ rotation = Vector3(0, -25.133, 0)
 scale = Vector3(1.3, 1.3, 1.3)
 
 [node name="HangingVines" parent="Scenery" instance=ExtResource("34")]
-position = Vector3(-3.5, 6.37, 28)
+position = Vector3(-28, 5.826, 22)
+rotation = Vector3(0, 2.356, 0)
 
 [node name="HangingVines2" parent="Scenery" instance=ExtResource("34")]
-position = Vector3(8, 6.352, 10)
-rotation = Vector3(0, 0.873, 0)
+position = Vector3(-28, 5.495, -6)
+rotation = Vector3(0, 1.833, 0)
 
 [node name="HangingVines3" parent="Scenery" instance=ExtResource("34")]
-position = Vector3(-20, 10.302, 12.5)
-rotation = Vector3(0, 1.745, 0)
+position = Vector3(-20, 6.849, -22)
 
 [node name="HangingVines4" parent="Scenery" instance=ExtResource("34")]
-position = Vector3(20, 11.088, -20)
+position = Vector3(30, 7.115, 14)
 rotation = Vector3(0, 2.618, 0)
 
 [node name="HangingVines5" parent="Scenery" instance=ExtResource("34")]
-position = Vector3(-3, 8.073, -36)
-rotation = Vector3(0, 3.491, 0)
+position = Vector3(0, 8.095, -42)
 
 [node name="HangingVines6" parent="Scenery" instance=ExtResource("34")]
-position = Vector3(-44.5, 6.028, 6)
-rotation = Vector3(0, 4.363, 0)
-
-[node name="HangingVines7" parent="Scenery" instance=ExtResource("34")]
-position = Vector3(30.5, 7.357, 9)
-rotation = Vector3(0, 5.236, 0)
+position = Vector3(0, 8.219, -92)
 
 [node name="LightShafts" type="Node3D" parent="Scenery"]
 
