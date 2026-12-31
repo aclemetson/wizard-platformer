@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/guardian/guardian_arena.gd" id="1"]
+[ext_resource type="Script" path="res://enemies/boss_fight.gd" id="2"]
+[ext_resource type="PackedScene" path="res://enemies/guardian/guardian.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/boss_bar.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="5"]
+[ext_resource type="Script" path="res://characters/base/party.gd" id="6"]
+[ext_resource type="PackedScene" path="res://characters/base/camera_rig.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://characters/ember/ember.tscn" id="ember"]
+[ext_resource type="PackedScene" path="res://characters/thicket/thicket.tscn" id="thicket"]
+[ext_resource type="PackedScene" path="res://characters/wraith/wraith.tscn" id="wraith"]
+[ext_resource type="PackedScene" path="res://characters/aria/aria.tscn" id="aria"]
+[ext_resource type="PackedScene" path="res://characters/mortis/mortis.tscn" id="mortis"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.38, 0.5, 0.48, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.62, 0.6, 1)
+ambient_light_energy = 0.7
+tonemap_mode = 4
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.02
+fog_enabled = true
+fog_light_color = Color(0.29, 0.4, 0.38, 1)
+fog_density = 0.012
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.36, 0.38, 0.34, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="floor"]
+albedo_color = Color(0.25, 0.3, 0.2, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="disc"]
+material = SubResource("floor")
+top_radius = 16.0
+bottom_radius = 16.0
+height = 1.0
+
+[sub_resource type="WorldBoundaryShape3D" id="ground"]
+
+[node name="GuardianArena" type="Node3D"]
+script = ExtResource("1")
+stone = SubResource("stone")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8, -0.38, 0.46, 0, 0.77, 0.64, -0.6, -0.51, 0.62, 0, 6, 0)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 1.2
+shadow_enabled = true
+directional_shadow_max_distance = 45.0
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+position = Vector3(0, -0.5, 0)
+mesh = SubResource("disc")
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("ground")
+
+[node name="Entry" type="Marker3D" parent="."]
+position = Vector3(0, 0.1, 11)
+
+[node name="Party" type="Node3D" parent="." node_paths=PackedStringArray("camera_rig")]
+script = ExtResource("6")
+camera_rig = NodePath("../CameraRig")
+
+[node name="Ember" parent="Party" instance=ExtResource("ember")]
+position = Vector3(0, 0.1, 11)
+
+[node name="Thicket" parent="Party" instance=ExtResource("thicket")]
+position = Vector3(0, 0.1, 11)
+
+[node name="Wraith" parent="Party" instance=ExtResource("wraith")]
+position = Vector3(0, 0.1, 11)
+
+[node name="Aria" parent="Party" instance=ExtResource("aria")]
+position = Vector3(0, 0.1, 11)
+
+[node name="Mortis" parent="Party" instance=ExtResource("mortis")]
+position = Vector3(0, 0.1, 11)
+
+[node name="CameraRig" parent="." instance=ExtResource("7")]
+
+[node name="Fight" type="Node3D" parent="." node_paths=PackedStringArray("party", "bar")]
+script = ExtResource("2")
+boss_scene = ExtResource("3")
+title = "Temple Guardian"
+party = NodePath("../Party")
+bar = NodePath("../BossBar")
+keeps_phase = true
+
+[node name="BossBar" parent="." instance=ExtResource("4")]
+
+[node name="HUD" parent="." node_paths=PackedStringArray("party") instance=ExtResource("5")]
+party = NodePath("../Party")
+
+[node name="Keys" type="Label" parent="HUD"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -44.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "Start at phase:  Z first    X second    C third"
+horizontal_alignment = 1
+mouse_filter = 2

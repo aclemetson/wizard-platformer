@@ -74,7 +74,7 @@ func _strike() -> void:
 		if absf(offset.y) > 1.5 or (target is Enemy and target.is_charmed()):
 			continue
 		offset.y = 0.0
-		if offset.length() > _step.reach or facing.angle_to(offset) > deg_to_rad(_step.half_angle_degrees):
+		if offset.length() - Enemy.girth_of(target) > _step.reach or facing.angle_to(offset) > deg_to_rad(_step.half_angle_degrees):
 			continue
 		# Nothing is pulled closer than arm's length.
 		var push := _step.push if _step.push > 0.0 or offset.length() > PULLS_UNTIL else 0.0

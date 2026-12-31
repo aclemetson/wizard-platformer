@@ -1,0 +1,213 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/guardian/guardian.gd" id="1"]
+[ext_resource type="Script" path="res://enemies/guardian/guardian_look.gd" id="2"]
+[ext_resource type="PackedScene" path="res://enemies/effects/crash_burst.tscn" id="crash"]
+[ext_resource type="PackedScene" path="res://enemies/effects/clang_burst.tscn" id="clang"]
+[ext_resource type="PackedScene" path="res://enemies/puffcap/spore.tscn" id="spore"]
+[ext_resource type="Material" path="res://enemies/effects/warning_ring.tres" id="ring"]
+[ext_resource type="Mesh" path="res://combat/nature/clod_mesh.tres" id="clod"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+radius = 1.4
+height = 3.6
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.42, 0.43, 0.4, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.27, 0.28, 0.27, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="vine"]
+albedo_color = Color(0.2, 0.5, 0.12, 1)
+emission_enabled = true
+emission = Color(0.15, 0.5, 0.08, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="StandardMaterial3D" id="stray"]
+resource_local_to_scene = true
+albedo_color = Color(1, 0.3, 0.6, 1)
+emission_enabled = true
+emission = Color(1, 0.25, 0.55, 1)
+
+[sub_resource type="PlaneMesh" id="mark"]
+material = ExtResource("ring")
+
+[sub_resource type="SphereMesh" id="body"]
+material = SubResource("stone")
+radius = 1.35
+height = 2.9
+
+[sub_resource type="BoxMesh" id="head"]
+material = SubResource("dark")
+size = Vector3(1.0, 0.8, 0.9)
+
+[sub_resource type="BoxMesh" id="eye"]
+material = SubResource("stray")
+size = Vector3(0.2, 0.1, 0.05)
+
+[sub_resource type="CapsuleMesh" id="arm"]
+material = SubResource("dark")
+radius = 0.42
+height = 2.5
+
+[sub_resource type="CylinderMesh" id="leg"]
+material = SubResource("dark")
+top_radius = 0.42
+bottom_radius = 0.55
+height = 1.1
+
+[sub_resource type="SphereMesh" id="heart"]
+resource_local_to_scene = true
+material = SubResource("stray")
+radius = 0.45
+height = 0.9
+
+[sub_resource type="BoxMesh" id="plate"]
+material = SubResource("dark")
+size = Vector3(0.62, 1.2, 0.25)
+
+[sub_resource type="TorusMesh" id="knot"]
+material = SubResource("vine")
+inner_radius = 0.25
+outer_radius = 0.72
+
+[node name="Guardian" type="CharacterBody3D" groups=["enemies", "damageable", "burnable", "snareable", "living"]]
+collision_layer = 4
+collision_mask = 5
+script = ExtResource("1")
+spore_scene = ExtResource("spore")
+crash_scene = ExtResource("crash")
+clang_scene = ExtResource("clang")
+voice = &"rootback"
+girth = 1.4
+speed = 2.6
+acceleration = 40.0
+turn_speed = 2.2
+sight = 40.0
+territory = 40.0
+push = 12.0
+stun_time = 0.0
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.8, 0)
+shape = SubResource("shape")
+
+[node name="AimPoint" type="Marker3D" parent="."]
+position = Vector3(0, 1.5, 0)
+
+[node name="Mark" type="MeshInstance3D" parent="."]
+top_level = true
+visible = false
+cast_shadow = 0
+mesh = SubResource("mark")
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Pose" type="Node3D" parent="Visual"]
+
+[node name="Model" type="Node3D" parent="Visual/Pose"]
+
+[node name="Body" type="MeshInstance3D" parent="Visual/Pose/Model"]
+position = Vector3(0, 2.1, 0)
+mesh = SubResource("body")
+
+[node name="Head" type="MeshInstance3D" parent="Visual/Pose/Model"]
+position = Vector3(0, 3.6, -0.5)
+mesh = SubResource("head")
+
+[node name="EyeL" type="MeshInstance3D" parent="Visual/Pose/Model/Head"]
+position = Vector3(-0.24, 0.05, -0.46)
+mesh = SubResource("eye")
+
+[node name="EyeR" type="MeshInstance3D" parent="Visual/Pose/Model/Head"]
+position = Vector3(0.24, 0.05, -0.46)
+mesh = SubResource("eye")
+
+[node name="ArmL" type="Node3D" parent="Visual/Pose/Model"]
+position = Vector3(-1.5, 2.9, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Visual/Pose/Model/ArmL"]
+position = Vector3(0, -1.05, 0)
+mesh = SubResource("arm")
+
+[node name="LegL" type="Node3D" parent="Visual/Pose/Model"]
+position = Vector3(-0.7, 1.05, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Visual/Pose/Model/LegL"]
+position = Vector3(0, -0.5, 0)
+mesh = SubResource("leg")
+
+[node name="PlateL" type="MeshInstance3D" parent="Visual/Pose/Model"]
+position = Vector3(-0.32, 2.1, -1.38)
+mesh = SubResource("plate")
+
+[node name="ArmR" type="Node3D" parent="Visual/Pose/Model"]
+position = Vector3(1.5, 2.9, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Visual/Pose/Model/ArmR"]
+position = Vector3(0, -1.05, 0)
+mesh = SubResource("arm")
+
+[node name="LegR" type="Node3D" parent="Visual/Pose/Model"]
+position = Vector3(0.7, 1.05, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Visual/Pose/Model/LegR"]
+position = Vector3(0, -0.5, 0)
+mesh = SubResource("leg")
+
+[node name="PlateR" type="MeshInstance3D" parent="Visual/Pose/Model"]
+position = Vector3(0.32, 2.1, -1.38)
+mesh = SubResource("plate")
+
+[node name="Heart" type="MeshInstance3D" parent="Visual/Pose/Model"]
+position = Vector3(0, 2.1, -1.05)
+mesh = SubResource("heart")
+
+[node name="Knot0" type="Node3D" parent="Visual/Pose/Model"]
+position = Vector3(-0, 2.2, -1.55)
+rotation = Vector3(0, 0, 0)
+
+[node name="Ring" type="MeshInstance3D" parent="Visual/Pose/Model/Knot0"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("knot")
+
+[node name="Knot1" type="Node3D" parent="Visual/Pose/Model"]
+position = Vector3(-1.212, 2.2, 0.7)
+rotation = Vector3(0, 2.0944, 0)
+
+[node name="Ring" type="MeshInstance3D" parent="Visual/Pose/Model/Knot1"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("knot")
+
+[node name="Knot2" type="Node3D" parent="Visual/Pose/Model"]
+position = Vector3(1.212, 2.2, 0.7)
+rotation = Vector3(0, -2.0944, 0)
+
+[node name="Ring" type="MeshInstance3D" parent="Visual/Pose/Model/Knot2"]
+position = Vector3(0, 0, 0)
+rotation = Vector3(1.5708, 0, 0)
+mesh = SubResource("knot")
+
+[node name="Dust" type="CPUParticles3D" parent="Visual"]
+position = Vector3(0, 0.1, 0.4)
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 0.7
+local_coords = false
+mesh = ExtResource("clod")
+emission_shape = 1
+emission_sphere_radius = 0.9
+direction = Vector3(0, 1, 1)
+spread = 55.0
+gravity = Vector3(0, -9, 0)
+initial_velocity_min = 2.5
+initial_velocity_max = 5.5
+scale_amount_min = 1.0
+scale_amount_max = 2.2

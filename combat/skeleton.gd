@@ -85,7 +85,7 @@ func _direction() -> Vector3:
 
 
 func _fight(enemy: Node3D) -> Vector3:
-	var approach := _toward(enemy.global_position, hit_range * 0.9)
+	var approach := _toward(enemy.global_position, hit_range * 0.9 + Enemy.girth_of(enemy))
 	if approach.is_zero_approx() and _hit_left <= 0.0:
 		_hit_left = hit_cooldown
 		Sound.at(self, &"hit", -4.0, 1.2)
