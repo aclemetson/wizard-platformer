@@ -1,10 +1,10 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://characters/base/materials/hair.gdshader" id="1"]
 
 [resource]
-vertex_color_use_as_albedo = true
-roughness = 0.88
-metallic_specular = 0.25
-cull_mode = 2
-rim_enabled = true
-rim = 0.15
-rim_tint = 0.9
+shader = ExtResource("1")
+shader_parameter/roughness = 0.88
+shader_parameter/specular = 0.25
+shader_parameter/rim = 0.15
+shader_parameter/rim_tint = 0.9

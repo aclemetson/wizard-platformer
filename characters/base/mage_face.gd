@@ -48,6 +48,9 @@ const FINER := {
 	&"thinking": {mouth_forward = 0.3, lip_press = 0.35, sneer_L = 0.15, brow_outer_R = 0.4},
 }
 
+## How eagerly the head follows, for a spring without bounce.
+const HEAD_PULL := 9.0
+
 ## Mouth shapes for sounds, by letter or by two letters that make one sound.
 const SOUNDS := {
 	"th": {jaw_open = 0.2, mouth_wide = 0.2, lip_up = 0.3, lip_down = 0.3},
@@ -72,6 +75,11 @@ const SOUNDS := {
 	"l": {jaw_open = 0.34, lip_up = 0.2},
 	"": {jaw_open = 0.16, mouth_wide = 0.25, lip_up = 0.25, lip_down = 0.35},
 }
+
+## Seconds of silence a mark in the text is worth.
+const PAUSES := {",": 0.2, "-": 0.16, ".": 0.36, "!": 0.36, "?": 0.36}
+## Small words nobody dwells on.
+const LIGHT_WORDS: Array[String] = ["a", "an", "the", "and", "of", "to", "it", "was", "in", "is", "i", "had", "for", "at"]
 
 @export var model: Node3D
 @export var letters_per_second := 14.0
@@ -100,8 +108,11 @@ var _mood_speed := 8.0
 var _mood_name := &"neutral"
 var _mood_age := 0.0
 var _tilt := Vector3.ZERO
+var _tilt_speed := Vector3.ZERO
 var _line := ""
 var _talk_time := 0.0
+## When each letter of the line is over, in seconds.
+var _over_at := PackedFloat32Array()
 var _sound := {}
 var _spoken_index := -1
 var _stress := 0.0
@@ -122,6 +133,7 @@ var _head_rest := Basis()
 
 
 func _ready() -> void:
+	HairFollow.give_to(model)
 	_head_rest = _head.basis
 	express(&"neutral")
 	for i in _face.mesh.get_blend_shape_count():
@@ -176,8 +188,10 @@ func nod(size := 1.0) -> void:
 	_nod_size = size
 
 
-func say(line: String) -> void:
+## Silences can be put into a line: seconds to wait before a letter, by its index.
+func say(line: String, silences := {}) -> void:
 	_line = line
+	_set_pace(silences)
 	_talk_time = 0.0
 	_spoken_index = -1
 	spoken = 0
@@ -185,6 +199,32 @@ func say(line: String) -> void:
 	if randf() < 0.4:
 		_look_aside(randf_range(0.35, 0.8))
 	_next_blink = minf(_next_blink, 0.1)
+
+
+## Seconds until the line is over.
+func time_left() -> float:
+	return _over_at[-1] - _talk_time if is_talking() and _over_at else 0.0
+
+
+## Nobody talks like a clock: small words are quick, and the last word before a stop is drawn out.
+func _set_pace(silences: Dictionary) -> void:
+	_over_at.resize(_line.length())
+	var clock: float = silences.get(0, 0.0)
+	var from := 0
+	while from < _line.length():
+		var to := from
+		while to < _line.length() and not _line[to] in " .,!?-":
+			to += 1
+		var share := 1.0
+		if _line.substr(from, to - from).to_lower() in LIGHT_WORDS:
+			share = 0.8
+		elif to < _line.length() and _line[to] in ".!?":
+			share = 1.25
+		for i in range(from, mini(to + 1, _line.length())):
+			clock += PAUSES.get(_line[i], share / letters_per_second)
+			clock += silences.get(i + 1, 0.0)
+			_over_at[i] = clock
+		from = to + 1
 
 
 ## The point between the eyes, in world space.
@@ -212,14 +252,7 @@ func _update_talking(delta: float) -> void:
 	if not is_talking():
 		return
 	_talk_time += delta
-	# Pauses are spent as extra letters, so the text and the mouth stay together.
-	var budget := _talk_time * letters_per_second
-	var index := 0
-	while index < _line.length():
-		budget -= _cost(_line[index])
-		if budget < 0.0:
-			break
-		index += 1
+	var index := _over_at.bsearch(_talk_time, false)
 	if index >= _line.length():
 		stop_talking()
 		return
@@ -264,12 +297,6 @@ func _stress_of(index: int) -> float:
 	var loud := end < _line.length() and _line[end] == "!"
 	var strength := clampf((end - index - 3) / 5.0, 0.0, 0.8) + (0.3 if loud else 0.0)
 	return minf(strength, 1.0)
-
-
-func _cost(letter: String) -> float:
-	if letter in ".!?":
-		return 5.0
-	return 3.0 if letter in ",-" else 1.0
 
 
 func _update_blink(delta: float) -> void:
@@ -339,7 +366,12 @@ func _update_head(delta: float) -> void:
 		# Not quite all the way: the eyes do the rest.
 		goal += Vector3(clampf(-rad_to_deg(asin(aim.y)) * 0.7, -14.0, 20.0),
 			clampf(rad_to_deg(atan2(aim.x, aim.z)) * 0.8, -limit, limit), 0.0)
-	_tilt = _tilt.lerp(goal, 1.0 - exp(-6.0 * delta))
+	# The head has weight: it starts gently, swings through and settles.
+	var steps := ceili(delta * 60.0)
+	for i in steps:
+		var dt := delta / steps
+		_tilt_speed += ((goal - _tilt) * HEAD_PULL * HEAD_PULL - _tilt_speed * 2.0 * HEAD_PULL) * dt
+		_tilt += _tilt_speed * dt
 	_head.basis = _head_rest * Basis.from_euler(_tilt * PI / 180.0)
 
 

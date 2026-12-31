@@ -1,14 +1,21 @@
 # Practice lines, to try the scene player with. Not the story.
-Ember (laughing, Wide): So the kettle is on fire, the curtain is on fire, and the cook just looks at me.
-Mentor (surprised): The good curtain?
-Aria (worried): You did put them out? Both of them?
-Ember (cocky): I put out the curtain.
-Wraith (happy): The kettle was mine. Well, the second kettle. There was never a first kettle.
-Mortis (thinking): I did wonder why it had no weight to it.
-Thicket (surprised): Wait. What have I been making tea in all week?
-Mentor (thinking): I had wondered about the colour.
-Wraith (laughing, Hearth): Ha! Ask him. Ask Mortis what it was.
-Mortis (neutral): A skull. It was quite clean.
-Thicket (sad): I had three cups.
-Mentor (laughing): And you have never looked better!
-Aria (happy, Wide): To the cook, then. And to better kettles.
+Everyone (happy, Hearth, for 3.6, push): [Thicket sip] [Ember look Aria] [pause 0.9] [Wraith look Mortis] [Ember laughing]
+Ember (laughing, stay, after 0): So the kettle is on [burst] fire, [cut Ember] the curtain is on fire, [beat] and the cook just [shrug] looks at me.
+Mentor (surprised, medium, after 0.7): The good [hands_up] curtain?
+Aria (worried, over Ember, cuts in): You did [stop] put them out. [beat] Both of them?
+Ember (thinking, close, for 1.5, push): [pause 0.3] [Ember look mug] [pause 1.0] [Ember look Aria]
+Ember (cocky, stay): I put out the [half_shrug] curtain.
+Aria (worried, close, for 1.1)
+Wraith (happy, medium, after 0.3): The kettle was [heart] mine. [beat] Well, the [pinch] second kettle. [cut Mortis] There was never a [brush_off] first kettle.
+Mortis (thinking, stay, after 0.7): I did [stroke] wonder why it had no weight to it.
+Thicket (surprised, medium, after 0.9): [stop] Wait. [beat] What have I been [present] making tea in, all week?
+Everyone (Wide, for 1.7): [Aria look Wraith] [Ember look Wraith] [Mentor look Wraith] [Thicket look Wraith] [pause 0.5] [Mortis look Wraith]
+Wraith (happy, medium, for 1.4, push)
+Wraith (laughing, stay, after 0): [slap] Ha! Ask him. Ask [point Mortis] Mortis what it was.
+Mortis (neutral, close, after 1.0, push): A skull. [pause 1.0] It was quite [offer] clean.
+Thicket (sad, close, for 2.2, after 0.4): [Thicket brow]
+Thicket (sad, stay): I had three cups.
+Mentor (laughing, medium, after 0.8): And you have [present] never looked better!
+Everyone (laughing, Wide, for 2.2)
+Aria (happy, medium, after 0): To the [toast all] cook, then. [cut Wide] And to better kettles.
+Everyone (happy, Hearth, for 3.4)

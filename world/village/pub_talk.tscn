@@ -1,13 +1,29 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://world/village/pub.tscn" id="16"]
-[ext_resource type="PackedScene" path="res://characters/ember/model/ember_model.tscn" id="43"]
-[ext_resource type="PackedScene" path="res://characters/aria/model/aria_model.tscn" id="44"]
-[ext_resource type="PackedScene" path="res://characters/wraith/model/wraith_model.tscn" id="45"]
-[ext_resource type="PackedScene" path="res://characters/mortis/model/mortis_model.tscn" id="46"]
-[ext_resource type="PackedScene" path="res://characters/thicket/model/thicket_model.tscn" id="47"]
-[ext_resource type="PackedScene" path="res://characters/mentor/model/mentor_model.tscn" id="48"]
+[ext_resource type="PackedScene" path="res://characters/ember/model/ember_empty_handed.tscn" id="43"]
+[ext_resource type="PackedScene" path="res://characters/aria/model/aria_empty_handed.tscn" id="44"]
+[ext_resource type="PackedScene" path="res://characters/wraith/model/wraith_empty_handed.tscn" id="45"]
+[ext_resource type="PackedScene" path="res://characters/mortis/model/mortis_empty_handed.tscn" id="46"]
+[ext_resource type="PackedScene" path="res://characters/thicket/model/thicket_empty_handed.tscn" id="47"]
+[ext_resource type="PackedScene" path="res://characters/mentor/model/mentor_empty_handed.tscn" id="48"]
 [ext_resource type="PackedScene" path="res://world/talk/talk.tscn" id="49"]
+[ext_resource type="PackedScene" path="res://characters/ember/model/ember_model.tscn" id="m43"]
+[ext_resource type="PackedScene" path="res://characters/aria/model/aria_model.tscn" id="m44"]
+[ext_resource type="PackedScene" path="res://characters/wraith/model/wraith_model.tscn" id="m45"]
+[ext_resource type="PackedScene" path="res://characters/mortis/model/mortis_model.tscn" id="m46"]
+[ext_resource type="PackedScene" path="res://characters/thicket/model/thicket_model.tscn" id="m47"]
+[ext_resource type="PackedScene" path="res://characters/mentor/model/mentor_model.tscn" id="m48"]
+[ext_resource type="Script" path="res://characters/base/leaning_staff.gd" id="50"]
+
+[sub_resource type="StandardMaterial3D" id="cushion_cloth"]
+albedo_color = Color(0.16, 0.2, 0.12, 1)
+roughness = 0.95
+
+[sub_resource type="SphereMesh" id="cushion"]
+material = SubResource("cushion_cloth")
+radius = 0.21
+height = 0.13
 
 [sub_resource type="CameraAttributesPractical" id="lens"]
 dof_blur_far_enabled = true
@@ -36,45 +52,150 @@ environment = SubResource("room")
 
 [node name="Pub" parent="." instance=ExtResource("16")]
 
+[node name="Stool6" parent="Pub"]
+position = Vector3(1.020, 0, -3.356)
+
+[node name="Cushion" type="MeshInstance3D" parent="."]
+position = Vector3(1.020, 0.53, -3.356)
+mesh = SubResource("cushion")
+
+[node name="Mug6" parent="Pub"]
+position = Vector3(0.901, 0.85, -3.767)
+rotation = Vector3(0, -2.687, 0)
+
+[node name="Stool" parent="Pub"]
+position = Vector3(1.328, 0, -4.711)
+
+[node name="Mug" parent="Pub"]
+position = Vector3(0.886, 0.85, -4.861)
+rotation = Vector3(0, -1.640, 0)
+
+[node name="Stool2" parent="Pub"]
+position = Vector3(0.308, 0, -5.655)
+
+[node name="Mug2" parent="Pub"]
+position = Vector3(0.490, 0.85, -5.227)
+rotation = Vector3(0, -2.996, 0)
+
+[node name="Stool3" parent="Pub"]
+position = Vector3(-1.020, 0, -5.244)
+
+[node name="Mug3" parent="Pub"]
+position = Vector3(-0.949, 0.85, -4.750)
+rotation = Vector3(0, 0.455, 0)
+
+[node name="Stool4" parent="Pub"]
+position = Vector3(-1.423, 0, -3.860)
+
+[node name="Mug4" parent="Pub"]
+position = Vector3(-1.109, 0.85, -4.330)
+rotation = Vector3(0, -0.901, 0)
+
+[node name="Stool5" parent="Pub"]
+position = Vector3(-0.308, 0, -2.945)
+
+[node name="Mug5" parent="Pub"]
+position = Vector3(0.096, 0.85, -3.253)
+rotation = Vector3(0, 2.549, 0)
+
+[node name="Stool7" parent="Pub"]
+position = Vector3(-4.6, 0, -6.5)
+
+[node name="Stool8" parent="Pub"]
+position = Vector3(-3.8, 0, -6.6)
+
+[node name="Stool9" parent="Pub"]
+position = Vector3(-2.9, 0, -6.6)
+
+[node name="Stool10" parent="Pub"]
+position = Vector3(-0.35, 0, -6.72)
+
+[node name="Stool11" parent="Pub"]
+position = Vector3(2.6, 0, -7.4)
+
+[node name="Staffs" type="Node3D" parent="."]
+
+[node name="EmberStaff" type="Node3D" parent="Staffs"]
+position = Vector3(0.62, 0, -6.84)
+rotation = Vector3(0, 3.262, 0)
+script = ExtResource("50")
+model = ExtResource("m43")
+lean_degrees = 15.0
+
+[node name="AriaStaff" type="Node3D" parent="Staffs"]
+position = Vector3(0.92, 0, -6.84)
+rotation = Vector3(0, 3.082, 0)
+script = ExtResource("50")
+model = ExtResource("m44")
+lean_degrees = 15.0
+
+[node name="WraithStaff" type="Node3D" parent="Staffs"]
+position = Vector3(1.22, 0, -6.84)
+rotation = Vector3(0, 2.982, 0)
+script = ExtResource("50")
+model = ExtResource("m45")
+lean_degrees = 15.0
+
+[node name="MortisStaff" type="Node3D" parent="Staffs"]
+position = Vector3(-1.52, 0, -6.84)
+rotation = Vector3(0, 3.142, 0)
+script = ExtResource("50")
+model = ExtResource("m46")
+lean_degrees = 15.0
+
+[node name="ThicketStaff" type="Node3D" parent="Staffs"]
+position = Vector3(-1.95, 0, -6.84)
+rotation = Vector3(0, 3.292, 0)
+script = ExtResource("50")
+model = ExtResource("m47")
+lean_degrees = 15.0
+
+[node name="MentorStaff" type="Node3D" parent="Staffs"]
+position = Vector3(-1.12, 0, -6.84)
+rotation = Vector3(0, 3.042, 0)
+script = ExtResource("50")
+model = ExtResource("m48")
+lean_degrees = 15.0
+
 [node name="Cast" type="Node3D" parent="."]
 
 [node name="Ember" parent="Cast" instance=ExtResource("43")]
-position = Vector3(1.218, 0, -3.172)
+position = Vector3(1.042, 0.05, -3.335)
 rotation = Vector3(0, -2.318, 0)
 
 [node name="Moves" parent="Cast/Ember"]
 autoplay = &"sit"
 
 [node name="Aria" parent="Cast" instance=ExtResource("44")]
-position = Vector3(1.586, 0, -4.791)
+position = Vector3(1.356, 0, -4.720)
 rotation = Vector3(0, -1.271, 0)
 
 [node name="Moves" parent="Cast/Aria"]
 autoplay = &"sit"
 
 [node name="Wraith" parent="Cast" instance=ExtResource("45")]
-position = Vector3(0.368, 0, -5.919)
+position = Vector3(0.315, 0, -5.685)
 rotation = Vector3(0, -0.224, 0)
 
 [node name="Moves" parent="Cast/Wraith"]
 autoplay = &"sit"
 
 [node name="Mortis" parent="Cast" instance=ExtResource("46")]
-position = Vector3(-1.218, 0, -5.428)
+position = Vector3(-1.042, 0, -5.265)
 rotation = Vector3(0, 0.824, 0)
 
 [node name="Moves" parent="Cast/Mortis"]
 autoplay = &"sit"
 
 [node name="Thicket" parent="Cast" instance=ExtResource("47")]
-position = Vector3(-1.662, 0, -3.786)
+position = Vector3(-1.452, 0, -3.851)
 rotation = Vector3(0, 1.871, 0)
 
 [node name="Moves" parent="Cast/Thicket"]
 autoplay = &"sit"
 
 [node name="Mentor" parent="Cast" instance=ExtResource("48")]
-position = Vector3(-0.368, 0, -2.681)
+position = Vector3(-0.315, 0, -2.915)
 rotation = Vector3(0, 2.918, 0)
 
 [node name="Moves" parent="Cast/Mentor"]
@@ -92,10 +213,27 @@ position = Vector3(-2.5, 1.8, -1.7)
 rotation = Vector3(-0.17, -0.74, 0)
 fov = 48.0
 
-[node name="Talk" parent="." node_paths=PackedStringArray("cast", "cameras") instance=ExtResource("49")]
+[node name="Talk" parent="." node_paths=PackedStringArray("cast", "cameras", "table") instance=ExtResource("49")]
 script_file = "res://world/village/pub_talk.txt"
 cast = NodePath("../Cast")
 cameras = NodePath("../Cameras")
+table = NodePath("../Pub/TableRound")
+mugs = Dictionary[StringName, NodePath]({
+&"Ember": NodePath("../Pub/Mug6"),
+&"Aria": NodePath("../Pub/Mug"),
+&"Wraith": NodePath("../Pub/Mug2"),
+&"Mortis": NodePath("../Pub/Mug3"),
+&"Thicket": NodePath("../Pub/Mug4"),
+&"Mentor": NodePath("../Pub/Mug5")
+})
+habits = Dictionary[StringName, Array]({
+&"Ember": [[&"table", &"mug"], [&"chin", &"mug"], [&"table", &"table"]],
+&"Thicket": [[&"mug", &"table"], [&"folded_under", &"folded_over"]],
+&"Wraith": [[&"mug", &"chin"], [&"mug", &"table"], [&"table", &"table"]],
+&"Aria": [[&"folded_under", &"folded_over"], [&"table_near", &"mug"]],
+&"Mentor": [[&"table", &"mug"], [&"folded_under", &"folded_over"]],
+&"Mortis": [[&"table_near", &"mug"], [&"folded_under", &"folded_over"]]
+})
 name_colors = Dictionary[StringName, Color]({
 &"Ember": Color(1, 0.6, 0.25, 1),
 &"Thicket": Color(0.6, 0.9, 0.35, 1),
@@ -105,4 +243,13 @@ name_colors = Dictionary[StringName, Color]({
 &"Mortis": Color(0.55, 0.95, 0.75, 1)
 })
 lens = SubResource("lens")
+plays_itself = true
+pace = Dictionary[StringName, float]({
+&"Ember": 16.5,
+&"Thicket": 12.0,
+&"Wraith": 15.5,
+&"Aria": 14.5,
+&"Mentor": 12.5,
+&"Mortis": 11.5
+})
 starts_over = true
