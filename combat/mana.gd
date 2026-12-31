@@ -35,3 +35,8 @@ func spend(cost: float) -> bool:
 	current -= cost
 	_delay_left = regen_delay
 	return true
+
+
+## For a spell that was called off.
+func give_back(cost: float) -> void:
+	current = minf(current + cost, maximum)

@@ -4,7 +4,12 @@ extends CanvasLayer
 
 signal opened
 
+## Something that goes on while time is stopped has to stop for the menu too.
+static var is_any_open := false
+
 var _mouse_before := Input.MOUSE_MODE_CAPTURED
+# Time may already be stopped, while Wraith walks her decoy.
+var _was_paused := false
 
 @onready var _main: Control = $Back/Main
 @onready var _settings: SettingsMenu = $Back/Settings
@@ -25,6 +30,11 @@ func _ready() -> void:
 	Sound.give_to_buttons(self)
 
 
+func _exit_tree() -> void:
+	if visible:
+		is_any_open = false
+
+
 # Comes before _unhandled_input, where the camera would let go of the mouse.
 func _shortcut_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause") or (visible and event.is_action_pressed("ui_cancel")):
@@ -38,12 +48,14 @@ func _shortcut_input(event: InputEvent) -> void:
 
 
 func open() -> void:
-	if visible or get_tree().paused:
+	if visible:
 		return
 	opened.emit()
 	_mouse_before = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_was_paused = get_tree().paused
 	get_tree().paused = true
+	is_any_open = true
 	%SafeSpot.visible = get_tree().has_group(&"level")
 	_show_settings(false)
 	show()
@@ -54,7 +66,8 @@ func close() -> void:
 	if not visible:
 		return
 	hide()
-	get_tree().paused = false
+	get_tree().paused = _was_paused
+	is_any_open = false
 	Input.mouse_mode = _mouse_before
 
 

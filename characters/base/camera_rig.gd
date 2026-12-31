@@ -27,7 +27,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var stick := Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
-	if look_enabled:
+	if look_enabled and not PauseMenu.is_any_open:
 		_turn(_pushed(stick * stick_speed * Settings.read(&"stick_speed") * delta))
 	if target:
 		global_position = global_position.lerp(_goal(), 1.0 - exp(-follow_speed * delta))
