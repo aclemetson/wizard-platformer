@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://characters/mentor/model/mentor_model.tscn" id="1"]
+[ext_resource type="Script" path="res://characters/base/empty_handed.gd" id="2"]
+
+[node name="MentorModel" instance=ExtResource("1")]
+script = ExtResource("2")
+chest_front = 0.2
+chin_drop = 0.155

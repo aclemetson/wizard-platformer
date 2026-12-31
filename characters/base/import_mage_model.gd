@@ -8,6 +8,9 @@ const FOLDER := "res://characters/base/materials/"
 
 func _post_import(scene: Node) -> Object:
 	for node: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		# The open right hand, for scenes without the staff. See empty_handed.gd.
+		if node.name == "FreeHandMesh":
+			node.hide()
 		for i in node.mesh.get_surface_count():
 			var material := node.mesh.surface_get_material(i)
 			if not material:

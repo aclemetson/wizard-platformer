@@ -50,7 +50,8 @@ func _test_seats() -> void:
 	for actor: Node3D in talk.cast.get_children():
 		var skeleton: Skeleton3D = actor.find_child("Skeleton3D")
 		var hips := (skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("hips"))).origin.y
-		_check("%s sits" % actor.name, absf(hips - 0.62) < 0.03, hips)
+		# A short mage may have a cushion.
+		_check("%s sits" % actor.name, absf(hips - 0.62 - actor.position.y) < 0.03 and actor.position.y < 0.08, hips)
 		var eyes: float = actor.get_node("Face").eye_position().y
 		_check("%s sees over the table" % actor.name, eyes > 0.95, eyes)
 

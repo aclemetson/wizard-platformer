@@ -7,6 +7,13 @@ extends Node
 ##
 ## The brackets are optional and hold an expression from MageFace, a camera from under Cameras, or
 ## both. Without a camera, the shot is a close one of whoever speaks. Lines starting with # are notes.
+## Mages without their staff (EmptyHanded) talk with their hands. What they do suits the mood, or put
+## a gesture from HandLanguage where it should happen:
+##
+##     Ember (cocky): I put out the [shrug] curtain. Ask [point Aria] her. A toast! [toast all]
+##
+## A name after the gesture is who it is meant for, and "all" has everyone do it.
+##
 ## Space, click or the jump button moves on. The first press finishes the current line.
 
 signal finished
@@ -29,6 +36,11 @@ const REACTIONS := {
 @export var starts_over := false
 ## Hands that hold something and shouldn't gesture: "L", "R" or both, for each name.
 @export var busy_hands: Dictionary[StringName, Array] = {}
+## A round table for hands to rest on, and who drinks from which mug.
+@export var table: Node3D
+@export var mugs: Dictionary[StringName, NodePath] = {}
+## Where each mage's hands like to rest, as [left, right] poses from HandLanguage to change between.
+@export var habits: Dictionary[StringName, Array] = {}
 
 var lines: Array[Dictionary] = []
 ## What is wrong with the script, in words.
@@ -37,6 +49,8 @@ var index := -1
 var speaker: MageFace
 
 var _faces: Dictionary[StringName, MageFace] = {}
+var _hands: Dictionary[StringName, HandLanguage] = {}
+var _next_mark := 0
 var _listener: MageFace
 var _shot := Camera3D.new()
 
@@ -55,7 +69,10 @@ func _ready() -> void:
 		face.max_head_turn_degrees = HEAD_TURN
 		face.has_look_target = true
 		_faces[actor.name] = face
-		BodyLanguage.give_to(actor, busy_hands.get(actor.name, [] as Array[String]))
+		var body := BodyLanguage.give_to(actor, busy_hands.get(actor.name, [] as Array[String]))
+		if body.hands:
+			_hands[actor.name] = body.hands
+			_seat(body.hands, actor.name)
 		face.paused.connect(_on_paused.bind(face))
 		_hold_lights(actor)
 	read(FileAccess.get_file_as_string(script_file))
@@ -67,6 +84,20 @@ func _ready() -> void:
 		await get_tree().process_frame
 	_panel.show()
 	next()
+
+
+func _seat(hands: HandLanguage, who: StringName) -> void:
+	if table:
+		var box := AABB()
+		for mesh: MeshInstance3D in table.find_children("*", "MeshInstance3D", true, false):
+			var part := mesh.global_transform * mesh.get_aabb()
+			box = box.merge(part) if box.size else part
+		hands.table_top = Vector3(box.get_center().x, box.end.y, box.get_center().z)
+		hands.table_radius = minf(box.size.x, box.size.z) / 2.0
+	if mugs.has(who):
+		hands.give_mug(get_node(mugs[who]))
+	if habits.has(who):
+		hands.set_habits(habits[who])
 
 
 ## What burns or glows in a hand or a lantern goes where that goes.
@@ -99,7 +130,7 @@ func read(text: String) -> void:
 		if not found:
 			problems.append("line %d should look like \"Name (expression): words\"" % number)
 			continue
-		var line := {who = StringName(found.get_string(1)), face = &"neutral", camera = "", words = found.get_string(3)}
+		var line := {who = StringName(found.get_string(1)), face = &"neutral", camera = "", words = "", marks = []}
 		if not _faces.has(line.who):
 			problems.append("line %d: nobody here is called %s" % [number, line.who])
 			continue
@@ -111,7 +142,29 @@ func read(text: String) -> void:
 				line.camera = word
 			else:
 				problems.append("line %d: \"%s\" is not an expression or a camera" % [number, word])
+		_read_words(line, found.get_string(3), number)
 		lines.append(line)
+
+
+## Takes the [gestures] out of the words and remembers how far in each one comes.
+func _read_words(line: Dictionary, text: String, number: int) -> void:
+	var rest := text
+	while true:
+		var from := rest.find("[")
+		var to := rest.find("]", from)
+		if from < 0 or to < 0:
+			break
+		var gesture := rest.substr(from + 1, to - from - 1).strip_edges()
+		var whom := StringName(gesture.get_slice(" ", 1)) if " " in gesture else &""
+		gesture = gesture.get_slice(" ", 0).to_lower()
+		if not HandLanguage.GESTURES.has(StringName(gesture)):
+			problems.append("line %d: \"%s\" is not a gesture" % [number, gesture])
+		elif whom and whom != &"all" and not _faces.has(whom):
+			problems.append("line %d: nobody here is called %s" % [number, whom])
+		else:
+			line.marks.append([from, StringName(gesture), whom])
+		rest = rest.left(from) + rest.substr(to + 1).strip_edges(true, false)
+	line.words = rest
 
 
 func next() -> void:
@@ -128,6 +181,11 @@ func next() -> void:
 	if face != speaker:
 		_listener = speaker if speaker else _next_other(line.who)
 		speaker = face
+	_next_mark = 0
+	for hands: HandLanguage in _hands.values():
+		hands.settle()
+	if _hands.has(line.who) and line.marks:
+		_hands[line.who].keep_still()
 	speaker.express(line.face)
 	speaker.say(line.words)
 	for other: MageFace in _faces.values():
@@ -150,7 +208,35 @@ func _process(_delta: float) -> void:
 		var other := _listener if face == speaker else speaker
 		if other:
 			face.look_target = other.eye_position()
+	for who in _hands:
+		_hands[who].aim = _faces[who].look_target
+	_do_gestures()
 	_words.visible_characters = speaker.spoken if speaker.is_talking() else -1
+
+
+func _do_gestures() -> void:
+	if index < 0 or index >= lines.size() or not _hands.has(lines[index].who) or not speaker.is_talking():
+		return
+	var marks: Array = lines[index].marks
+	# A hand sets off just before the word it goes with.
+	while _next_mark < marks.size() and speaker.spoken >= marks[_next_mark][0] - 3:
+		var mark: Array = marks[_next_mark]
+		_next_mark += 1
+		if _faces.has(mark[2]):
+			_listener = _faces[mark[2]]
+			_hands[lines[index].who].aim = _listener.eye_position()
+		_hands[lines[index].who].gesture(mark[1])
+		if mark[2] == &"all":
+			for who in _hands:
+				if who != lines[index].who:
+					_join_in(_hands[who], mark[1])
+
+
+func _join_in(hands: HandLanguage, gesture: StringName) -> void:
+	var said := index
+	await get_tree().create_timer(randf_range(0.25, 0.8)).timeout
+	if index == said:
+		hands.gesture(gesture)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -195,6 +281,7 @@ func _frame(actor: Node3D) -> void:
 	var side := 1.0
 	if _listener and ahead.cross(_listener.eye_position() - eyes).y < 0.0:
 		side = -1.0
-	_shot.global_position = eyes + ahead.rotated(Vector3.UP, 0.34 * side) * 1.5 + Vector3.UP * 0.06
-	_shot.look_at(eyes - Vector3.UP * 0.07)
+	_shot.global_position = eyes + ahead.rotated(Vector3.UP, 0.34 * side) * 1.85 + Vector3.UP * 0.08
+	# Low enough to see what the hands are doing.
+	_shot.look_at(eyes - Vector3.UP * (0.20 if _hands.has(actor.name) else 0.07))
 	_shot.make_current()

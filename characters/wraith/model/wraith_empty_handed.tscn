@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://characters/wraith/model/wraith_model.tscn" id="1"]
+[ext_resource type="Script" path="res://characters/base/empty_handed.gd" id="2"]
+
+[node name="WraithModel" instance=ExtResource("1")]
+script = ExtResource("2")
+chest_front = 0.15
+chin_drop = 0.145

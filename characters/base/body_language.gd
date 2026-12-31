@@ -1,7 +1,7 @@
 class_name BodyLanguage
 extends SkeletonModifier3D
 ## Lets a mage's body join in with their face while they stand or sit: breathing, a posture for each
-## mood, and hands that move with the words. Works on top of whatever move is playing.
+## mood, and hands that move with the words. A mage without their staff gets a HandLanguage too. Works on top of whatever move is playing.
 
 ## How each mood sits in the body: lean forward (degrees), raise shoulders (cm), lift chest (degrees),
 ## breaths per second.
@@ -22,6 +22,11 @@ const POSTURES := {
 ## Hands that hold something are left alone.
 @export var busy_hands: Array[String] = []
 
+## Extra lean (degrees forward) and shoulder height (cm) that go with what the hands are doing.
+var lean := 0.0
+var raise := 0.0
+var hands: HandLanguage
+
 var _posture := [0.0, 0.0, 0.0, 0.24]
 var _breath := 0.0
 var _clock := 0.0
@@ -40,6 +45,8 @@ static func give_to(model: Node3D, hands_busy: Array[String] = []) -> BodyLangua
 	# Before the springs, so cloaks swing along.
 	skeleton.move_child(body, 0)
 	body.face.stressed.connect(body._on_stressed)
+	if model is EmptyHanded:
+		body.hands = HandLanguage.give_to(model, body)
 	return body
 
 
@@ -56,8 +63,9 @@ func _on_stressed(strength: float) -> void:
 func _process_modification_with_delta(delta: float) -> void:
 	var skeleton := get_skeleton()
 	var goal: Array = POSTURES[face.mood()]
+	var extra := [lean, raise, 0.0, 0.0]
 	for i in 4:
-		_posture[i] = lerpf(_posture[i], goal[i], 1.0 - exp(-3.5 * delta))
+		_posture[i] = lerpf(_posture[i], goal[i] + extra[i], 1.0 - exp(-3.5 * delta))
 	_clock += delta
 	_breath += delta * _posture[3] * TAU
 	# In is quicker than out.
