@@ -69,7 +69,7 @@ func _find_target(from: Vector3) -> Node3D:
 		for target: Node3D in get_tree().get_nodes_in_group(group):
 			var offset := _aim_point(target) - from
 			var flat := Vector3(offset.x, 0.0, offset.z)
-			if flat.is_zero_approx() or offset.length() > assist_range or absf(offset.y) > assist_height:
+			if flat.is_zero_approx() or offset.length() - Enemy.girth_of(target) > assist_range or absf(offset.y) > assist_height:
 				continue
 			var angle := heading.angle_to(flat)
 			if angle < best_angle:

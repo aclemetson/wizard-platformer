@@ -17,10 +17,15 @@ extends Node3D
 ## Off while the mage wheel uses the mouse and right stick.
 var look_enabled := true
 
+## Metres the view is shaken by. Dies away on its own.
+var _shaking := 0.0
+
 @onready var arm: SpringArm3D = $Arm
+@onready var _camera: Camera3D = $Arm/Camera
 
 
 func _ready() -> void:
+	add_to_group("camera_rigs")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	snap_to_target()
 
@@ -31,6 +36,14 @@ func _process(delta: float) -> void:
 		_turn(_pushed(stick * stick_speed * Settings.read(&"stick_speed") * delta))
 	if target:
 		global_position = global_position.lerp(_goal(), 1.0 - exp(-follow_speed * delta))
+	_shaking = move_toward(_shaking, 0.0, delta * maxf(_shaking * 5.0, 0.1))
+	_camera.h_offset = _shaking * randf_range(-1.0, 1.0)
+	_camera.v_offset = _shaking * randf_range(-1.0, 1.0)
+
+
+## Something heavy came down there. Felt less from further away.
+func shake(amount: float, from: Vector3) -> void:
+	_shaking = maxf(_shaking, amount * clampf(1.0 - global_position.distance_to(from) / 30.0, 0.0, 1.0))
 
 
 func _unhandled_input(event: InputEvent) -> void:

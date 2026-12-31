@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/guardian/guardian.gd" id="1"]
+[ext_resource type="Script" path="res://enemies/guardian/guardian_look.gd" id="2"]
+[ext_resource type="PackedScene" path="res://enemies/effects/crash_burst.tscn" id="crash"]
+[ext_resource type="PackedScene" path="res://enemies/effects/clang_burst.tscn" id="clang"]
+[ext_resource type="PackedScene" path="res://enemies/puffcap/spore.tscn" id="spore"]
+[ext_resource type="Material" path="res://enemies/effects/danger_ring.tres" id="ring"]
+[ext_resource type="Mesh" path="res://combat/nature/clod_mesh.tres" id="clod"]
+[ext_resource type="PackedScene" path="res://enemies/guardian/guardian.glb" id="model"]
+[ext_resource type="Shader" path="res://enemies/effects/danger_ring.gdshader" id="ring_shader"]
+[ext_resource type="Mesh" path="res://combat/fire/spark_mesh.tres" id="spark"]
+[ext_resource type="Mesh" path="res://combat/light/ray_mesh.tres" id="ray"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+radius = 1.4
+height = 3.6
+
+[sub_resource type="PlaneMesh" id="mark"]
+material = ExtResource("ring")
+
+[sub_resource type="ShaderMaterial" id="cue"]
+resource_local_to_scene = true
+shader = ExtResource("ring_shader")
+
+[sub_resource type="PlaneMesh" id="cue_mesh"]
+resource_local_to_scene = true
+material = SubResource("cue")
+size = Vector2(5.2, 5.2)
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 0.35), 0.0, 6.0, 0, 0, Vector2(0.2, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.4, 0.0, 0, 0]
+point_count = 3
+
+[node name="Guardian" type="CharacterBody3D" groups=["enemies", "damageable", "burnable", "snareable", "living"]]
+collision_layer = 4
+collision_mask = 5
+script = ExtResource("1")
+spore_scene = ExtResource("spore")
+crash_scene = ExtResource("crash")
+clang_scene = ExtResource("clang")
+voice = &"rootback"
+girth = 1.4
+speed = 2.6
+acceleration = 40.0
+turn_speed = 2.2
+sight = 40.0
+territory = 40.0
+push = 12.0
+stun_time = 0.0
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.8, 0)
+shape = SubResource("shape")
+
+[node name="AimPoint" type="Marker3D" parent="."]
+position = Vector3(0, 1.5, 0)
+
+[node name="Mark" type="MeshInstance3D" parent="."]
+top_level = true
+visible = false
+cast_shadow = 0
+mesh = SubResource("mark")
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Pose" type="Node3D" parent="Visual"]
+
+[node name="Model" parent="Visual/Pose" instance=ExtResource("model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Cue" type="MeshInstance3D" parent="Visual"]
+visible = false
+position = Vector3(0, 0.12, 0)
+cast_shadow = 0
+mesh = SubResource("cue_mesh")
+
+[node name="HeartLight" type="OmniLight3D" parent="Visual"]
+position = Vector3(0, 2.2, -2)
+light_color = Color(1, 0.3, 0.6, 1)
+light_energy = 0.0
+omni_range = 6.0
+
+[node name="Embers" type="CPUParticles3D" parent="Visual"]
+cast_shadow = 0
+emitting = false
+amount = 26
+lifetime = 1.1
+mesh = ExtResource("spark")
+scale_amount_curve = SubResource("shrink")
+emission_shape = 1
+emission_sphere_radius = 0.4
+direction = Vector3(0, 1, 0)
+spread = 40.0
+gravity = Vector3(0, 0.8, 0)
+initial_velocity_min = 0.3
+initial_velocity_max = 0.9
+scale_amount_min = 1.0
+scale_amount_max = 2.2
+
+[node name="Rays" type="CPUParticles3D" parent="Visual"]
+position = Vector3(0, 2.2, -1.2)
+cast_shadow = 0
+emitting = false
+amount = 30
+lifetime = 1.0
+mesh = ExtResource("ray")
+scale_amount_curve = SubResource("shrink")
+emission_shape = 1
+emission_sphere_radius = 0.5
+direction = Vector3(0, 0.5, -1)
+spread = 60.0
+gravity = Vector3(0, 0.6, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 2.2
+scale_amount_min = 1.0
+scale_amount_max = 2.0
+
+[node name="Dust" type="CPUParticles3D" parent="Visual"]
+position = Vector3(0, 0.1, 0.4)
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 0.7
+local_coords = false
+mesh = ExtResource("clod")
+emission_shape = 1
+emission_sphere_radius = 0.9
+direction = Vector3(0, 1, 1)
+spread = 55.0
+gravity = Vector3(0, -9, 0)
+initial_velocity_min = 2.5
+initial_velocity_max = 5.5
+scale_amount_min = 1.0
+scale_amount_max = 2.2

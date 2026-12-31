@@ -29,7 +29,7 @@ func _ready() -> void:
 	if ground:
 		to = ground.position
 	_mark.top_level = true
-	_mark.global_position = to + Vector3.UP * 0.05
+	_mark.global_position = to + Vector3.UP * 0.08
 	_mark.scale = Vector3.ONE * 0.01
 	create_tween().tween_property(_mark, "scale", Vector3.ONE * radius, flight_time * 0.5).set_trans(
 		Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

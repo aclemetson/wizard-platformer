@@ -17,4 +17,4 @@ They were cut, layered, repitched and evened out for this game.
 | [Forest Ambience](https://opengameart.org/content/forest-ambience), [Birds and Wind](https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth) | the jungle |
 
 The bells, the fire and the crickets were made for this game with a program, and so was the music
-(`assets/music/build_music.py`).
+(`assets/music/build_music.py` and `build_guardian_music.py`).

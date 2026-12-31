@@ -28,6 +28,8 @@ const STRAY_BURST := preload("res://enemies/effects/stray_burst.tscn")
 @export var stun_time := 0.35
 ## Its sounds are called <voice>_hurt and <voice>_<what CRIES says>.
 @export var voice: StringName
+## From its middle to its side, for one so big that nobody gets near its middle.
+@export var girth := 0.0
 
 var state := &"move"
 var state_time := 0.0
@@ -90,6 +92,11 @@ func _enter(next: StringName) -> void:
 func _cry(what: String) -> void:
 	if StringName(voice + what) in Sound.BANK:
 		Sound.at(self, voice + what)
+
+
+## How much nearer something's side is than its middle.
+static func girth_of(target: Node3D) -> float:
+	return target.girth if target is Enemy else 0.0
 
 
 func is_charmed() -> bool:
