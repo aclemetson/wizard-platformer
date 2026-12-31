@@ -192,7 +192,7 @@ func _test_beetle() -> void:
 	party.active.teleport(_on_ground(Vector3(-46.5, 0, -33)))
 	_look_at(Vector3(-60, 0, -33))
 	await _frames(3)
-	_tap("ability")
+	await _project()
 	await _frames(30)
 	party.active.teleport(_on_ground(Vector3(-28, 0, -27)))
 	var smashed := await _until(func() -> bool: return not is_instance_valid(wall) or not wall.is_in_group("breakable"), 480)
@@ -214,8 +214,8 @@ func _test_twin_plates() -> void:
 	await _steer(Vector3(32.5, 0, -37.3), 120)
 	party.active.mana.current = 100.0
 	_look_at(Vector3(32.5, 0, -54))
-	_tap("ability")
-	await _frames(92)
+	await _project()
+	await _frames(25)
 	_tap("ability")
 	await _frames(30)
 	await _steer(Vector3(32.5, 0, -54), 60)
@@ -298,8 +298,8 @@ func _take(crystal: String) -> bool:
 func _swap_across(from: Vector3, to: Vector3) -> void:
 	await _be("Wraith", from)
 	_look_at(to)
-	_tap("ability")
-	await _frames(92)
+	await _project()
+	await _frames(25)
 	_tap("ability")
 	await _frames(40)
 
@@ -401,3 +401,18 @@ func _check(label: String, passed: bool, got: Variant) -> void:
 	if not passed:
 		failures += 1
 	print("%s  %s (%s)" % ["ok  " if passed else "FAIL", label, got])
+
+## Walks Wraith's decoy forwards until its steps run out, or for so many ticks.
+func _project(ticks := 200, leave := true) -> void:
+	var caster: DecoyCaster = party.active.get_node("DecoyCaster")
+	_tap("ability")
+	await _frames(2)
+	Input.action_press("move_forward")
+	for i in ticks:
+		if not caster.is_walking:
+			break
+		await physics_frame
+	Input.action_release("move_forward")
+	if leave and caster.is_walking:
+		_tap("ability")
+	await _frames(2)

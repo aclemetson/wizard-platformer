@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://characters/base/mage.tscn" id="1"]
 [ext_resource type="Script" path="res://combat/decoy_caster.gd" id="2"]
 [ext_resource type="PackedScene" path="res://combat/decoy.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://combat/projection_view.tscn" id="view"]
 [ext_resource type="Script" path="res://combat/projectile_caster.gd" id="4"]
 [ext_resource type="PackedScene" path="res://combat/charm_bolt.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://characters/wraith/model/wraith_model.tscn" id="10"]
@@ -91,6 +92,7 @@ model = NodePath("../Visual/Wraith")
 script = ExtResource("2")
 mage = NodePath("..")
 decoy_scene = ExtResource("3")
+view_scene = ExtResource("view")
 
 [node name="CharmCaster" type="Node" parent="." node_paths=PackedStringArray("mage")]
 script = ExtResource("4")

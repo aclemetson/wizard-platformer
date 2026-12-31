@@ -59,6 +59,7 @@ var _dodge_velocity := Vector3.ZERO
 var _safe_left := 0.0
 # Kept here rather than read from is_on_floor(), which goes stale while a mage is out of play.
 var _grounded := false
+var _waits_for_release := false
 
 @onready var visual: Node3D = $Visual
 @onready var mana: Mana = $Mana
@@ -278,11 +279,20 @@ func _update_horizontal(delta: float) -> void:
 		visual.rotation.y = lerp_angle(visual.rotation.y, heading, 1.0 - exp(-turn_speed * delta))
 
 
+## The stick or keys moved something else until now. They have to be let go before they count again.
+func wait_for_release() -> void:
+	_waits_for_release = true
+
+
 ## Stick or key input turned to match the camera. Length is 0 to 1.
 func input_direction() -> Vector3:
 	if not is_active:
 		return Vector3.ZERO
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if input.is_zero_approx():
+		_waits_for_release = false
+	elif _waits_for_release:
+		return Vector3.ZERO
 	return Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, _camera_yaw())
 
 
