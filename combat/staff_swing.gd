@@ -3,6 +3,8 @@ extends AttackCaster
 ## Every mage's free melee attack: a combo that moves on one step per button press.
 ## Stop pressing and it ends there; the next press starts again from the first step.
 
+const PULLS_UNTIL := 1.3
+
 @export var combo: Array[SwingStep] = []
 ## How long after a swing's cooldown the next press still continues the combo.
 @export var combo_window := 0.35
@@ -52,7 +54,9 @@ func _cast() -> void:
 		mage.velocity += mage.facing() * _step.lunge
 	_swinging = true
 	_windup_left = _step.windup
-	_trail.sweep(_step.windup)
+	_trail.sweep(0.05 if _step.whirl else _step.windup, _step.whirl if _step.whirl else 0.14)
+	mage.whirl(_step.whirl)
+	Sound.at(mage, &"swing_heavy" if _step.damage > 1 or _step.whirl else &"swing")
 	if _tween:
 		_tween.kill()
 	_staff.rotation = _step.staff_from
@@ -72,7 +76,10 @@ func _strike() -> void:
 		offset.y = 0.0
 		if offset.length() > _step.reach or facing.angle_to(offset) > deg_to_rad(_step.half_angle_degrees):
 			continue
-		target.take_damage(_step.damage, offset.normalized() * _step.push + Vector3.UP * _step.lift)
+		# Nothing is pulled closer than arm's length.
+		var push := _step.push if _step.push > 0.0 or offset.length() > PULLS_UNTIL else 0.0
+		target.take_damage(_step.damage, offset.normalized() * push + Vector3.UP * _step.lift)
 		hit = true
 	if hit:
+		Sound.at(mage, &"hit_heavy" if _step.damage > 1 else &"hit")
 		HitPause.play(get_tree(), _step.hit_pause)

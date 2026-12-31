@@ -63,8 +63,12 @@ func switch_to_next() -> void:
 
 
 func switch_to(mage: Mage) -> void:
-	if mage == active:
-		return
+	if mage != active:
+		_swap_in(mage)
+		Sound.at(active, &"switch_mage")
+
+
+func _swap_in(mage: Mage) -> void:
 	var previous := active
 	active = mage
 	active.enter_play()
@@ -75,12 +79,21 @@ func switch_to(mage: Mage) -> void:
 	switched.emit(active)
 
 
+## Starts with this mage, if there is one by that name.
+func bring_in(who: String) -> void:
+	var mage := get_node_or_null(NodePath(who)) as Mage if who else null
+	if mage and mage != active:
+		_swap_in(mage)
+
+
 func restore_health() -> void:
 	health = max_health
 	health_changed.emit(health)
 
 
 func _on_healed(amount: int) -> void:
+	if health < max_health:
+		Sound.at(active, &"heal")
 	health = mini(health + amount, max_health)
 	health_changed.emit(health)
 
@@ -88,11 +101,15 @@ func _on_healed(amount: int) -> void:
 func _on_hit(amount: int, knockback: Vector3) -> void:
 	if _safe_left > 0.0 or active.is_untouchable():
 		return
+	if is_instance_valid(active.guard) and active.guard.absorb():
+		return
 	_safe_left = safe_time
 	health = maxi(health - amount, 0)
 	health_changed.emit(health)
 	HitPause.play(get_tree())
+	Sound.at(active, &"hurt")
 	if health == 0:
+		Sound.ui(&"defeat")
 		defeated.emit()
 	else:
 		active.knock_back(knockback)

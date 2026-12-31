@@ -33,6 +33,7 @@ const CHUNK := 22.0
 
 
 func _ready() -> void:
+	add_to_group("scatter")
 	_grow()
 
 
@@ -51,11 +52,13 @@ func _grow() -> void:
 	for mesh: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
 		for spot: Vector2i in chunks:
 			var places: Array = chunks[spot]
+			var height: float = places[0].origin.y
+			places = _mixed(places) # So leaving out the last ones thins them evenly.
 			var many := MultiMesh.new()
 			many.transform_format = MultiMesh.TRANSFORM_3D
 			many.mesh = mesh.mesh
 			many.instance_count = places.size()
-			var middle := Vector3((spot.x + 0.5) * CHUNK, places[0].origin.y, (spot.y + 0.5) * CHUNK)
+			var middle := Vector3((spot.x + 0.5) * CHUNK, height, (spot.y + 0.5) * CHUNK)
 			for i in places.size():
 				many.set_instance_transform(i, Transform3D(places[i].basis, places[i].origin - middle) * mesh.transform)
 			var node := MultiMeshInstance3D.new()
@@ -66,6 +69,29 @@ func _grow() -> void:
 			node.visibility_range_end = visible_to + CHUNK * 0.5 if visible_to > 0.0 else 0.0
 			add_child(node)
 	source.free()
+	thin_out()
+
+
+## Draws fewer small plants, and not as far, on lower graphics settings. Trees always stay.
+func thin_out() -> void:
+	if visible_to <= 0.0 or Engine.is_editor_hint():
+		return
+	var chosen := Settings.quality()
+	for node: MultiMeshInstance3D in find_children("*", "MultiMeshInstance3D", false, false):
+		node.visibility_range_end = visible_to * chosen.plants_reach + CHUNK * 0.5
+		node.multimesh.visible_instance_count = ceili(node.multimesh.instance_count * chosen.plants)
+
+
+func _mixed(places: Array) -> Array:
+	var random := RandomNumberGenerator.new()
+	random.seed = random_seed
+	var order := places.duplicate()
+	for i in range(order.size() - 1, 0, -1):
+		var other := random.randi_range(0, i)
+		var held: Transform3D = order[i]
+		order[i] = order[other]
+		order[other] = held
+	return order
 
 
 func _place(data: GroundData) -> Dictionary[Vector2i, Array]:

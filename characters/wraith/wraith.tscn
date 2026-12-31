@@ -8,6 +8,48 @@
 [ext_resource type="PackedScene" path="res://characters/wraith/model/wraith_model.tscn" id="10"]
 [ext_resource type="Script" path="res://characters/base/mage_animator.gd" id="11"]
 [ext_resource type="Script" path="res://characters/wraith/palm_moth.gd" id="12"]
+[ext_resource type="Script" path="res://combat/swing_step.gd" id="swing"]
+[ext_resource type="Script" path="res://combat/vanish.gd" id="vanish"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("swing")
+move = &"swing_1"
+push = 1.2
+windup = 0.06
+cooldown = 0.2
+hit_pause = 0.03
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("swing")
+move = &"swing_2"
+push = 1.2
+windup = 0.06
+cooldown = 0.2
+hit_pause = 0.03
+
+[sub_resource type="Resource" id="swing_3"]
+script = ExtResource("swing")
+move = &"swing_3"
+reach = 2.2
+half_angle_degrees = 180.0
+push = 1.5
+windup = 0.12
+cooldown = 0.36
+whirl = 0.34
+lunge = 2.0
+hit_pause = 0.03
+
+[sub_resource type="Resource" id="swing_4"]
+script = ExtResource("swing")
+move = &"swing_4"
+reach = 2.6
+half_angle_degrees = 40.0
+push = 10.0
+lift = 3.0
+windup = 0.1
+cooldown = 0.38
+lunge = 6.0
+hit_pause = 0.08
 
 [node name="Wraith" instance=ExtResource("1")]
 theme_color = Color(0.78, 0.6, 1, 1)
@@ -52,8 +94,17 @@ decoy_scene = ExtResource("3")
 
 [node name="CharmCaster" type="Node" parent="." node_paths=PackedStringArray("mage")]
 script = ExtResource("4")
+sound = &"charm_cast"
 projectile_scene = ExtResource("5")
 mage = NodePath("..")
 cooldown = 0.8
 mana_cost = 35.0
 assist_groups = Array[StringName]([&"charmable"])
+
+[node name="StaffSwing" parent="."]
+combo = Array[ExtResource("swing")]([SubResource("swing_1"), SubResource("swing_2"), SubResource("swing_3"), SubResource("swing_4")])
+
+[node name="Vanish" type="Node" parent="." node_paths=PackedStringArray("mage", "model")]
+script = ExtResource("vanish")
+mage = NodePath("..")
+model = NodePath("../Visual/Wraith")

@@ -19,6 +19,16 @@ func _ready() -> void:
 		leaf.get_node("Collision").disabled = true
 
 
+## Grown on an earlier visit.
+func restore() -> void:
+	remove_from_group("growable")
+	_sprout.hide()
+	_stalk.show()
+	for leaf: Node3D in _leaves:
+		leaf.show()
+		leaf.get_node("Collision").disabled = false
+
+
 func grow() -> void:
 	if not is_in_group("growable"):
 		return
@@ -27,6 +37,7 @@ func grow() -> void:
 	_stalk.show()
 	_stalk.scale = Vector3(0.3, 0.01, 0.3)
 	_burst(global_position)
+	Sound.at(self, &"grow")
 	var top: float = _leaves.map(func(leaf: Node3D) -> float: return leaf.position.y).max()
 	var tween := create_tween().set_parallel()
 	tween.tween_property(_stalk, "scale", Vector3.ONE, grow_time)

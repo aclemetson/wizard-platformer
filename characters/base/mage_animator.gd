@@ -10,14 +10,16 @@ const UPPER_BODY: Array[String] = [
 	"sleeve_L", "sleeve_tip_L", "sleeve_R", "sleeve_tip_R", "lantern"]
 const LOWER_BODY: Array[String] = [
 	"hips", "thigh_L", "shin_L", "foot_L", "thigh_R", "shin_R", "foot_R"]
-const SWINGS: Array[String] = ["swing_1", "swing_2", "swing_3"]
+const SWINGS: Array[String] = ["swing_1", "swing_2", "swing_3", "swing_4"]
 ## The legs join in with these while the mage stands still.
 const STEPS: Array[String] = [
-	"swing_1", "swing_2", "swing_3", "cast", "grow", "trick", "snap", "send", "bless"]
+	"swing_1", "swing_2", "swing_3", "swing_4", "cast", "grow", "trick", "snap", "send", "bless", "ward"]
 const ACTS: Array[String] = [
-	"swing_1", "swing_2", "swing_3", "cast", "grow", "trick", "snap", "send", "bless", "hurt"]
+	"swing_1", "swing_2", "swing_3", "swing_4", "cast", "grow", "trick", "snap", "send", "bless", "ward", "hurt"]
 ## Faster than this, the legs keep running instead of stepping into a swing.
 const STEPPING_SPEED := 2.5
+## How far through the run the first foot comes down. The other does half a run later.
+const FOOT_DOWN := 0.375
 ## Speed at which the run fully replaces standing.
 const FULL_RUN_SPEED := 3.0
 
@@ -36,6 +38,7 @@ var state := &"ground"
 
 var _tree := AnimationTree.new()
 var _run := 0.0
+var _last_foot := 0
 var _was_grounded := true
 var _fall_speed := 0.0
 var _was_staggered := false
@@ -43,8 +46,11 @@ var _face_left := 0.0
 var _stepping := false
 var _step_time := 0.0
 var _dodge_move := &"dodge"
+var _whirl_time := 0.0
+var _whirl_left := 0.0
 
 @onready var _face: MageFace = model.get_node_or_null("Face")
+@onready var _faces := model.rotation.y
 @onready var _player: AnimationPlayer = model.get_node("Moves")
 
 
@@ -55,6 +61,9 @@ func _ready() -> void:
 	_build_tree()
 	_add_staff_tip()
 	mage.acted.connect(_on_acted)
+	mage.whirled.connect(func(seconds: float) -> void:
+		_whirl_time = seconds
+		_whirl_left = seconds)
 
 
 ## Puts something from the model's scene into a hand, or on any other bone, where it is now.
@@ -72,8 +81,21 @@ static func hold(held: Node3D, on_model: Node3D, bone: String) -> void:
 func _notification(what: int) -> void:
 	# Switched out: don't finish an old swing on the way back in.
 	if what == NOTIFICATION_DISABLED and _tree.active:
+		_whirl_time = 0.0
+		model.rotation.y = _faces
 		for layer: String in ["act", "legs", "landing"]:
 			_tree["parameters/%s/request" % layer] = AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT
+
+
+## The model turns on its own, so the way the mage faces doesn't change.
+func _physics_process(delta: float) -> void:
+	if _whirl_time <= 0.0:
+		return
+	_whirl_left = maxf(_whirl_left - delta, 0.0)
+	model.rotation.y = _faces + TAU * ease(1.0 - _whirl_left / _whirl_time, 0.75)
+	if _whirl_left == 0.0:
+		_whirl_time = 0.0
+		model.rotation.y = _faces
 
 
 func _process(delta: float) -> void:
@@ -93,6 +115,12 @@ func _process(delta: float) -> void:
 	_run = lerpf(_run, clampf(speed / FULL_RUN_SPEED, 0.0, 1.0), 1.0 - exp(-14.0 * delta))
 	_tree["parameters/go/blend_amount"] = _run
 	_tree["parameters/pace/scale"] = clampf(speed / mage.run_speed, 0.45, 1.3)
+	# Counts the feet coming down, which they do in the same places of everybody's run.
+	var run_length := _player.get_animation(&"run").length
+	var foot := posmod(floori(float(_tree["parameters/run/current_position"]) / run_length * 2.0 - 2.0 * FOOT_DOWN), 2)
+	if foot != _last_foot and next == &"ground" and _run > 0.35:
+		mage.stepped.emit()
+	_last_foot = foot
 
 	# A run carries straight on through a landing; only a standing one bends the knees.
 	if grounded and not _was_grounded and _fall_speed > 4.0 and speed < 2.5:

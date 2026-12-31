@@ -18,5 +18,6 @@ func _physics_process(_delta: float) -> void:
 	if now == pressed:
 		return
 	pressed = now
+	Sound.at(self, &"plate", 0.0 if pressed else -6.0, 1.0 if pressed else 1.25)
 	_button.position.y = _up_height - (0.08 if pressed else 0.0)
 	_material.emission_enabled = pressed

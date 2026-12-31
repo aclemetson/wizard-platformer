@@ -6,6 +6,7 @@ const CHARMED := Color(1.0, 0.62, 1.5)
 
 var _core_drift := Vector3.ZERO
 var _last_velocity := Vector3.ZERO
+var _hops := 0
 
 @onready var _jelly: MeshInstance3D = $Pose/Model/Jelly
 @onready var _core: Node3D = $Pose/Model/Core
@@ -39,6 +40,10 @@ func _animate(delta: float) -> void:
 			# One hop per metre and a bit: up through the middle, flat on the ground.
 			var hop := absf(sin(_stride * 2.4))
 			height = 0.26 * hop * _pace
+			var hops := int(_stride * 2.4 / PI)
+			if hops != _hops and _pace > 0.3:
+				Sound.at(enemy, &"gloop_hop")
+			_hops = hops
 			goal += (0.3 * hop - 0.17) * _pace
 	if _sting > 0.0:
 		eyes = 0.3

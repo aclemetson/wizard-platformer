@@ -54,6 +54,7 @@ func _lob(target: Node3D) -> void:
 	spore.damage = damage
 	spore.hits_enemies = is_charmed()
 	get_parent().add_child(spore)
+	_cry("_lob")
 
 
 ## Goes off at once. It doesn't care whose side anybody is on.

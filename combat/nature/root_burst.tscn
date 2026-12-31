@@ -11,6 +11,7 @@ point_count = 3
 
 [node name="RootBurst" type="Node3D"]
 script = ExtResource("1")
+sound = &"roots"
 lasts = 1.2
 
 [node name="Clods" type="CPUParticles3D" parent="."]

@@ -25,6 +25,7 @@ func _run() -> void:
 	party.switch_to(party.get_node("Wraith"))
 	await _test_decoy()
 	await _test_limits()
+	await _test_vanishing()
 	await _test_gap()
 	print("FAILED: %d" % failures if failures else "ALL PASSED")
 	quit(1 if failures else 0)
@@ -86,6 +87,52 @@ func _test_limits() -> void:
 	_check("ghost wall stops it", _decoys()[0].global_position.x < 25.0, _decoys()[0].global_position)
 	for decoy in _decoys():
 		decoy.free()
+
+
+func _test_vanishing() -> void:
+	var wraith := party.active
+	wraith.mana.current = 100.0
+	await _place(Vector3(0, 0.05, 15))
+	rig.rotation.y = -PI / 2.0
+	var gloop: Gloop = load("res://enemies/gloop/gloop.tscn").instantiate()
+	gloop.position = Vector3(5, 0.1, 15)
+	arena.add_child(gloop)
+	await _frames(20)
+	_check("a blob sees her", gloop._target() == wraith, gloop._target())
+	var mesh: MeshInstance3D = wraith.get_node("Visual/Wraith").find_children("*", "MeshInstance3D", true, false)[0]
+	var worn := mesh.material_override
+	_tap_real("dodge")
+	await _frames(6)
+	_check("a dodge makes her vanish", wraith.is_unseen and mesh.material_override != worn, "")
+	_check("and the blob loses her", gloop._target() == null, gloop._target())
+	await _frames(80)
+	_check("she comes back", not wraith.is_unseen and mesh.material_override == worn, "")
+	_tap_real("dodge")
+	await _frames(6)
+	_check("not twice in a row", not wraith.is_unseen, "")
+	await _frames(140)
+	_tap_real("dodge")
+	await _frames(30)
+	_check("later she can again", wraith.is_unseen, "")
+	_tap("attack")
+	await _frames(4)
+	_check("a swing gives her away", not wraith.is_unseen, "")
+	await _frames(150)
+	_tap_real("dodge")
+	await _frames(6)
+	party.switch_to(party.get_node("Ember"))
+	await _frames(3)
+	_check("switching ends it", not wraith.is_unseen and mesh.material_override == worn, "")
+	gloop.free()
+	await _frames(40)
+
+
+## For what is read with is_action_just_pressed().
+func _tap_real(action: StringName) -> void:
+	Input.action_press(action)
+	await physics_frame
+	await physics_frame
+	Input.action_release(action)
 
 
 func _test_gap() -> void:

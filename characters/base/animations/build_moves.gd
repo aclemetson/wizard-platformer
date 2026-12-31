@@ -266,6 +266,34 @@ func _slam(done: float) -> Dictionary:
 	})
 
 
+## The staff levelled at the enemy, drawn back beside the hip...
+func _draw_back() -> Dictionary:
+	return _add(_lunge(0.2), {
+		"hips": Vector3(0, -22, 0), "spine": Vector3(2, -14, 0), "chest": Vector3(0, -18, 0),
+		"upper_arm_R": Vector3(44, 0, -14), "forearm_R": Vector3(-34, 0, 0), "hand_R!": Vector3(88, 4, 0),
+		"upper_arm_L": Vector3(-30, 0, 14), "forearm_L": Vector3(-12, 0, 0),
+	})
+
+
+## ...and driven straight at them.
+func _thrust(reach: float) -> Dictionary:
+	return _add(_lunge(0.5 + 0.8 * reach), {
+		"hips": Vector3(8, 22, 0) * reach, "spine": Vector3(10, 14, 0) * reach, "chest": Vector3(6, 20, 0) * reach,
+		"upper_arm_R": Vector3(-82 * reach, 6, 0), "forearm_R": Vector3(24 - 16 * reach, 0, 0), "hand_R!": Vector3(88, 0, 0),
+		"upper_arm_L": Vector3(34, 0, 26) * reach, "forearm_L": Vector3(-6, 0, 0),
+	})
+
+
+## Up on the toes with the staff held out level, while the whole body whirls round.
+func _twirl(low: float) -> Dictionary:
+	return _add(_stand(), {
+		"feet": 0.05 * (1.0 - low), "hips": Vector3(4 + 10 * low, 0, 0), "spine": Vector3(4, 0, -4), "chest": Vector3(0, -12, -4),
+		"upper_arm_R": Vector3(-30, 0, -62), "forearm_R": Vector3(16, 0, 0), "hand_R!": Vector3(88, -84, 0),
+		"upper_arm_L": Vector3(-10, 0, 38), "forearm_L": Vector3(-6, 0, 0),
+		"thigh_L": Vector3(-34 - 10 * low, 0, 6), "shin_L": Vector3(56, 0, 0), "thigh_R": Vector3(-16 * low, 0, 0), "shin_R": Vector3(26 * low, 0, 0),
+	})
+
+
 ## Left foot forward, weight dropped onto it.
 func _lunge(depth: float) -> Dictionary:
 	return _add(_stand(), {

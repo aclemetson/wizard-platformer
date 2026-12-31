@@ -6,6 +6,44 @@
 [ext_resource type="PackedScene" path="res://characters/mortis/model/mortis_model.tscn" id="10"]
 [ext_resource type="Script" path="res://characters/base/mage_animator.gd" id="11"]
 [ext_resource type="Script" path="res://characters/mortis/grave_light.gd" id="12"]
+[ext_resource type="Script" path="res://combat/swing_step.gd" id="swing"]
+[ext_resource type="Script" path="res://combat/bone_shield_caster.gd" id="shield"]
+[ext_resource type="PackedScene" path="res://combat/bone_shield.tscn" id="bones"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("swing")
+move = &"swing_1"
+reach = 2.9
+half_angle_degrees = 95.0
+push = -4.0
+lift = 0.5
+windup = 0.16
+cooldown = 0.44
+lunge = 1.0
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("swing")
+move = &"swing_2"
+reach = 2.9
+half_angle_degrees = 95.0
+push = -4.0
+lift = 0.5
+windup = 0.16
+cooldown = 0.44
+lunge = 1.0
+
+[sub_resource type="Resource" id="swing_3"]
+script = ExtResource("swing")
+move = &"swing_3"
+damage = 3
+reach = 2.6
+half_angle_degrees = 50.0
+push = 10.0
+lift = 4.0
+windup = 0.24
+cooldown = 0.62
+lunge = 3.0
+hit_pause = 0.12
 
 [node name="Mortis" instance=ExtResource("1")]
 collision_mask = 5
@@ -50,3 +88,11 @@ skeleton_scene = ExtResource("5")
 mage = NodePath("..")
 cooldown = 0.8
 mana_cost = 45.0
+
+[node name="StaffSwing" parent="."]
+combo = Array[ExtResource("swing")]([SubResource("swing_1"), SubResource("swing_2"), SubResource("swing_3")])
+
+[node name="BoneShieldCaster" type="Node" parent="." node_paths=PackedStringArray("mage")]
+script = ExtResource("shield")
+mage = NodePath("..")
+shield_scene = ExtResource("bones")

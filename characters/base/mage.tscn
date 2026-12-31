@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://combat/staff_trail.gd" id="6"]
 [ext_resource type="Script" path="res://characters/base/dodge.gd" id="7"]
 [ext_resource type="PackedScene" path="res://characters/base/dust_burst.tscn" id="8"]
+[ext_resource type="Script" path="res://characters/base/mage_sounds.gd" id="9"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
@@ -190,6 +191,10 @@ mage = NodePath("..")
 script = ExtResource("7")
 mage = NodePath("..")
 burst_scene = ExtResource("8")
+
+[node name="Sounds" type="Node" parent="." node_paths=PackedStringArray("mage")]
+script = ExtResource("9")
+mage = NodePath("..")
 
 [node name="LandingShadow" type="Decal" parent="."]
 physics_interpolation_mode = 1

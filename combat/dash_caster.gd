@@ -34,6 +34,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	_used_in_air = true
 	_already_hit.clear()
 	mage.dash(mage.move_direction(), speed, duration)
+	Sound.at(mage, &"fire_dash")
 
 
 func _scorch() -> void:

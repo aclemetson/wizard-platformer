@@ -10,11 +10,19 @@ signal opened
 var is_open := false
 
 
+## Opened on an earlier visit.
+func restore() -> void:
+	is_open = true
+	position.y -= drop
+	hide()
+
+
 func open() -> void:
 	if is_open:
 		return
 	is_open = true
 	opened.emit()
+	Sound.at(self, &"door")
 	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(self, "position:y", position.y - drop, open_time).set_trans(
 		Tween.TRANS_QUAD

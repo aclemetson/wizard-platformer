@@ -10,6 +10,7 @@ point_count = 3
 
 [node name="CharmBurst" type="Node3D"]
 script = ExtResource("1")
+sound = &"charm"
 lasts = 1.0
 
 [node name="Smoke" type="CPUParticles3D" parent="."]

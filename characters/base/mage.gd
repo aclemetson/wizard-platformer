@@ -7,6 +7,10 @@ signal hit(amount: int, knockback: Vector3)
 signal healed(amount: int)
 ## Made an attack, for animation: "swing" or "cast".
 signal acted(move: StringName)
+## Whirls round once in this many seconds, for animation. 0 stops it.
+signal whirled(seconds: float)
+## A foot came down while running.
+signal stepped
 
 @export_group("Run")
 @export var run_speed := 7.0
@@ -38,6 +42,11 @@ signal acted(move: StringName)
 ## Used for this mage's name on screen.
 @export var theme_color := Color.WHITE
 
+## Out of sight: enemies can't pick this mage as a target.
+var is_unseen := false
+## Something that takes hits for this mage, with absorb() saying whether it did.
+var guard: Node
+
 var _coyote_left := 0.0
 var _buffer_left := 0.0
 var _can_cut_jump := false
@@ -54,11 +63,13 @@ var _grounded := false
 @onready var visual: Node3D = $Visual
 @onready var mana: Mana = $Mana
 ## The end of the staff. A rigged model puts its own here.
-@onready var staff_tip: Node3D = $Visual/Staff/Gem
+var staff_tip: Node3D
 
 
 func _ready() -> void:
 	var gem: MeshInstance3D = $Visual/Staff/Gem
+	if not staff_tip: # The animator is ready first, and may have set the real one.
+		staff_tip = gem
 	var glow: StandardMaterial3D = gem.get_active_material(0).duplicate()
 	glow.albedo_color = theme_color
 	glow.emission = theme_color * 0.5
@@ -193,6 +204,10 @@ func dodge(direction: Vector3, distance: float, seconds: float, safe_seconds: fl
 	_safe_left = safe_seconds
 	_can_cut_jump = false
 	_coyote_left = 0.0
+
+
+func whirl(seconds: float) -> void:
+	whirled.emit(seconds)
 
 
 ## Turns the body at once, for aiming.

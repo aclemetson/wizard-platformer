@@ -20,15 +20,15 @@ uniform float top;
 uniform mat4 head_rest;
 uniform mat4 head_rest_back;
 // Where the chest went, as the head sees it.
-instance uniform vec4 chest_turn = vec4(0.0, 0.0, 0.0, 1.0);
-instance uniform vec3 chest_shift = vec3(0.0);
+instance uniform vec4 chest_turn : instance_index(0) = vec4(0.0, 0.0, 0.0, 1.0);
+instance uniform vec3 chest_shift : instance_index(1) = vec3(0.0);
 // Shoulder, elbow and wrist as the head sees them, and how thick the arm is there.
-instance uniform vec4 arm_l1;
-instance uniform vec4 arm_l2;
-instance uniform vec4 arm_l3;
-instance uniform vec4 arm_r1;
-instance uniform vec4 arm_r2;
-instance uniform vec4 arm_r3;
+instance uniform vec4 arm_l1 : instance_index(2);
+instance uniform vec4 arm_l2 : instance_index(3);
+instance uniform vec4 arm_l3 : instance_index(4);
+instance uniform vec4 arm_r1 : instance_index(5);
+instance uniform vec4 arm_r2 : instance_index(6);
+instance uniform vec4 arm_r3 : instance_index(7);
 
 const float REACH = 0.064;
 const float SOFT = 0.014;

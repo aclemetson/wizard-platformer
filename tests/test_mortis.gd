@@ -27,6 +27,7 @@ func _run() -> void:
 	await _frames(3)
 	_check("key 5 picks Mortis", party.active.name == "Mortis", party.active.name)
 	await _test_companion()
+	await _test_shield()
 	await _test_ghost_wall()
 	await _test_crypt()
 	await _test_two_plates()
@@ -56,11 +57,63 @@ func _test_companion() -> void:
 	mortis.mana.current = 100.0
 	await _place(Vector3(14, 0.05, -17.5 + 34.0))
 	rig.rotation.y = PI # Toward the edge of the arena.
-	_tap("ability")
-	await _frames(120)
+	_tap("special")
+	await _frames(60)
+	var left: float = mortis.mana.current
+	_tap("special")
+	await _frames(5)
+	_check("sending the one that is out is free", mortis.mana.current >= left and _skeletons().size() == 1, mortis.mana.current)
+	await _frames(150)
 	_check("sent ahead, it stops at the edge",
 		_skeletons().size() == 1 and _skeletons()[0].is_on_floor(), _skeletons().size())
 	_skeletons()[0].free()
+
+
+func _test_shield() -> void:
+	var mortis := party.active
+	mortis.mana.current = 100.0
+	await _place(Vector3(-4, 0.05, 14))
+	rig.rotation.y = -PI / 2.0
+	_tap("ability")
+	await _frames(20)
+	_check("ability raises a ring of bones", is_instance_valid(mortis.guard) and mortis.mana.current < 70.0, mortis.mana.current)
+	var health := party.health
+	for i in 5:
+		mortis.take_damage(1, Vector3(6, 4, 0))
+		mortis.take_damage(1, Vector3(6, 4, 0)) # The same blow, a tick later.
+		await _frames(45)
+	_check("five bones take five blows", party.health == health, party.health)
+	mortis.take_damage(1)
+	await _frames(5)
+	_check("the sixth one hurts", party.health == health - 1, party.health)
+	party.restore_health()
+	await _until(func() -> bool: return not is_instance_valid(mortis.guard), 480)
+	_check("the ring falls in time", not is_instance_valid(mortis.guard), "")
+
+	var gloop := await _gloop_at(Vector3(1, 0.1, 14))
+	gloop.snare(20.0)
+	mortis.mana.current = 100.0
+	_tap("ability")
+	await _frames(6)
+	_tap("ability")
+	await _frames(4)
+	_check("a double tap doesn't waste it", is_instance_valid(mortis.guard), "")
+	await _frames(40)
+	var paid: float = mortis.mana.current
+	_tap("ability")
+	await _frames(2)
+	_check("throwing it is free", mortis.mana.current >= paid, mortis.mana.current)
+	var gloop_id := gloop.get_instance_id()
+	await _frames(70)
+	_check("the bones find who is near", not is_instance_id_valid(gloop_id) or gloop._dead, "")
+	mortis.mana.current = 100.0
+	_tap("ability")
+	await _frames(30)
+	party.switch_to(party.get_node("Aria"))
+	await _frames(5)
+	_check("it doesn't wait for him", not is_instance_valid(mortis.guard), "")
+	party.switch_to(mortis)
+	await _frames(30)
 
 
 func _test_ghost_wall() -> void:
@@ -83,7 +136,7 @@ func _test_crypt() -> void:
 	await _place(Vector3(30, 0.05, 13.5))
 	rig.rotation.y = -PI / 2.0
 	party.active.mana.current = 100.0
-	_tap("ability")
+	_tap("special")
 	await _until(func() -> bool: return door.is_open, 420)
 	_check("skeleton slips under the bars and opens the door", door.is_open, "")
 	await _frames(60)
@@ -99,7 +152,7 @@ func _test_two_plates() -> void:
 	rig.rotation.y = -PI / 2.0
 	party.active.mana.current = 100.0
 	_check("one plate is not enough", not door.is_open, "")
-	_tap("ability")
+	_tap("special")
 	await _until(func() -> bool: return door.is_open, 240)
 	_check("Mortis and skeleton hold both plates", door.is_open, "")
 	await _frames(60)

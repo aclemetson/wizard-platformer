@@ -12,6 +12,12 @@ const BURNING := preload("res://combat/fire/burning.tscn")
 @onready var _visual: Node3D = $Visual
 
 
+## Burned on an earlier visit.
+func restore() -> void:
+	remove_from_group("burnable")
+	queue_free()
+
+
 func burn() -> void:
 	if not is_in_group("burnable"):
 		return

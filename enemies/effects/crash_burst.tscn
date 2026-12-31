@@ -10,6 +10,7 @@ point_count = 3
 
 [node name="CrashBurst" type="Node3D"]
 script = ExtResource("1")
+sound = &"crash"
 lasts = 1.0
 
 [node name="Chips" type="CPUParticles3D" parent="."]

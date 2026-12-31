@@ -20,6 +20,7 @@ var _shown_health := 0
 func _ready() -> void:
 	_wheel.party = party
 	party.defeated.connect(_wheel.cancel)
+	$PauseMenu.opened.connect(_wheel.cancel)
 	party.switched.connect(_show_mage)
 	for mage in party.mages:
 		mage.mana.refused.connect(_on_refused)
@@ -59,6 +60,7 @@ func _show_health(health: int) -> void:
 
 
 func _on_refused() -> void:
+	Sound.ui(&"no_mana")
 	if _flash:
 		_flash.kill()
 	_bar.modulate = Color(1.0, 0.35, 0.35)

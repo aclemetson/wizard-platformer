@@ -88,6 +88,7 @@ func _fight(enemy: Node3D) -> Vector3:
 	var approach := _toward(enemy.global_position, hit_range * 0.9)
 	if approach.is_zero_approx() and _hit_left <= 0.0:
 		_hit_left = hit_cooldown
+		Sound.at(self, &"hit", -4.0, 1.2)
 		_visual.strike()
 		var away := enemy.global_position - global_position
 		away.y = 0.0
@@ -125,5 +126,6 @@ func _crumble() -> void:
 	remove_from_group("lures")
 	$Collision.set_deferred("disabled", true)
 	_visual.crumble()
+	Sound.at(self, &"bones")
 	var tween := create_tween()
 	tween.tween_callback(queue_free).set_delay(1.4)

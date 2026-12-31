@@ -12,6 +12,7 @@ extends Node3D
 
 func _ready() -> void:
 	reset_physics_interpolation()
+	Sound.at(self, &"light")
 	_dome.scale = Vector3.ONE * 0.2
 	_sun.scale = Vector3.ONE * 0.2
 	var tween := create_tween().set_parallel()

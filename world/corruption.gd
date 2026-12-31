@@ -33,6 +33,12 @@ func _reaches(point: Vector3) -> bool:
 	return absf(local.x) < _size.x / 2.0 + 1.0 and absf(local.z) < _size.z / 2.0 + 1.0
 
 
+## Purified on an earlier visit.
+func restore() -> void:
+	remove_from_group("purifiable")
+	queue_free()
+
+
 func purify() -> void:
 	if not is_in_group("purifiable"):
 		return

@@ -25,6 +25,7 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	set_deferred("monitoring", false)
 	collected.emit()
+	Sound.at(self, &"crystal")
 	if burst_scene:
 		var burst: Node3D = burst_scene.instantiate()
 		burst.position = position
@@ -33,6 +34,13 @@ func _on_body_entered(body: Node3D) -> void:
 	tween.tween_property(_mesh, "position:y", 1.5, 0.3).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_mesh, "scale", Vector3.ONE * 0.01, 0.3).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(queue_free)
+
+
+## Found on an earlier visit.
+func restore() -> void:
+	set_deferred("monitoring", false)
+	hide()
+	queue_free()
 
 
 ## Out of sight and out of reach until something reveals it.

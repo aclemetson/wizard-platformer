@@ -16,6 +16,12 @@ func _ready() -> void:
 	set_process(false)
 
 
+## Smashed on an earlier visit.
+func restore() -> void:
+	remove_from_group("breakable")
+	queue_free()
+
+
 ## `heading` is the way the blow went.
 func smash(heading: Vector3) -> void:
 	if not is_in_group("breakable"):
@@ -23,6 +29,7 @@ func smash(heading: Vector3) -> void:
 	remove_from_group("breakable")
 	$Collision.set_deferred("disabled", true)
 	smashed.emit()
+	Sound.at(self, &"smash")
 	for at: Vector3 in [Vector3(-1, 0.6, 0), Vector3(1, 0.6, 0), Vector3(0, 2.4, 0)]:
 		var dust: Node3D = DUST.instantiate()
 		dust.position = at
