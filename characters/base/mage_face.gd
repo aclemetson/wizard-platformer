@@ -133,6 +133,7 @@ var _head_rest := Basis()
 
 
 func _ready() -> void:
+	HairFollow.give_to(model)
 	_head_rest = _head.basis
 	express(&"neutral")
 	for i in _face.mesh.get_blend_shape_count():

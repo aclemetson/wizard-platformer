@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://characters/base/materials/mantle.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/roughness = 0.6
+shader_parameter/rim = 0.2
+shader_parameter/backlight = Color(0.1, 0.16, 0.03, 1)
+shader_parameter/above = 0.014

@@ -18,6 +18,7 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. Everything i
 - `characters/base/body_language.gd`: breathing, a posture for each mood and hands that move with the words. `BodyLanguage.give_to(model, busy_hands)` adds it in scenes; it isn't used while playing.
 - `characters/<mage>/model/<mage>_empty_handed.tscn`: the mage for scenes, without staff or palm magic (`empty_handed.gd`). Their right hand is another mesh: `GripMesh` holds the staff, `FreeHandMesh` is open. Only these hands have finger joints that move.
 - `characters/base/hand_language.gd`: hands that talk. `BodyLanguage.give_to()` adds it to an empty-handed mage. `POSES` say where a hand goes and the arm follows, so a new gesture works on every build: add its poses and steps there, and to `MOODS` if it should come by itself. Fingers open where they meet the table and hands go round mugs and over each other; `sleeve_depth` and `finger_depth` on the empty-handed mage say how thick they are. `cloth_on_table.gd` lays wide sleeves down. A modifier's pose can only be read on `skeleton_updated`.
+- `characters/base/hair_follow.gd`: keeps hair and beards out of the clothes in every scene. Roots go with the head, ends lie on the chest and move around the arms; `materials/hair.gdshader` does the bending and `HairFollow.bend()` repeats it for the tests, so change them together. Each mage has a `<name>_hair_rest.res` beside their model: run `build_hair_rests.gd` after changing a model's clothes or hair. A cloak over the arms (`mantle_<material>.tres`, Thicket's) is laid on the sleeves by `materials/mantle.gdshader`.
 - `characters/base/leaning_staff.gd`: a mage's staff put down in a scene, lantern and all.
 - `characters/base/materials/human_skin.gdshader` and `eye.gdshader`: painted skin and a one-ball eye. Every mage and the mentor has their own `<name>_face.tres` and `<name>_eye.tres`, and skin textures beside their model. Their heads are shaped from MakeHuman's CC0 base mesh, so they all have the finer face shapes.
 - `world/`: levels. `arena.tscn` is the test arena and main scene.
@@ -90,6 +91,7 @@ Run all of these before committing (`godot` is the Godot console executable):
     godot --headless --fixed-fps 60 --path . --script res://tests/test_jungle.gd
     godot --headless --fixed-fps 60 --path . --script res://tests/test_village.gd
     godot --headless --fixed-fps 60 --path . --script res://tests/test_hands.gd
+    godot --headless --fixed-fps 60 --path . --script res://tests/test_hair.gd
 
 ## Git
 

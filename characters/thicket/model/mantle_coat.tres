@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://characters/base/materials/mantle.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://characters/base/materials/weave_normal.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/roughness = 0.9
+shader_parameter/rim = 0.25
+shader_parameter/weave = ExtResource("2")
+shader_parameter/weave_depth = 0.5
+shader_parameter/above = 0.002
+shader_parameter/layers = 0.008
