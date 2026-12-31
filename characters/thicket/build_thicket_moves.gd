@@ -15,6 +15,10 @@ func _add_moves(library: AnimationLibrary) -> void:
 	library.remove_animation(&"idle_palm")
 	library.add_animation(&"idle", _make(3.8, true, 16, _idle))
 	library.add_animation(&"run", _make(0.6, true, 20, _run))
+	# Slow and heavy: a wide sweep, then the ground shakes.
+	library.remove_animation(&"swing_3")
+	library.add_animation(&"swing_1", _swing(0.2, 0.5, _wound_up(), _across(0.0), _left_side()))
+	library.add_animation(&"swing_2", _swing(0.28, 0.72, _overhead(), _slam(0.2), _pound()))
 	library.add_animation(&"cast", _from_keys(0.62, {0.0: _lift(), 0.04: _lift(), 0.09: _plant(1.0),
 		0.14: _plant(0.85), 0.34: _plant(0.9), 0.62: _stand()}))
 	library.add_animation(&"grow", _from_keys(1.15, {0.0: _offer(0.0), 0.14: _offer(0.0), 0.5: _offer(0.8),
@@ -96,6 +100,22 @@ func _dodge(t: float) -> Dictionary:
 	pose["thigh_L"] *= 0.8
 	pose["thigh_R"] *= 0.8
 	return pose
+
+
+## The whole trunk turned away, staff far behind.
+func _wound_up() -> Dictionary:
+	return _add(_far_right(), {
+		"hips": Vector3(6, -16, 0), "spine": Vector3(4, -14, 0), "chest": Vector3(0, -12, 0), "hand_R!": Vector3(4, -26, 0),
+		"thigh_R": Vector3(-24, 0, 0), "shin_R": Vector3(24, 0, 0),
+	})
+
+
+## Everything they weigh, brought down on the end of a staff.
+func _pound() -> Dictionary:
+	return _add(_slam(1.0), {
+		"hips": Vector3(8, 0, 0), "spine": Vector3(8, 0, 0), "upper_arm_R": Vector3(16, 0, 0), "head!": Vector3(6, 0, 0),
+		"thigh_L": Vector3(-14, 0, 6), "shin_L": Vector3(30, 0, 0), "thigh_R": Vector3(-34, 0, -6), "shin_R": Vector3(46, 0, 0),
+	})
 
 
 ## The staff comes up...

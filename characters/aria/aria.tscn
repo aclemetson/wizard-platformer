@@ -7,6 +7,42 @@
 [ext_resource type="PackedScene" path="res://characters/aria/model/aria_model.tscn" id="10"]
 [ext_resource type="Script" path="res://characters/base/mage_animator.gd" id="11"]
 [ext_resource type="Script" path="res://characters/aria/palm_light.gd" id="12"]
+[ext_resource type="Script" path="res://combat/swing_step.gd" id="swing"]
+
+[sub_resource type="Resource" id="swing_1"]
+script = ExtResource("swing")
+move = &"swing_1"
+reach = 2.9
+half_angle_degrees = 35.0
+push = 2.5
+windup = 0.1
+cooldown = 0.32
+lunge = 2.0
+
+[sub_resource type="Resource" id="swing_2"]
+script = ExtResource("swing")
+move = &"swing_2"
+reach = 2.8
+half_angle_degrees = 45.0
+push = 2.0
+lift = 2.0
+windup = 0.1
+cooldown = 0.34
+lunge = 3.0
+
+[sub_resource type="Resource" id="swing_3"]
+script = ExtResource("swing")
+move = &"swing_3"
+damage = 2
+reach = 2.7
+half_angle_degrees = 180.0
+push = 13.0
+lift = 4.0
+windup = 0.2
+cooldown = 0.55
+whirl = 0.46
+lunge = 2.0
+hit_pause = 0.1
 
 [node name="Aria" instance=ExtResource("1")]
 theme_color = Color(1, 0.9, 0.55, 1)
@@ -58,3 +94,6 @@ reach = 7.5
 group = &"purifiable"
 method = &"purify"
 move = &"bless"
+
+[node name="StaffSwing" parent="."]
+combo = Array[ExtResource("swing")]([SubResource("swing_1"), SubResource("swing_2"), SubResource("swing_3")])

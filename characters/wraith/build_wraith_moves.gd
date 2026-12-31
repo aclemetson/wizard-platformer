@@ -17,6 +17,11 @@ func _add_moves(library: AnimationLibrary) -> void:
 	library.remove_animation(&"idle_palm")
 	library.add_animation(&"idle", _make(3.2, true, 16, _idle))
 	library.add_animation(&"run", _make(0.5, true, 20, _run))
+	# Quick little cuts, a whirl, and a poke to finish.
+	library.add_animation(&"swing_1", _swing(0.06, 0.2, _right_side(), _across(0.0), _left_side()))
+	library.add_animation(&"swing_2", _swing(0.06, 0.2, _left_side(), _across(1.0), _far_right()))
+	library.add_animation(&"swing_3", _from_keys(0.6, {0.0: _twirl(0.4), 0.16: _twirl(0.0), 0.34: _twirl(0.8), 0.6: _stand()}))
+	library.add_animation(&"swing_4", _swing(0.1, 0.38, _draw_back(), _thrust(0.6), _thrust(1.0)))
 	library.add_animation(&"cast", _from_keys(0.62, {0.0: _whisper(), 0.07: _whisper(), 0.16: _blow(),
 		0.34: _blow(), 0.62: _stand()}))
 	library.add_animation(&"trick", _from_keys(0.95, {0.0: _flourish(), 0.08: _flourish(), 0.26: _bow(1.0),

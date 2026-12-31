@@ -28,11 +28,11 @@ func _notification(what: int) -> void:
 		_clear()
 
 
-## Draws the swing that lands after this many seconds.
-func sweep(windup: float) -> void:
+## Draws the swing that lands after this many seconds, for as long as it takes.
+func sweep(windup: float, seconds := 0.14) -> void:
 	_clear()
 	_delay = windup - 0.05
-	_left = 0.14
+	_left = seconds
 
 
 func _process(delta: float) -> void:

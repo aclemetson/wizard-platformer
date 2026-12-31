@@ -20,6 +20,10 @@ func _add_moves(library: AnimationLibrary) -> void:
 	library.remove_animation(&"idle_palm")
 	library.add_animation(&"idle", _make(3.8, true, 16, _idle))
 	library.add_animation(&"run", _make(0.46, true, 18, _run))
+	# Keeps them at a distance: a jab, a rising parry, and a turn that sends everyone back.
+	library.add_animation(&"swing_1", _swing(0.1, 0.32, _draw_back(), _thrust(0.6), _thrust(1.0)))
+	library.add_animation(&"swing_2", _swing(0.1, 0.34, _low_guard(), _thrust(0.7), _high_guard()))
+	library.add_animation(&"swing_3", _from_keys(0.78, {0.0: _twirl(0.3), 0.2: _twirl(0.0), 0.46: _twirl(0.5), 0.78: _stand()}))
 	library.add_animation(&"cast", _from_keys(0.8, {0.0: _gather_light(), 0.06: _gather_light(), 0.18: _shine(1.0),
 		0.46: _shine(0.95), 0.8: _stand()}))
 	library.add_animation(&"bless", _from_keys(1.2, {0.0: _pray(), 0.2: _pray(), 0.46: _bless(1.0), 0.85: _bless(0.95),
@@ -113,6 +117,24 @@ func _dodge(t: float) -> Dictionary:
 
 
 ## Landing has to show even in the robe, so the knees bend about as far as anyone's.
+## The staff low across the robe...
+func _low_guard() -> Dictionary:
+	return _add(_lunge(0.4), {
+		"hips": Vector3(6, 14, 0), "spine": Vector3(8, 8, 0), "chest": Vector3(4, 12, 0),
+		"upper_arm_R": Vector3(-16, 10, 0), "forearm_R": Vector3(6, 0, 0), "hand_R!": Vector3(128, 20, 0),
+		"upper_arm_L": Vector3(10, 0, 14),
+	})
+
+
+## ...and swept up over the shoulder.
+func _high_guard() -> Dictionary:
+	return _add(_lunge(0.8), {
+		"hips": Vector3(-2, -10, 0), "spine": Vector3(-6, -10, 0), "chest": Vector3(-8, -16, 0), "head!": Vector3(-6, 0, 0),
+		"upper_arm_R": Vector3(-118, 0, -16), "forearm_R": Vector3(20, 0, 0), "hand_R!": Vector3(18, -14, 0),
+		"upper_arm_L": Vector3(-10, 0, 30),
+	})
+
+
 func _crouch(depth: float) -> Dictionary:
 	var pose := super(depth)
 	for leg: String in ["thigh_L", "shin_L", "thigh_R", "shin_R"]:

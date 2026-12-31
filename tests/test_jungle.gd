@@ -176,7 +176,7 @@ func _test_crypt() -> void:
 	await _steer(Vector3(54.5, 0, -35), 60)
 	_look_at(Vector3(54.5, 0, -44))
 	party.active.mana.current = 100.0
-	_tap("ability")
+	_tap("special")
 	var door: SinkingDoor = level.get_node("Crypt/CryptDoor")
 	_check("his skeleton fits under them and opens the door", await _until(func() -> bool: return door.is_open, 300), "")
 	await _frames(60)
@@ -207,7 +207,7 @@ func _test_twin_plates() -> void:
 	var door: SinkingDoor = level.get_node("Crypt/TwinDoor")
 	await _be("Mortis", Vector3(33, 0, -30))
 	_look_at(level.get_node("Crypt/TwinPlateNear").global_position)
-	_tap("ability")
+	_tap("special")
 	await _until(func() -> bool: return level.get_node("Crypt/TwinPlateNear").pressed, 200)
 	_check("the skeleton holds one plate, which isn't enough", level.get_node("Crypt/TwinPlateNear").pressed and not door.is_open, "")
 	party.switch_to(party.get_node("Wraith"))

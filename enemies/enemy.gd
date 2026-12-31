@@ -180,7 +180,7 @@ func _prey() -> Node3D:
 
 func _mages_in_play() -> Array[Node]:
 	return get_tree().get_nodes_in_group("mages").filter(
-		func(mage: Node) -> bool: return mage.can_process())
+		func(mage: Node) -> bool: return mage.can_process() and not mage.is_unseen)
 
 
 func _in_territory(node: Node3D) -> bool:

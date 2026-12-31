@@ -95,6 +95,8 @@ func _on_healed(amount: int) -> void:
 func _on_hit(amount: int, knockback: Vector3) -> void:
 	if _safe_left > 0.0 or active.is_untouchable():
 		return
+	if is_instance_valid(active.guard) and active.guard.absorb():
+		return
 	_safe_left = safe_time
 	health = maxi(health - amount, 0)
 	health_changed.emit(health)

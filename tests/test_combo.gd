@@ -1,5 +1,5 @@
 extends SceneTree
-## Checks the three-step staff combo.
+## Checks the staff combos: every mage has their own.
 ## Run: godot --headless --fixed-fps 60 --path . --script res://tests/test_combo.gd
 
 const ARENA := preload("res://world/arena.tscn")
@@ -63,26 +63,54 @@ func _test_steps() -> void:
 
 func _test_hits() -> void:
 	arena.get_node("CameraRig").rotation.y = -PI / 2.0 # Along the open floor, away from the wall.
-	for mage_name: String in ["Ember", "Thicket"]:
+	for mage_name: String in ["Ember", "Thicket", "Wraith", "Aria", "Mortis"]:
 		await _use(mage_name)
+		_check("%s's streak follows the real staff" % mage_name,
+			String(party.active.get_path_to(party.active.staff_tip)).contains("Skeleton3D"), party.active.staff_tip)
 		var gloop: Gloop = load("res://enemies/gloop/gloop.tscn").instantiate()
 		gloop.position = Vector3(1.6, 0.1, 15)
-		gloop.health = 10
+		gloop.health = 20
 		arena.add_child(gloop)
 		await _frames(2)
-		var health: Array[int] = []
+		var landed := 0
 		var away: Array[float] = []
 		var hurt := party.health
-		for i in 3:
+		var time := 0.0
+		var harm := 0
+		for step in swing.combo:
+			var before := gloop.health
 			_tap("attack")
-			await _frames(18 if i < 2 else 30)
-			health.append(gloop.health)
+			await _frames(ceili(step.cooldown * 60.0) + 3)
+			landed += int(before - gloop.health == step.damage)
+			harm += step.damage
+			time += step.cooldown
 			away.append(snappedf(gloop.global_position.distance_to(party.active.global_position), 0.01))
-		_check("%s lands the whole combo on a free blob" % mage_name, health == [9, 8, 6], [health, away])
-		_check("%s's last hit sends it flying" % mage_name, away[2] > away[1] + 0.8, away)
+		_check("%s lands the whole combo on a free blob" % mage_name, landed == swing.combo.size(), [landed, away])
+		_check("%s's last hit sends it flying" % mage_name, away[-1] > away[-2] + 0.8, away)
 		_check("%s isn't touched during it" % mage_name, party.health == hurt, party.health)
+		_check("%s is about as strong as the others" % mage_name, harm / time > 2.9 and harm / time < 4.3, harm / time)
+		if mage_name == "Mortis":
+			_check("Mortis's reaps drag it in", away[1] < 1.6 and away[0] < 1.75, away)
 		gloop.free()
 		await _frames(60)
+	await _use("Aria")
+	var ring: Array[Gloop] = []
+	for at: Vector3 in [Vector3(1.5, 0.1, 15), Vector3(-1.5, 0.1, 15), Vector3(0, 0.1, 16.5)]:
+		var gloop: Gloop = load("res://enemies/gloop/gloop.tscn").instantiate()
+		gloop.position = at
+		gloop.health = 20
+		arena.add_child(gloop)
+		gloop.snare(5.0)
+		ring.append(gloop)
+	for step in swing.combo:
+		_tap("attack")
+		await _frames(ceili(step.cooldown * 60.0) + 3)
+	_check("Aria's whirl reaches all around", ring.all(func(each: Gloop) -> bool: return each.health <= 18), ring.map(
+		func(each: Gloop) -> int: return each.health))
+	_check("and she faces the same way after", absf(party.active.get_node("Visual/Aria").rotation.y) > 3.1, "")
+	for gloop in ring:
+		gloop.free()
+	await _frames(40)
 
 
 func _test_legs() -> void:

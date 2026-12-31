@@ -257,7 +257,7 @@ func _test_raising() -> void:
 	_check("draws the skeleton up by hand", _bone("hand_L").y > low + 0.4, [low, _bone("hand_L").y])
 	await _frames(50)
 	var rest := _staff_tip()
-	_tap("ability")
+	_tap("special")
 	await _frames(14)
 	_check("points where it should go", (_staff_tip() - rest).dot(mage.facing()) > 0.3, _staff_tip() - rest)
 	for skeleton_out in arena.find_children("*", "Skeleton", true, false):

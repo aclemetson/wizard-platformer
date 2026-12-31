@@ -45,12 +45,14 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. Everything i
 - The camera rig lives in the level, not in a mage. `party.gd` holds the mages; `Party.active` is the only one in the world, the rest are hidden and disabled.
 - `damageable` objects have `take_damage(amount, knockback)`, `burnable` ones have `burn()`, `growable` ones have `grow()`, `purifiable` ones have `purify()`, `snareable` ones have `snare(duration)`, `charmable` ones have `charm(duration)`. `living` marks what skeletons fight. Enemies chase the `lures` group before mages. An optional `AimPoint` child tells aim assist where to shoot.
 - Buttons: `attack` is the staff swing every mage shares (free), `special` is the mage's own attack, `ability` is their learned ability.
-- The staff swing is a combo: a list of `SwingStep`s on `StaffSwing`, one per press, each naming its own animation. Give a mage its own list for a different style. Early steps push lightly so the next one still reaches.
+- The staff swing is a combo: a list of `SwingStep`s on `StaffSwing`, one per press, each naming its own animation. Every mage has their own list and their own `swing_*` moves: Ember 1-2-3, Thicket two heavy blows, Wraith four quick ones with a whirl, Aria jabs and a turn that pushes back, Mortis reaps that pull in (`push` below 0). `whirl` spins the model, not the mage. `test_combo.gd` checks that they are about equally strong. Early steps push lightly so the next one still reaches.
 - `dodge` is a free move all mages share (`characters/base/dodge.gd`): same reach and timing, but each mage's own animation. Ground only, and it can't lengthen a jump. `Mage.is_untouchable()` says when nothing can hurt.
 - An enemy overrides `_act()` and names what it is doing in `state`; its look reads that and never decides anything. Every attack has a windup that can be seen and dodged, and touching an enemy that isn't attacking is harmless. Stray magic glows hot pink in all of them.
 - `breakable` objects have `smash(heading)` (a charging Rootback does it), `lightable` ones have `light_up()` (Aria's light burst). Doors extend `SinkingDoor`.
 - An `EnemySpawn` with `respawn_delay` 0 stays beaten, and `sleeps_beyond` rests its enemy while the mage is far away. Use both in levels.
 - Ledges only a vine should reach need steep sides: check that nobody can jump up the bank beside them.
+- Mortis's special raises his skeleton and sends it (free while it is out). His ability is `combat/bone_shield.gd`: set `mage.guard` to anything with `absorb()` and it takes hits before the party's health does.
+- `combat/vanish.gd`: a dodge makes Wraith `is_unseen`, so enemies can't target her. Whatever looks for mages must skip an unseen one.
 - Things Aria's light knocks out of the air are in `swattable` and have `swat()`.
 - Swings and specials extend `AttackCaster` (cooldown, mana, buffering, aim assist). Thrown ones use `ProjectileCaster` with a `Projectile` subclass.
 - Abilities that work on a nearby patch use `PatchCaster` with a group and a method name.

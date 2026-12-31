@@ -36,7 +36,7 @@ func _physics_process(delta: float) -> void:
 	_cooldown_left -= delta
 	if _buffer_left > 0.0 and _cooldown_left <= 0.0 and mage.is_active and not mage.is_dodging():
 		_buffer_left = 0.0
-		if mage.mana.spend(mana_cost):
+		if mage.mana.spend(_price()):
 			_cooldown_left = cooldown
 			_cast()
 			mage.acted.emit(move)
@@ -51,6 +51,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _cast() -> void:
 	pass
+
+
+func _price() -> float:
+	return mana_cost
 
 
 ## The target best lined up with the camera, or null.

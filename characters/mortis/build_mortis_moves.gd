@@ -16,6 +16,12 @@ func _add_moves(library: AnimationLibrary) -> void:
 	library.remove_animation(&"idle_palm")
 	library.add_animation(&"idle", _make(4.2, true, 18, _idle))
 	library.add_animation(&"run", _make(0.62, true, 20, _run))
+	# The crook is a scythe: two long reaps that drag them in, then the chop.
+	library.add_animation(&"swing_1", _swing(0.16, 0.44, _reach_right(), _across(0.0), _reaped_left()))
+	library.add_animation(&"swing_2", _swing(0.16, 0.44, _reaped_left(), _across(1.0), _reach_right()))
+	library.add_animation(&"swing_3", _swing(0.24, 0.62, _overhead(), _slam(0.0), _slam(1.0)))
+	library.add_animation(&"ward", _from_keys(0.7, {0.0: _reach_down(), 0.08: _reach_down(), 0.24: _pull_up(1.0),
+		0.42: _pull_up(0.9), 0.7: _stand()}))
 	library.add_animation(&"cast", _from_keys(0.85, {0.0: _reach_down(), 0.1: _reach_down(), 0.36: _pull_up(1.0),
 		0.58: _pull_up(0.95), 0.85: _stand()}))
 	library.add_animation(&"send", _from_keys(0.65, {0.0: _wind(), 0.07: _wind(), 0.17: _point(), 0.4: _point(),
@@ -107,6 +113,20 @@ func _dodge(t: float) -> Dictionary:
 
 
 ## Bends right down and hooks his fingers into the earth...
+func _reach_right() -> Dictionary:
+	return _add(_far_right(), {
+		"hips": Vector3(4, -18, 0), "spine": Vector3(8, -14, 0), "chest": Vector3(4, -14, 0), "hand_R!": Vector3(8, -14, 0),
+		"thigh_L": Vector3(-10, 0, 0), "shin_L": Vector3(12, 0, 0),
+	})
+
+
+func _reaped_left() -> Dictionary:
+	return _add(_left_side(), {
+		"hips": Vector3(6, 16, 0), "spine": Vector3(8, 14, 0), "chest": Vector3(4, 12, 0), "hand_R!": Vector3(8, 18, 0),
+		"thigh_L": Vector3(-10, 0, 0), "shin_L": Vector3(12, 0, 0),
+	})
+
+
 func _reach_down() -> Dictionary:
 	return _add(_stand(), {
 		"hips": Vector3(26, 6, 0), "spine": Vector3(20, 6, 0), "chest": Vector3(14, 12, 0), "head!": Vector3(18, 0, 0),
