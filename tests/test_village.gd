@@ -56,23 +56,25 @@ func _test_seats() -> void:
 
 
 func _test_talk() -> void:
-	_check("the script reads without mistakes", talk.problems.is_empty() and talk.lines.size() == 10, talk.problems)
+	_check("nobody shares a stool", talk.cast.get_child_count() == 6, talk.cast.get_child_count())
+	_check("the script reads without mistakes", talk.problems.is_empty() and talk.lines.size() == 13, talk.problems)
 	await _frames(20)
 	_check("words appear as they are said", talk._words.visible_characters in range(1, 30), talk._words.visible_characters)
 	await _press_jump()
 	_check("the first press finishes the line", talk.index == 0 and not talk.speaker.is_talking(), talk.index)
 	await _press_jump()
-	_check("the second moves on", talk.index == 1 and talk._name.text == "Aria", talk._name.text)
+	_check("the second moves on", talk.index == 1 and talk._name.text == talk.lines[1].who, talk._name.text)
 	await _frames(60)
 	var ember: MageFace = talk.cast.get_node("Ember/Face")
-	var aria: MageFace = talk.cast.get_node("Aria/Face")
-	var to_aria := (aria.eye_position() - ember.eye_position()).normalized()
+	var speaker := talk.speaker
+	_check("somebody else speaks second", speaker != ember, talk._name.text)
+	var to_speaker := (speaker.eye_position() - ember.eye_position()).normalized()
 	var ahead: Vector3 = ember._head.global_basis * ember._head_rest.inverse() * Vector3.BACK
 	var before: Vector3 = (talk.cast.get_node("Ember") as Node3D).global_basis.z
-	_check("heads turn to the speaker", ahead.angle_to(to_aria) < before.angle_to(to_aria) - 0.1, rad_to_deg(ahead.angle_to(to_aria)))
+	_check("heads turn to the speaker", ahead.angle_to(to_speaker) < before.angle_to(to_speaker) - 0.1, rad_to_deg(ahead.angle_to(to_speaker)))
 	var camera := root.get_camera_3d()
-	_check("the speaker is in the shot", camera.is_position_in_frustum(aria.eye_position()), camera.name)
-	for i in 9:
+	_check("the speaker is in the shot", camera.is_position_in_frustum(speaker.eye_position()), camera.name)
+	for i in talk.lines.size() - 1:
 		await _press_jump()
 		await _press_jump()
 	_check("it starts over after the last line", talk.index == 0, talk.index)

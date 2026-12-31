@@ -34,16 +34,16 @@
 [ext_resource type="PackedScene" path="res://world/kit/village/notice_board.glb" id="32"]
 [ext_resource type="PackedScene" path="res://world/kit/village/fence.glb" id="33"]
 [ext_resource type="PackedScene" path="res://world/kit/village/street_lamp.glb" id="34"]
-[ext_resource type="Script" path="res://world/level_area.gd" id="49"]
-[ext_resource type="Script" path="res://characters/base/party.gd" id="50"]
-[ext_resource type="PackedScene" path="res://characters/ember/ember.tscn" id="51"]
-[ext_resource type="PackedScene" path="res://characters/thicket/thicket.tscn" id="52"]
-[ext_resource type="PackedScene" path="res://characters/wraith/wraith.tscn" id="53"]
-[ext_resource type="PackedScene" path="res://characters/aria/aria.tscn" id="54"]
-[ext_resource type="PackedScene" path="res://characters/mortis/mortis.tscn" id="55"]
-[ext_resource type="PackedScene" path="res://characters/base/camera_rig.tscn" id="56"]
-[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="57"]
-[ext_resource type="PackedScene" path="res://ui/level_hud.tscn" id="58"]
+[ext_resource type="Script" path="res://world/level_area.gd" id="50"]
+[ext_resource type="Script" path="res://characters/base/party.gd" id="51"]
+[ext_resource type="PackedScene" path="res://characters/ember/ember.tscn" id="52"]
+[ext_resource type="PackedScene" path="res://characters/thicket/thicket.tscn" id="53"]
+[ext_resource type="PackedScene" path="res://characters/wraith/wraith.tscn" id="54"]
+[ext_resource type="PackedScene" path="res://characters/aria/aria.tscn" id="55"]
+[ext_resource type="PackedScene" path="res://characters/mortis/mortis.tscn" id="56"]
+[ext_resource type="PackedScene" path="res://characters/base/camera_rig.tscn" id="57"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="58"]
+[ext_resource type="PackedScene" path="res://ui/level_hud.tscn" id="59"]
 
 [sub_resource type="Sky" id="sky"]
 sky_material = ExtResource("2")
@@ -694,7 +694,7 @@ omni_range = 7
 position = Vector3(0, 0, 32.5)
 collision_layer = 0
 collision_mask = 2
-script = ExtResource("49")
+script = ExtResource("50")
 title = ""
 fog_color = Color(0.25, 0.2, 0.36, 1)
 fog_density = 0.004
@@ -711,7 +711,7 @@ position = Vector3(0, 0.15, 5.5)
 position = Vector3(0, 0, 2)
 collision_layer = 0
 collision_mask = 2
-script = ExtResource("49")
+script = ExtResource("50")
 title = "The Village"
 fog_color = Color(0.25, 0.2, 0.36, 1)
 fog_density = 0.004
@@ -728,7 +728,7 @@ position = Vector3(0, 0.15, 8)
 position = Vector3(0, 0, -14.2)
 collision_layer = 0
 collision_mask = 2
-script = ExtResource("49")
+script = ExtResource("50")
 title = "The Pub"
 fog_color = Color(0.3, 0.17, 0.09, 1)
 fog_density = 0.004
@@ -745,28 +745,28 @@ position = Vector3(0, 0.15, 3.8)
 position = Vector3(0, 0.15, 38)
 
 [node name="Party" type="Node3D" parent="." node_paths=PackedStringArray("camera_rig")]
-script = ExtResource("50")
+script = ExtResource("51")
 camera_rig = NodePath("../CameraRig")
 
-[node name="Ember" parent="Party" instance=ExtResource("51")]
+[node name="Ember" parent="Party" instance=ExtResource("52")]
 position = Vector3(0, 0.15, 38)
 
-[node name="Thicket" parent="Party" instance=ExtResource("52")]
+[node name="Thicket" parent="Party" instance=ExtResource("53")]
 position = Vector3(0, 0.15, 38)
 
-[node name="Wraith" parent="Party" instance=ExtResource("53")]
+[node name="Wraith" parent="Party" instance=ExtResource("54")]
 position = Vector3(0, 0.15, 38)
 
-[node name="Aria" parent="Party" instance=ExtResource("54")]
+[node name="Aria" parent="Party" instance=ExtResource("55")]
 position = Vector3(0, 0.15, 38)
 
-[node name="Mortis" parent="Party" instance=ExtResource("55")]
+[node name="Mortis" parent="Party" instance=ExtResource("56")]
 position = Vector3(0, 0.15, 38)
 
-[node name="CameraRig" parent="." instance=ExtResource("56")]
+[node name="CameraRig" parent="." instance=ExtResource("57")]
 
-[node name="HUD" parent="." node_paths=PackedStringArray("party") instance=ExtResource("57")]
+[node name="HUD" parent="." node_paths=PackedStringArray("party") instance=ExtResource("58")]
 party = NodePath("../Party")
 
-[node name="LevelHUD" parent="." node_paths=PackedStringArray("level") instance=ExtResource("58")]
+[node name="LevelHUD" parent="." node_paths=PackedStringArray("level") instance=ExtResource("59")]
 level = NodePath("..")

@@ -6,7 +6,8 @@
 [ext_resource type="PackedScene" path="res://characters/wraith/model/wraith_model.tscn" id="45"]
 [ext_resource type="PackedScene" path="res://characters/mortis/model/mortis_model.tscn" id="46"]
 [ext_resource type="PackedScene" path="res://characters/thicket/model/thicket_model.tscn" id="47"]
-[ext_resource type="PackedScene" path="res://world/talk/talk.tscn" id="48"]
+[ext_resource type="PackedScene" path="res://characters/mentor/model/mentor_model.tscn" id="48"]
+[ext_resource type="PackedScene" path="res://world/talk/talk.tscn" id="49"]
 
 [sub_resource type="CameraAttributesPractical" id="lens"]
 dof_blur_far_enabled = true
@@ -72,19 +73,26 @@ rotation = Vector3(0, 1.871, 0)
 [node name="Moves" parent="Cast/Thicket"]
 autoplay = &"sit"
 
+[node name="Mentor" parent="Cast" instance=ExtResource("48")]
+position = Vector3(-0.368, 0, -2.681)
+rotation = Vector3(0, 2.918, 0)
+
+[node name="Moves" parent="Cast/Mentor"]
+autoplay = &"sit"
+
 [node name="Cameras" type="Node3D" parent="."]
 
 [node name="Wide" type="Camera3D" parent="Cameras"]
-position = Vector3(-0.45, 1.75, -0.75)
-rotation = Vector3(-0.16, -0.1, 0)
-fov = 50.0
+position = Vector3(1.0, 1.9, -0.75)
+rotation = Vector3(-0.2, 0.25, 0)
+fov = 52.0
 
 [node name="Hearth" type="Camera3D" parent="Cameras"]
-position = Vector3(-1.5, 1.7, -1.5)
-rotation = Vector3(-0.13, -0.62, 0)
+position = Vector3(-2.5, 1.8, -1.7)
+rotation = Vector3(-0.17, -0.74, 0)
 fov = 48.0
 
-[node name="Talk" parent="." node_paths=PackedStringArray("cast", "cameras") instance=ExtResource("48")]
+[node name="Talk" parent="." node_paths=PackedStringArray("cast", "cameras") instance=ExtResource("49")]
 script_file = "res://world/village/pub_talk.txt"
 cast = NodePath("../Cast")
 cameras = NodePath("../Cameras")
@@ -93,6 +101,7 @@ name_colors = Dictionary[StringName, Color]({
 &"Thicket": Color(0.6, 0.9, 0.35, 1),
 &"Wraith": Color(0.78, 0.6, 1, 1),
 &"Aria": Color(1, 0.9, 0.55, 1),
+&"Mentor": Color(0.62, 0.78, 1, 1),
 &"Mortis": Color(0.55, 0.95, 0.75, 1)
 })
 lens = SubResource("lens")

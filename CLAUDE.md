@@ -21,6 +21,7 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. Everything i
 - `world/kit/ground.gd`: a `Ground` is shaped by its `GroundArea` and `GroundPath` children. After moving one, press Rebuild (or run `bake_ground.gd`), which saves the `GroundData`. `Scatter` strews one kit piece over a Ground, for looks only.
 - `world/village/village.tscn`: a village at dusk with a pub to walk into, run with F6. Its kit is in `world/kit/village/`. `pub.tscn` is the furnished pub, shared with `pub_talk.tscn`.
 - `world/kit/materials/wall.gdshader` ages outside walls (damp, cracks, bare brick); inside walls use plain `plaster`. Any two of the `cobbles_*` squares fit together, but only unturned.
+- `characters/mentor/`: a mage who only appears in scenes, so there is a model, moves and a face lab but nothing to play.
 - `world/talk/`: `Talk` acts out a conversation from a plain text file (`Ember (cocky, Wide): words`), with models named like the speakers under `cast`. The format is described in `talk.gd`. `world/village/pub_talk.tscn` is an example, with practice lines only: real story lines stay out of this repo until they may be public.
 - `world/level.gd`: counts crystals, opens the gate, and puts a fallen mage back in the last `LevelArea` they entered. Each `LevelArea` has its own title, fog and light.
 - `combat/`: abilities, projectiles, targets.

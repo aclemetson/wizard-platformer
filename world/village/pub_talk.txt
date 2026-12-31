@@ -1,11 +1,14 @@
 # Practice lines, to try the scene player with. Not the story.
 Ember (laughing, Wide): So the kettle is on fire, the curtain is on fire, and the cook just looks at me.
+Mentor (surprised): The good curtain?
 Aria (worried): You did put them out? Both of them?
 Ember (cocky): I put out the curtain.
 Wraith (happy): The kettle was mine. Well, the second kettle. There was never a first kettle.
 Mortis (thinking): I did wonder why it had no weight to it.
 Thicket (surprised): Wait. What have I been making tea in all week?
+Mentor (thinking): I had wondered about the colour.
 Wraith (laughing, Hearth): Ha! Ask him. Ask Mortis what it was.
 Mortis (neutral): A skull. It was quite clean.
 Thicket (sad): I had three cups.
+Mentor (laughing): And you have never looked better!
 Aria (happy, Wide): To the cook, then. And to better kettles.
