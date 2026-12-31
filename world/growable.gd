@@ -19,6 +19,16 @@ func _ready() -> void:
 		leaf.get_node("Collision").disabled = true
 
 
+## Grown on an earlier visit.
+func restore() -> void:
+	remove_from_group("growable")
+	_sprout.hide()
+	_stalk.show()
+	for leaf: Node3D in _leaves:
+		leaf.show()
+		leaf.get_node("Collision").disabled = false
+
+
 func grow() -> void:
 	if not is_in_group("growable"):
 		return

@@ -28,7 +28,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var stick := Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
 	if look_enabled:
-		_turn(stick * stick_speed * delta)
+		_turn(_pushed(stick * stick_speed * Settings.read(&"stick_speed") * delta))
 	if target:
 		global_position = global_position.lerp(_goal(), 1.0 - exp(-follow_speed * delta))
 
@@ -36,7 +36,7 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and captured:
-		_turn(event.screen_relative * mouse_sensitivity)
+		_turn(_pushed(event.screen_relative * mouse_sensitivity * Settings.read(&"mouse_speed")))
 	elif event.is_action_pressed("release_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and not captured:
@@ -52,6 +52,10 @@ func snap_to_target() -> void:
 
 func _goal() -> Vector3:
 	return target.get_global_transform_interpolated().origin + Vector3.UP * look_height
+
+
+func _pushed(amount: Vector2) -> Vector2:
+	return amount * Vector2(1.0, -1.0) if Settings.read(&"invert_y") else amount
 
 
 func _turn(amount: Vector2) -> void:

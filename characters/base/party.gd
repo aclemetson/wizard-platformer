@@ -75,6 +75,13 @@ func switch_to(mage: Mage) -> void:
 	switched.emit(active)
 
 
+## Starts with this mage, if there is one by that name.
+func bring_in(who: String) -> void:
+	var mage := get_node_or_null(NodePath(who)) as Mage if who else null
+	if mage:
+		switch_to(mage)
+
+
 func restore_health() -> void:
 	health = max_health
 	health_changed.emit(health)

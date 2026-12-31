@@ -20,6 +20,7 @@ var _shown_health := 0
 func _ready() -> void:
 	_wheel.party = party
 	party.defeated.connect(_wheel.cancel)
+	$PauseMenu.opened.connect(_wheel.cancel)
 	party.switched.connect(_show_mage)
 	for mage in party.mages:
 		mage.mana.refused.connect(_on_refused)

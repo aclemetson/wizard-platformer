@@ -10,6 +10,13 @@ signal opened
 var is_open := false
 
 
+## Opened on an earlier visit.
+func restore() -> void:
+	is_open = true
+	position.y -= drop
+	hide()
+
+
 func open() -> void:
 	if is_open:
 		return

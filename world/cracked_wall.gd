@@ -16,6 +16,12 @@ func _ready() -> void:
 	set_process(false)
 
 
+## Smashed on an earlier visit.
+func restore() -> void:
+	remove_from_group("breakable")
+	queue_free()
+
+
 ## `heading` is the way the blow went.
 func smash(heading: Vector3) -> void:
 	if not is_in_group("breakable"):

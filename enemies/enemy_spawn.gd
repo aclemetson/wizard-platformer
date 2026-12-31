@@ -2,6 +2,8 @@ class_name EnemySpawn
 extends Marker3D
 ## Places an enemy here and replaces it some time after it dies.
 
+signal beaten
+
 @export var enemy_scene: PackedScene
 ## 0 for one that stays beaten.
 @export var respawn_delay := 6.0
@@ -27,6 +29,12 @@ func _physics_process(_delta: float) -> void:
 	_enemy.process_mode = Node.PROCESS_MODE_INHERIT if awake else Node.PROCESS_MODE_DISABLED
 
 
+## Beaten on an earlier visit.
+func restore() -> void:
+	is_beaten = true
+	_enemy.queue_free()
+
+
 func _spawn() -> void:
 	is_beaten = false
 	_enemy = enemy_scene.instantiate()
@@ -36,5 +44,6 @@ func _spawn() -> void:
 
 func _on_died() -> void:
 	is_beaten = true
+	beaten.emit()
 	if respawn_delay > 0.0:
 		create_tween().tween_callback(_spawn).set_delay(respawn_delay)

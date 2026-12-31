@@ -14,12 +14,13 @@ uniform float above = 0.006;
 // How much room there is for what lies on each other.
 uniform float layers = 0.035;
 // Shoulder, elbow and wrist in the skeleton, and how thick the sleeve is there.
-instance uniform vec4 arm_l1;
-instance uniform vec4 arm_l2;
-instance uniform vec4 arm_l3;
-instance uniform vec4 arm_r1;
-instance uniform vec4 arm_r2;
-instance uniform vec4 arm_r3;
+// Numbered like in hair.gdshader, since one mesh can wear both.
+instance uniform vec4 arm_l1 : instance_index(2);
+instance uniform vec4 arm_l2 : instance_index(3);
+instance uniform vec4 arm_l3 : instance_index(4);
+instance uniform vec4 arm_r1 : instance_index(5);
+instance uniform vec4 arm_r2 : instance_index(6);
+instance uniform vec4 arm_r3 : instance_index(7);
 
 const float HEM = 0.24;
 const float MOST = 0.22;

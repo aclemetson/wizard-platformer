@@ -35,6 +35,13 @@ func _on_body_entered(body: Node3D) -> void:
 	tween.chain().tween_callback(queue_free)
 
 
+## Found on an earlier visit.
+func restore() -> void:
+	set_deferred("monitoring", false)
+	hide()
+	queue_free()
+
+
 ## Out of sight and out of reach until something reveals it.
 func set_hidden(away: bool) -> void:
 	set_deferred("monitoring", not away)
