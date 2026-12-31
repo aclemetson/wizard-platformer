@@ -2,7 +2,7 @@
 
 3D collectathon platformer. Godot 4.8 standard build (not .NET), GDScript, Forward+.
 
-If `docs/sundered-spire-handoff.md` exists, read it for the design. It is private and gitignored: this repo is public, so never commit it or copy story details from it into tracked files, commits or PRs.
+If `docs/sundered-spire-handoff.md` exists, read it for the design. Everything in `docs/` is private and gitignored: this repo is public, so never commit it or copy story details from it into tracked files, commits or PRs.
 
 ## Layout
 
