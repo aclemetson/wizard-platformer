@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d08x7tmcuj8hv"
-path="res://.godot/imported/far_tower.glb-4b4973534ae1fac68129e5d7920f9b3b.scn"
+uid="uid://cngwtwui4n4i4"
+path="res://.godot/imported/boarding_house.glb-b73fbcb32dcf4d1d2ff138a1f2bcbf0c.scn"
 
 [deps]
 
-source_file="res://world/kit/village/far_tower.glb"
-dest_files=["res://.godot/imported/far_tower.glb-4b4973534ae1fac68129e5d7920f9b3b.scn"]
+source_file="res://world/kit/village/boarding_house.glb"
+dest_files=["res://.godot/imported/boarding_house.glb-b73fbcb32dcf4d1d2ff138a1f2bcbf0c.scn"]
 
 [params]
 

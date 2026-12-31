@@ -1,54 +1,52 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/level.gd" id="1"]
-[ext_resource type="Script" path="res://world/kit/ground.gd" id="2"]
-[ext_resource type="Resource" path="res://world/village/ground.res" id="3"]
-[ext_resource type="Material" path="res://world/kit/materials/ground.tres" id="4"]
-[ext_resource type="Script" path="res://world/kit/ground_area.gd" id="5"]
-[ext_resource type="Script" path="res://world/kit/ground_path.gd" id="6"]
-[ext_resource type="Script" path="res://world/kit/scatter.gd" id="7"]
-[ext_resource type="PackedScene" path="res://world/kit/grass.glb" id="8"]
-[ext_resource type="PackedScene" path="res://world/kit/fern.glb" id="9"]
-[ext_resource type="PackedScene" path="res://world/kit/bush.glb" id="10"]
-[ext_resource type="PackedScene" path="res://world/kit/flower_red.glb" id="11"]
-[ext_resource type="PackedScene" path="res://world/kit/flower_violet.glb" id="12"]
-[ext_resource type="PackedScene" path="res://world/kit/tree_a.glb" id="13"]
-[ext_resource type="PackedScene" path="res://world/kit/tree_b.glb" id="14"]
-[ext_resource type="PackedScene" path="res://world/village/pub.tscn" id="15"]
-[ext_resource type="PackedScene" path="res://world/kit/village/house_a.glb" id="16"]
-[ext_resource type="PackedScene" path="res://world/kit/village/house_b.glb" id="17"]
-[ext_resource type="PackedScene" path="res://world/kit/village/house_c.glb" id="18"]
-[ext_resource type="PackedScene" path="res://world/kit/village/far_tower.glb" id="19"]
-[ext_resource type="PackedScene" path="res://world/kit/village/cobbles.glb" id="20"]
-[ext_resource type="PackedScene" path="res://world/kit/village/well.glb" id="21"]
-[ext_resource type="PackedScene" path="res://world/kit/village/cart.glb" id="22"]
-[ext_resource type="PackedScene" path="res://world/kit/village/notice_board.glb" id="23"]
-[ext_resource type="PackedScene" path="res://world/kit/village/barrel.glb" id="24"]
-[ext_resource type="PackedScene" path="res://world/kit/village/crate.glb" id="25"]
-[ext_resource type="PackedScene" path="res://world/kit/village/bench.glb" id="26"]
-[ext_resource type="PackedScene" path="res://world/kit/village/fence.glb" id="27"]
-[ext_resource type="PackedScene" path="res://world/kit/village/street_lamp.glb" id="28"]
-[ext_resource type="Script" path="res://world/level_area.gd" id="43"]
-[ext_resource type="Script" path="res://characters/base/party.gd" id="44"]
-[ext_resource type="PackedScene" path="res://characters/ember/ember.tscn" id="45"]
-[ext_resource type="PackedScene" path="res://characters/thicket/thicket.tscn" id="46"]
-[ext_resource type="PackedScene" path="res://characters/wraith/wraith.tscn" id="47"]
-[ext_resource type="PackedScene" path="res://characters/aria/aria.tscn" id="48"]
-[ext_resource type="PackedScene" path="res://characters/mortis/mortis.tscn" id="49"]
-[ext_resource type="PackedScene" path="res://characters/base/camera_rig.tscn" id="50"]
-[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="51"]
-[ext_resource type="PackedScene" path="res://ui/level_hud.tscn" id="52"]
-
-[sub_resource type="ProceduralSkyMaterial" id="dusk"]
-sky_top_color = Color(0.035, 0.055, 0.17, 1)
-sky_horizon_color = Color(0.46, 0.27, 0.40, 1)
-sky_curve = 0.22
-ground_bottom_color = Color(0.03, 0.03, 0.07, 1)
-ground_horizon_color = Color(0.30, 0.20, 0.32, 1)
-sun_angle_max = 4.0
+[ext_resource type="Material" path="res://world/village/night_sky.tres" id="2"]
+[ext_resource type="Script" path="res://world/kit/ground.gd" id="3"]
+[ext_resource type="Resource" path="res://world/village/ground.res" id="4"]
+[ext_resource type="Material" path="res://world/kit/materials/ground.tres" id="5"]
+[ext_resource type="Script" path="res://world/kit/ground_area.gd" id="6"]
+[ext_resource type="Script" path="res://world/kit/ground_path.gd" id="7"]
+[ext_resource type="Script" path="res://world/kit/scatter.gd" id="8"]
+[ext_resource type="PackedScene" path="res://world/kit/grass.glb" id="9"]
+[ext_resource type="PackedScene" path="res://world/kit/fern.glb" id="10"]
+[ext_resource type="PackedScene" path="res://world/kit/bush.glb" id="11"]
+[ext_resource type="PackedScene" path="res://world/kit/flower_red.glb" id="12"]
+[ext_resource type="PackedScene" path="res://world/kit/flower_violet.glb" id="13"]
+[ext_resource type="PackedScene" path="res://world/kit/tree_a.glb" id="14"]
+[ext_resource type="PackedScene" path="res://world/kit/tree_b.glb" id="15"]
+[ext_resource type="PackedScene" path="res://world/village/pub.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://world/kit/village/house_a.glb" id="17"]
+[ext_resource type="PackedScene" path="res://world/kit/village/house_b.glb" id="18"]
+[ext_resource type="PackedScene" path="res://world/kit/village/house_c.glb" id="19"]
+[ext_resource type="PackedScene" path="res://world/kit/village/boarding_house.glb" id="20"]
+[ext_resource type="PackedScene" path="res://world/kit/village/far_school.glb" id="21"]
+[ext_resource type="PackedScene" path="res://world/kit/village/cobbles_a.glb" id="22"]
+[ext_resource type="PackedScene" path="res://world/kit/village/cobbles_edge_b.glb" id="23"]
+[ext_resource type="PackedScene" path="res://world/kit/village/cobbles_edge_a.glb" id="24"]
+[ext_resource type="PackedScene" path="res://world/kit/village/cobbles_c.glb" id="25"]
+[ext_resource type="PackedScene" path="res://world/kit/village/cobbles_b.glb" id="26"]
+[ext_resource type="PackedScene" path="res://world/kit/village/well.glb" id="27"]
+[ext_resource type="PackedScene" path="res://world/kit/village/bench.glb" id="28"]
+[ext_resource type="PackedScene" path="res://world/kit/village/barrel.glb" id="29"]
+[ext_resource type="PackedScene" path="res://world/kit/village/crate.glb" id="30"]
+[ext_resource type="PackedScene" path="res://world/kit/village/cart.glb" id="31"]
+[ext_resource type="PackedScene" path="res://world/kit/village/notice_board.glb" id="32"]
+[ext_resource type="PackedScene" path="res://world/kit/village/fence.glb" id="33"]
+[ext_resource type="PackedScene" path="res://world/kit/village/street_lamp.glb" id="34"]
+[ext_resource type="Script" path="res://world/level_area.gd" id="49"]
+[ext_resource type="Script" path="res://characters/base/party.gd" id="50"]
+[ext_resource type="PackedScene" path="res://characters/ember/ember.tscn" id="51"]
+[ext_resource type="PackedScene" path="res://characters/thicket/thicket.tscn" id="52"]
+[ext_resource type="PackedScene" path="res://characters/wraith/wraith.tscn" id="53"]
+[ext_resource type="PackedScene" path="res://characters/aria/aria.tscn" id="54"]
+[ext_resource type="PackedScene" path="res://characters/mortis/mortis.tscn" id="55"]
+[ext_resource type="PackedScene" path="res://characters/base/camera_rig.tscn" id="56"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="57"]
+[ext_resource type="PackedScene" path="res://ui/level_hud.tscn" id="58"]
 
 [sub_resource type="Sky" id="sky"]
-sky_material = SubResource("dusk")
+sky_material = ExtResource("2")
 
 [sub_resource type="Environment" id="env"]
 background_mode = 2
@@ -63,13 +61,13 @@ glow_intensity = 0.55
 glow_bloom = 0.05
 fog_enabled = true
 fog_light_color = Color(0.25, 0.20, 0.36, 1)
-fog_density = 0.007
+fog_density = 0.0045
 fog_sky_affect = 0.2
 adjustment_enabled = true
 adjustment_saturation = 1.1
 
 [sub_resource type="BoxShape3D" id="area_Street"]
-size = Vector3(30, 9, 30)
+size = Vector3(30, 9, 41)
 
 [sub_resource type="BoxShape3D" id="area_Square"]
 size = Vector3(34, 9, 18)
@@ -84,9 +82,9 @@ script = ExtResource("1")
 environment = SubResource("env")
 
 [node name="Moon" type="DirectionalLight3D" parent="."]
-rotation = Vector3(-0.85, 0.75, 0)
-light_color = Color(0.62, 0.72, 1, 1)
-light_energy = 0.75
+rotation = Vector3(-0.56, 0.5, 0)
+light_color = Color(0.66, 0.76, 1, 1)
+light_energy = 0.95
 shadow_enabled = true
 directional_shadow_mode = 1
 directional_shadow_max_distance = 36.0
@@ -94,15 +92,15 @@ directional_shadow_blend_splits = true
 
 [node name="Ground" type="StaticBody3D" parent="."]
 collision_mask = 0
-script = ExtResource("2")
-data = ExtResource("3")
-material = ExtResource("4")
+script = ExtResource("3")
+data = ExtResource("4")
+material = ExtResource("5")
 from = Vector2(-44, -46)
-to = Vector2(44, 58)
+to = Vector2(44, 68)
 
 [node name="Green" type="Node3D" parent="Ground"]
 position = Vector3(0, 0, 3)
-script = ExtResource("5")
+script = ExtResource("6")
 size = Vector2(20, 15)
 color = Color(0.085, 0.165, 0.045, 1)
 grass = 0.9
@@ -110,7 +108,7 @@ bumps = 0.05
 
 [node name="PubYard" type="Node3D" parent="Ground"]
 position = Vector3(0, 0, -15)
-script = ExtResource("5")
+script = ExtResource("6")
 size = Vector2(10.5, 11)
 color = Color(0.085, 0.165, 0.045, 1)
 grass = 0.6
@@ -119,15 +117,23 @@ square = true
 
 [node name="StreetSides" type="Node3D" parent="Ground"]
 position = Vector3(0, 0, 28)
-script = ExtResource("5")
+script = ExtResource("6")
 size = Vector2(15, 17)
 color = Color(0.085, 0.165, 0.045, 1)
 grass = 0.9
 bumps = 0.05
 
+[node name="HomeYard" type="Node3D" parent="Ground"]
+position = Vector3(0, 0, 50)
+script = ExtResource("6")
+size = Vector2(8.5, 6.5)
+color = Color(0.085, 0.165, 0.045, 1)
+grass = 0.8
+bumps = 0.04
+
 [node name="PubFloor" type="Node3D" parent="Ground"]
 position = Vector3(0, -0.18, -14)
-script = ExtResource("5")
+script = ExtResource("6")
 size = Vector2(6.6, 5.2)
 color = Color(0.105, 0.095, 0.085, 1)
 grass = 0
@@ -136,14 +142,14 @@ square = true
 
 [node name="Square" type="Node3D" parent="Ground"]
 position = Vector3(0, 0, 3)
-script = ExtResource("5")
+script = ExtResource("6")
 size = Vector2(7.5, 7)
 color = Color(0.105, 0.095, 0.085, 1)
 grass = 0
 bumps = 0.02
 
 [node name="Street" type="Node3D" parent="Ground"]
-script = ExtResource("6")
+script = ExtResource("7")
 points = PackedVector3Array(0, 0, 0, 0.6, 0, 14, -0.6, 0, 26, 0, 0, 44)
 width = 5.2
 color = Color(0.105, 0.095, 0.085, 1)
@@ -152,61 +158,47 @@ grass = 0
 [node name="Foliage" type="Node3D" parent="."]
 
 [node name="Grass" type="Node3D" parent="Foliage" node_paths=PackedStringArray("ground")]
-script = ExtResource("7")
+script = ExtResource("8")
 ground = NodePath("../../Ground")
-piece = ExtResource("8")
+piece = ExtResource("9")
 density = 3.2
 nearest = -20
 farthest = 0.4
 min_scale = 0.7
 max_scale = 1.2
 visible_to = 22
-random_seed = 11
-keep_clear = Array[Vector3]([Vector3(-14.6, 3.5, 5.2), Vector3(-11.6, 13.6, 5.2), Vector3(14.4, 2.2, 5.2), Vector3(12, 13, 5.2), Vector3(-10.4, 24, 5.2), Vector3(10.2, 23.5, 5.2), Vector3(-10.2, 34, 5.2), Vector3(10.6, 33.6, 5.2), Vector3(0, -14, 8.6), Vector3(-4, -14, 7), Vector3(4, -14, 7), Vector3(0, 3, 9.4), Vector3(0.546, 8, 3), Vector3(0.6, 11, 3), Vector3(0.546, 14, 3), Vector3(0.392, 17, 3), Vector3(0.168, 20, 3), Vector3(-0.086, 23, 3), Vector3(-0.325, 26, 3), Vector3(-0.505, 29, 3), Vector3(-0.594, 32, 3), Vector3(-0.575, 35, 3), Vector3(-0.453, 38, 3), Vector3(-0.248, 41, 3), Vector3(0.002, 44, 3)])
+random_seed = 12
+keep_clear = Array[Vector3]([Vector3(-14.6, 3.5, 5.2), Vector3(-11.6, 13.6, 5.2), Vector3(14.4, 2.2, 5.2), Vector3(12, 13, 5.2), Vector3(-10.4, 24, 5.2), Vector3(10.2, 23.5, 5.2), Vector3(-10.2, 34, 5.2), Vector3(10.6, 33.6, 5.2), Vector3(0, 50.6, 5.2), Vector3(-5, 50.6, 5), Vector3(5, 50.6, 5), Vector3(-20, -33, 12), Vector3(-30, -40, 9), Vector3(-12, -38, 7), Vector3(16, 60, 7), Vector3(20, 66, 7), Vector3(0, -14, 8.6), Vector3(-4, -14, 7), Vector3(4, -14, 7), Vector3(0, 3, 9.4), Vector3(0.546, 8, 3), Vector3(0.6, 11, 3), Vector3(0.546, 14, 3), Vector3(0.392, 17, 3), Vector3(0.168, 20, 3), Vector3(-0.086, 23, 3), Vector3(-0.325, 26, 3), Vector3(-0.505, 29, 3), Vector3(-0.594, 32, 3), Vector3(-0.575, 35, 3), Vector3(-0.453, 38, 3), Vector3(-0.248, 41, 3), Vector3(0.002, 44, 3)])
 follows_grass = true
 
 [node name="Ferns" type="Node3D" parent="Foliage" node_paths=PackedStringArray("ground")]
-script = ExtResource("7")
+script = ExtResource("8")
 ground = NodePath("../../Ground")
-piece = ExtResource("9")
+piece = ExtResource("10")
 density = 0.1
 nearest = -1.5
 farthest = 2.6
 min_scale = 0.8
 max_scale = 1.3
 visible_to = 34
-random_seed = 12
-keep_clear = Array[Vector3]([Vector3(-14.6, 3.5, 5.2), Vector3(-11.6, 13.6, 5.2), Vector3(14.4, 2.2, 5.2), Vector3(12, 13, 5.2), Vector3(-10.4, 24, 5.2), Vector3(10.2, 23.5, 5.2), Vector3(-10.2, 34, 5.2), Vector3(10.6, 33.6, 5.2), Vector3(0, -14, 8.6), Vector3(-4, -14, 7), Vector3(4, -14, 7), Vector3(0, 3, 9.4), Vector3(0.546, 8, 3), Vector3(0.6, 11, 3), Vector3(0.546, 14, 3), Vector3(0.392, 17, 3), Vector3(0.168, 20, 3), Vector3(-0.086, 23, 3), Vector3(-0.325, 26, 3), Vector3(-0.505, 29, 3), Vector3(-0.594, 32, 3), Vector3(-0.575, 35, 3), Vector3(-0.453, 38, 3), Vector3(-0.248, 41, 3), Vector3(0.002, 44, 3)])
+random_seed = 13
+keep_clear = Array[Vector3]([Vector3(-14.6, 3.5, 5.2), Vector3(-11.6, 13.6, 5.2), Vector3(14.4, 2.2, 5.2), Vector3(12, 13, 5.2), Vector3(-10.4, 24, 5.2), Vector3(10.2, 23.5, 5.2), Vector3(-10.2, 34, 5.2), Vector3(10.6, 33.6, 5.2), Vector3(0, 50.6, 5.2), Vector3(-5, 50.6, 5), Vector3(5, 50.6, 5), Vector3(-20, -33, 12), Vector3(-30, -40, 9), Vector3(-12, -38, 7), Vector3(16, 60, 7), Vector3(20, 66, 7), Vector3(0, -14, 8.6), Vector3(-4, -14, 7), Vector3(4, -14, 7), Vector3(0, 3, 9.4), Vector3(0.546, 8, 3), Vector3(0.6, 11, 3), Vector3(0.546, 14, 3), Vector3(0.392, 17, 3), Vector3(0.168, 20, 3), Vector3(-0.086, 23, 3), Vector3(-0.325, 26, 3), Vector3(-0.505, 29, 3), Vector3(-0.594, 32, 3), Vector3(-0.575, 35, 3), Vector3(-0.453, 38, 3), Vector3(-0.248, 41, 3), Vector3(0.002, 44, 3)])
 
 [node name="Bushes" type="Node3D" parent="Foliage" node_paths=PackedStringArray("ground")]
-script = ExtResource("7")
+script = ExtResource("8")
 ground = NodePath("../../Ground")
-piece = ExtResource("10")
+piece = ExtResource("11")
 density = 0.07
 nearest = -1.4
 farthest = 6
 min_scale = 0.7
 max_scale = 1.4
 visible_to = 46
-random_seed = 13
-keep_clear = Array[Vector3]([Vector3(-14.6, 3.5, 5.2), Vector3(-11.6, 13.6, 5.2), Vector3(14.4, 2.2, 5.2), Vector3(12, 13, 5.2), Vector3(-10.4, 24, 5.2), Vector3(10.2, 23.5, 5.2), Vector3(-10.2, 34, 5.2), Vector3(10.6, 33.6, 5.2), Vector3(0, -14, 8.6), Vector3(-4, -14, 7), Vector3(4, -14, 7), Vector3(0, 3, 9.4), Vector3(0.546, 8, 3), Vector3(0.6, 11, 3), Vector3(0.546, 14, 3), Vector3(0.392, 17, 3), Vector3(0.168, 20, 3), Vector3(-0.086, 23, 3), Vector3(-0.325, 26, 3), Vector3(-0.505, 29, 3), Vector3(-0.594, 32, 3), Vector3(-0.575, 35, 3), Vector3(-0.453, 38, 3), Vector3(-0.248, 41, 3), Vector3(0.002, 44, 3)])
+random_seed = 14
+keep_clear = Array[Vector3]([Vector3(-14.6, 3.5, 5.2), Vector3(-11.6, 13.6, 5.2), Vector3(14.4, 2.2, 5.2), Vector3(12, 13, 5.2), Vector3(-10.4, 24, 5.2), Vector3(10.2, 23.5, 5.2), Vector3(-10.2, 34, 5.2), Vector3(10.6, 33.6, 5.2), Vector3(0, 50.6, 5.2), Vector3(-5, 50.6, 5), Vector3(5, 50.6, 5), Vector3(-20, -33, 12), Vector3(-30, -40, 9), Vector3(-12, -38, 7), Vector3(16, 60, 7), Vector3(20, 66, 7), Vector3(0, -14, 8.6), Vector3(-4, -14, 7), Vector3(4, -14, 7), Vector3(0, 3, 9.4), Vector3(0.546, 8, 3), Vector3(0.6, 11, 3), Vector3(0.546, 14, 3), Vector3(0.392, 17, 3), Vector3(0.168, 20, 3), Vector3(-0.086, 23, 3), Vector3(-0.325, 26, 3), Vector3(-0.505, 29, 3), Vector3(-0.594, 32, 3), Vector3(-0.575, 35, 3), Vector3(-0.453, 38, 3), Vector3(-0.248, 41, 3), Vector3(0.002, 44, 3)])
 
 [node name="RedFlowers" type="Node3D" parent="Foliage" node_paths=PackedStringArray("ground")]
-script = ExtResource("7")
-ground = NodePath("../../Ground")
-piece = ExtResource("11")
-density = 0.06
-nearest = -20
-farthest = -0.6
-min_scale = 0.8
-max_scale = 1.2
-visible_to = 24
-random_seed = 14
-keep_clear = Array[Vector3]([Vector3(-14.6, 3.5, 5.2), Vector3(-11.6, 13.6, 5.2), Vector3(14.4, 2.2, 5.2), Vector3(12, 13, 5.2), Vector3(-10.4, 24, 5.2), Vector3(10.2, 23.5, 5.2), Vector3(-10.2, 34, 5.2), Vector3(10.6, 33.6, 5.2), Vector3(0, -14, 8.6), Vector3(-4, -14, 7), Vector3(4, -14, 7), Vector3(0, 3, 9.4), Vector3(0.546, 8, 3), Vector3(0.6, 11, 3), Vector3(0.546, 14, 3), Vector3(0.392, 17, 3), Vector3(0.168, 20, 3), Vector3(-0.086, 23, 3), Vector3(-0.325, 26, 3), Vector3(-0.505, 29, 3), Vector3(-0.594, 32, 3), Vector3(-0.575, 35, 3), Vector3(-0.453, 38, 3), Vector3(-0.248, 41, 3), Vector3(0.002, 44, 3)])
-follows_grass = true
-
-[node name="VioletFlowers" type="Node3D" parent="Foliage" node_paths=PackedStringArray("ground")]
-script = ExtResource("7")
+script = ExtResource("8")
 ground = NodePath("../../Ground")
 piece = ExtResource("12")
 density = 0.06
@@ -216,264 +208,412 @@ min_scale = 0.8
 max_scale = 1.2
 visible_to = 24
 random_seed = 15
-keep_clear = Array[Vector3]([Vector3(-14.6, 3.5, 5.2), Vector3(-11.6, 13.6, 5.2), Vector3(14.4, 2.2, 5.2), Vector3(12, 13, 5.2), Vector3(-10.4, 24, 5.2), Vector3(10.2, 23.5, 5.2), Vector3(-10.2, 34, 5.2), Vector3(10.6, 33.6, 5.2), Vector3(0, -14, 8.6), Vector3(-4, -14, 7), Vector3(4, -14, 7), Vector3(0, 3, 9.4), Vector3(0.546, 8, 3), Vector3(0.6, 11, 3), Vector3(0.546, 14, 3), Vector3(0.392, 17, 3), Vector3(0.168, 20, 3), Vector3(-0.086, 23, 3), Vector3(-0.325, 26, 3), Vector3(-0.505, 29, 3), Vector3(-0.594, 32, 3), Vector3(-0.575, 35, 3), Vector3(-0.453, 38, 3), Vector3(-0.248, 41, 3), Vector3(0.002, 44, 3)])
+keep_clear = Array[Vector3]([Vector3(-14.6, 3.5, 5.2), Vector3(-11.6, 13.6, 5.2), Vector3(14.4, 2.2, 5.2), Vector3(12, 13, 5.2), Vector3(-10.4, 24, 5.2), Vector3(10.2, 23.5, 5.2), Vector3(-10.2, 34, 5.2), Vector3(10.6, 33.6, 5.2), Vector3(0, 50.6, 5.2), Vector3(-5, 50.6, 5), Vector3(5, 50.6, 5), Vector3(-20, -33, 12), Vector3(-30, -40, 9), Vector3(-12, -38, 7), Vector3(16, 60, 7), Vector3(20, 66, 7), Vector3(0, -14, 8.6), Vector3(-4, -14, 7), Vector3(4, -14, 7), Vector3(0, 3, 9.4), Vector3(0.546, 8, 3), Vector3(0.6, 11, 3), Vector3(0.546, 14, 3), Vector3(0.392, 17, 3), Vector3(0.168, 20, 3), Vector3(-0.086, 23, 3), Vector3(-0.325, 26, 3), Vector3(-0.505, 29, 3), Vector3(-0.594, 32, 3), Vector3(-0.575, 35, 3), Vector3(-0.453, 38, 3), Vector3(-0.248, 41, 3), Vector3(0.002, 44, 3)])
+follows_grass = true
+
+[node name="VioletFlowers" type="Node3D" parent="Foliage" node_paths=PackedStringArray("ground")]
+script = ExtResource("8")
+ground = NodePath("../../Ground")
+piece = ExtResource("13")
+density = 0.06
+nearest = -20
+farthest = -0.6
+min_scale = 0.8
+max_scale = 1.2
+visible_to = 24
+random_seed = 16
+keep_clear = Array[Vector3]([Vector3(-14.6, 3.5, 5.2), Vector3(-11.6, 13.6, 5.2), Vector3(14.4, 2.2, 5.2), Vector3(12, 13, 5.2), Vector3(-10.4, 24, 5.2), Vector3(10.2, 23.5, 5.2), Vector3(-10.2, 34, 5.2), Vector3(10.6, 33.6, 5.2), Vector3(0, 50.6, 5.2), Vector3(-5, 50.6, 5), Vector3(5, 50.6, 5), Vector3(-20, -33, 12), Vector3(-30, -40, 9), Vector3(-12, -38, 7), Vector3(16, 60, 7), Vector3(20, 66, 7), Vector3(0, -14, 8.6), Vector3(-4, -14, 7), Vector3(4, -14, 7), Vector3(0, 3, 9.4), Vector3(0.546, 8, 3), Vector3(0.6, 11, 3), Vector3(0.546, 14, 3), Vector3(0.392, 17, 3), Vector3(0.168, 20, 3), Vector3(-0.086, 23, 3), Vector3(-0.325, 26, 3), Vector3(-0.505, 29, 3), Vector3(-0.594, 32, 3), Vector3(-0.575, 35, 3), Vector3(-0.453, 38, 3), Vector3(-0.248, 41, 3), Vector3(0.002, 44, 3)])
 follows_grass = true
 
 [node name="TreesA" type="Node3D" parent="Foliage" node_paths=PackedStringArray("ground")]
-script = ExtResource("7")
+script = ExtResource("8")
 ground = NodePath("../../Ground")
-piece = ExtResource("13")
+piece = ExtResource("14")
 density = 0.016
 nearest = 3.4
 farthest = 13
 min_scale = 0.7
 max_scale = 1.1
 visible_to = 0
-random_seed = 16
-keep_clear = Array[Vector3]([Vector3(-14.6, 3.5, 5.2), Vector3(-11.6, 13.6, 5.2), Vector3(14.4, 2.2, 5.2), Vector3(12, 13, 5.2), Vector3(-10.4, 24, 5.2), Vector3(10.2, 23.5, 5.2), Vector3(-10.2, 34, 5.2), Vector3(10.6, 33.6, 5.2), Vector3(0, -14, 8.6), Vector3(-4, -14, 7), Vector3(4, -14, 7), Vector3(0, 3, 9.4), Vector3(0.546, 8, 3), Vector3(0.6, 11, 3), Vector3(0.546, 14, 3), Vector3(0.392, 17, 3), Vector3(0.168, 20, 3), Vector3(-0.086, 23, 3), Vector3(-0.325, 26, 3), Vector3(-0.505, 29, 3), Vector3(-0.594, 32, 3), Vector3(-0.575, 35, 3), Vector3(-0.453, 38, 3), Vector3(-0.248, 41, 3), Vector3(0.002, 44, 3)])
+random_seed = 17
+keep_clear = Array[Vector3]([Vector3(-14.6, 3.5, 5.2), Vector3(-11.6, 13.6, 5.2), Vector3(14.4, 2.2, 5.2), Vector3(12, 13, 5.2), Vector3(-10.4, 24, 5.2), Vector3(10.2, 23.5, 5.2), Vector3(-10.2, 34, 5.2), Vector3(10.6, 33.6, 5.2), Vector3(0, 50.6, 5.2), Vector3(-5, 50.6, 5), Vector3(5, 50.6, 5), Vector3(-20, -33, 12), Vector3(-30, -40, 9), Vector3(-12, -38, 7), Vector3(16, 60, 7), Vector3(20, 66, 7), Vector3(0, -14, 8.6), Vector3(-4, -14, 7), Vector3(4, -14, 7), Vector3(0, 3, 9.4), Vector3(0.546, 8, 3), Vector3(0.6, 11, 3), Vector3(0.546, 14, 3), Vector3(0.392, 17, 3), Vector3(0.168, 20, 3), Vector3(-0.086, 23, 3), Vector3(-0.325, 26, 3), Vector3(-0.505, 29, 3), Vector3(-0.594, 32, 3), Vector3(-0.575, 35, 3), Vector3(-0.453, 38, 3), Vector3(-0.248, 41, 3), Vector3(0.002, 44, 3)])
 sink = 0.3
 
 [node name="TreesB" type="Node3D" parent="Foliage" node_paths=PackedStringArray("ground")]
-script = ExtResource("7")
+script = ExtResource("8")
 ground = NodePath("../../Ground")
-piece = ExtResource("14")
+piece = ExtResource("15")
 density = 0.014
 nearest = 4
 farthest = 16
 min_scale = 0.7
 max_scale = 1.1
 visible_to = 0
-random_seed = 17
-keep_clear = Array[Vector3]([Vector3(-14.6, 3.5, 5.2), Vector3(-11.6, 13.6, 5.2), Vector3(14.4, 2.2, 5.2), Vector3(12, 13, 5.2), Vector3(-10.4, 24, 5.2), Vector3(10.2, 23.5, 5.2), Vector3(-10.2, 34, 5.2), Vector3(10.6, 33.6, 5.2), Vector3(0, -14, 8.6), Vector3(-4, -14, 7), Vector3(4, -14, 7), Vector3(0, 3, 9.4), Vector3(0.546, 8, 3), Vector3(0.6, 11, 3), Vector3(0.546, 14, 3), Vector3(0.392, 17, 3), Vector3(0.168, 20, 3), Vector3(-0.086, 23, 3), Vector3(-0.325, 26, 3), Vector3(-0.505, 29, 3), Vector3(-0.594, 32, 3), Vector3(-0.575, 35, 3), Vector3(-0.453, 38, 3), Vector3(-0.248, 41, 3), Vector3(0.002, 44, 3)])
+random_seed = 18
+keep_clear = Array[Vector3]([Vector3(-14.6, 3.5, 5.2), Vector3(-11.6, 13.6, 5.2), Vector3(14.4, 2.2, 5.2), Vector3(12, 13, 5.2), Vector3(-10.4, 24, 5.2), Vector3(10.2, 23.5, 5.2), Vector3(-10.2, 34, 5.2), Vector3(10.6, 33.6, 5.2), Vector3(0, 50.6, 5.2), Vector3(-5, 50.6, 5), Vector3(5, 50.6, 5), Vector3(-20, -33, 12), Vector3(-30, -40, 9), Vector3(-12, -38, 7), Vector3(16, 60, 7), Vector3(20, 66, 7), Vector3(0, -14, 8.6), Vector3(-4, -14, 7), Vector3(4, -14, 7), Vector3(0, 3, 9.4), Vector3(0.546, 8, 3), Vector3(0.6, 11, 3), Vector3(0.546, 14, 3), Vector3(0.392, 17, 3), Vector3(0.168, 20, 3), Vector3(-0.086, 23, 3), Vector3(-0.325, 26, 3), Vector3(-0.505, 29, 3), Vector3(-0.594, 32, 3), Vector3(-0.575, 35, 3), Vector3(-0.453, 38, 3), Vector3(-0.248, 41, 3), Vector3(0.002, 44, 3)])
 sink = 0.3
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Pub" parent="Buildings" instance=ExtResource("15")]
+[node name="Pub" parent="Buildings" instance=ExtResource("16")]
 position = Vector3(0, 0.02, -9)
 
-[node name="House" parent="Buildings" instance=ExtResource("16")]
+[node name="House" parent="Buildings" instance=ExtResource("17")]
 position = Vector3(-14.6, -0.054, 3.5)
 rotation = Vector3(0, 1.361, 0)
 
-[node name="House2" parent="Buildings" instance=ExtResource("17")]
+[node name="House2" parent="Buildings" instance=ExtResource("18")]
 position = Vector3(-11.6, -0.088, 13.6)
 rotation = Vector3(0, 1.676, 0)
 
-[node name="House3" parent="Buildings" instance=ExtResource("18")]
+[node name="House3" parent="Buildings" instance=ExtResource("19")]
 position = Vector3(14.4, -0.029, 2.2)
 rotation = Vector3(0, -1.431, 0)
 
-[node name="House4" parent="Buildings" instance=ExtResource("16")]
+[node name="House4" parent="Buildings" instance=ExtResource("17")]
 position = Vector3(12, -0.067, 13)
 rotation = Vector3(0, -1.71, 0)
 
-[node name="House5" parent="Buildings" instance=ExtResource("18")]
+[node name="House5" parent="Buildings" instance=ExtResource("19")]
 position = Vector3(-10.4, -0.028, 24)
 rotation = Vector3(0, 1.536, 0)
 
-[node name="House6" parent="Buildings" instance=ExtResource("17")]
+[node name="House6" parent="Buildings" instance=ExtResource("18")]
 position = Vector3(10.2, -0.053, 23.5)
 rotation = Vector3(0, -1.536, 0)
 
-[node name="House7" parent="Buildings" instance=ExtResource("16")]
+[node name="House7" parent="Buildings" instance=ExtResource("17")]
 position = Vector3(-10.2, -0.06, 34)
 rotation = Vector3(0, 1.606, 0)
 
-[node name="House8" parent="Buildings" instance=ExtResource("18")]
+[node name="House8" parent="Buildings" instance=ExtResource("19")]
 position = Vector3(10.6, -0.048, 33.6)
 rotation = Vector3(0, -1.641, 0)
 
-[node name="FarTower" parent="Buildings" instance=ExtResource("19")]
-position = Vector3(-26, 4, -118)
-scale = Vector3(1.25, 1.25, 1.25)
+[node name="BoardingHouse" parent="Buildings" instance=ExtResource("20")]
+position = Vector3(0, -0.065, 50.6)
+rotation = Vector3(0, 3.142, 0)
+
+[node name="FarSchool" parent="Buildings" instance=ExtResource("21")]
+position = Vector3(-56, 7, -150)
+rotation = Vector3(0, 0.279, 0)
 
 [node name="Street" type="Node3D" parent="."]
 
-[node name="Cobbles" parent="Street" instance=ExtResource("20")]
+[node name="Cobbles" parent="Street" instance=ExtResource("22")]
 position = Vector3(-8, 0, -2)
-rotation = Vector3(0, 1.571, 0)
 
-[node name="Cobbles2" parent="Street" instance=ExtResource("20")]
-position = Vector3(-8, 0, 2)
+[node name="Strays" parent="Street" instance=ExtResource("23")]
+position = Vector3(-10, 0.01, -2)
+rotation = Vector3(0, -1.571, 0)
+
+[node name="Strays2" parent="Street" instance=ExtResource("23")]
+position = Vector3(-8, 0.01, -4)
 rotation = Vector3(0, 3.142, 0)
 
-[node name="Cobbles3" parent="Street" instance=ExtResource("20")]
+[node name="Cobbles2" parent="Street" instance=ExtResource("22")]
+position = Vector3(-8, 0, 2)
+
+[node name="Strays3" parent="Street" instance=ExtResource("24")]
+position = Vector3(-10, 0.01, 2)
+rotation = Vector3(0, -1.571, 0)
+
+[node name="Cobbles3" parent="Street" instance=ExtResource("25")]
 position = Vector3(-8, 0, 6)
-rotation = Vector3(0, 4.712, 0)
 
-[node name="Cobbles4" parent="Street" instance=ExtResource("20")]
+[node name="Strays4" parent="Street" instance=ExtResource("24")]
+position = Vector3(-10, 0.01, 6)
+rotation = Vector3(0, -1.571, 0)
+
+[node name="Strays5" parent="Street" instance=ExtResource("24")]
+position = Vector3(-8, 0.01, 8)
+
+[node name="Cobbles4" parent="Street" instance=ExtResource("22")]
 position = Vector3(-4, 0, -6)
-rotation = Vector3(0, 4.712, 0)
 
-[node name="Cobbles5" parent="Street" instance=ExtResource("20")]
+[node name="Strays6" parent="Street" instance=ExtResource("24")]
+position = Vector3(-6, 0.01, -6)
+rotation = Vector3(0, -1.571, 0)
+
+[node name="Strays7" parent="Street" instance=ExtResource("24")]
+position = Vector3(-4, 0.01, -8)
+rotation = Vector3(0, 3.142, 0)
+
+[node name="Cobbles5" parent="Street" instance=ExtResource("26")]
 position = Vector3(-4, 0, -2)
 
-[node name="Cobbles6" parent="Street" instance=ExtResource("20")]
+[node name="Cobbles6" parent="Street" instance=ExtResource("25")]
 position = Vector3(-4, 0, 2)
-rotation = Vector3(0, 1.571, 0)
 
-[node name="Cobbles7" parent="Street" instance=ExtResource("20")]
+[node name="Cobbles7" parent="Street" instance=ExtResource("22")]
 position = Vector3(-4, 0, 6)
-rotation = Vector3(0, 3.142, 0)
 
-[node name="Cobbles8" parent="Street" instance=ExtResource("20")]
+[node name="Cobbles8" parent="Street" instance=ExtResource("26")]
 position = Vector3(-4, 0, 10)
-rotation = Vector3(0, 4.712, 0)
 
-[node name="Cobbles9" parent="Street" instance=ExtResource("20")]
+[node name="Strays8" parent="Street" instance=ExtResource("23")]
+position = Vector3(-6, 0.01, 10)
+rotation = Vector3(0, -1.571, 0)
+
+[node name="Strays9" parent="Street" instance=ExtResource("23")]
+position = Vector3(-4, 0.01, 12)
+
+[node name="Cobbles9" parent="Street" instance=ExtResource("26")]
 position = Vector3(0, 0, -6)
-rotation = Vector3(0, 3.142, 0)
 
-[node name="Cobbles10" parent="Street" instance=ExtResource("20")]
+[node name="Cobbles10" parent="Street" instance=ExtResource("26")]
 position = Vector3(0, 0, -2)
-rotation = Vector3(0, 4.712, 0)
 
-[node name="Cobbles11" parent="Street" instance=ExtResource("20")]
+[node name="Cobbles11" parent="Street" instance=ExtResource("25")]
 position = Vector3(0, 0, 2)
 
-[node name="Cobbles12" parent="Street" instance=ExtResource("20")]
+[node name="Cobbles12" parent="Street" instance=ExtResource("22")]
 position = Vector3(0, 0, 6)
-rotation = Vector3(0, 1.571, 0)
 
-[node name="Cobbles13" parent="Street" instance=ExtResource("20")]
+[node name="Cobbles13" parent="Street" instance=ExtResource("26")]
 position = Vector3(0, 0, 10)
-rotation = Vector3(0, 3.142, 0)
 
-[node name="Cobbles14" parent="Street" instance=ExtResource("20")]
+[node name="Cobbles14" parent="Street" instance=ExtResource("22")]
 position = Vector3(4, 0, -6)
+
+[node name="Strays10" parent="Street" instance=ExtResource("23")]
+position = Vector3(6, 0.01, -6)
 rotation = Vector3(0, 1.571, 0)
 
-[node name="Cobbles15" parent="Street" instance=ExtResource("20")]
-position = Vector3(4, 0, -2)
+[node name="Strays11" parent="Street" instance=ExtResource("24")]
+position = Vector3(4, 0.01, -8)
 rotation = Vector3(0, 3.142, 0)
 
-[node name="Cobbles16" parent="Street" instance=ExtResource("20")]
-position = Vector3(4, 0, 2)
-rotation = Vector3(0, 4.712, 0)
+[node name="Cobbles15" parent="Street" instance=ExtResource("22")]
+position = Vector3(4, 0, -2)
 
-[node name="Cobbles17" parent="Street" instance=ExtResource("20")]
+[node name="Cobbles16" parent="Street" instance=ExtResource("25")]
+position = Vector3(4, 0, 2)
+
+[node name="Cobbles17" parent="Street" instance=ExtResource("26")]
 position = Vector3(4, 0, 6)
 
-[node name="Cobbles18" parent="Street" instance=ExtResource("20")]
+[node name="Cobbles18" parent="Street" instance=ExtResource("25")]
 position = Vector3(4, 0, 10)
+
+[node name="Strays12" parent="Street" instance=ExtResource("23")]
+position = Vector3(6, 0.01, 10)
 rotation = Vector3(0, 1.571, 0)
 
-[node name="Cobbles19" parent="Street" instance=ExtResource("20")]
+[node name="Strays13" parent="Street" instance=ExtResource("23")]
+position = Vector3(4, 0.01, 12)
+
+[node name="Cobbles19" parent="Street" instance=ExtResource("26")]
 position = Vector3(8, 0, -2)
+
+[node name="Strays14" parent="Street" instance=ExtResource("24")]
+position = Vector3(10, 0.01, -2)
 rotation = Vector3(0, 1.571, 0)
 
-[node name="Cobbles20" parent="Street" instance=ExtResource("20")]
-position = Vector3(8, 0, 2)
+[node name="Strays15" parent="Street" instance=ExtResource("23")]
+position = Vector3(8, 0.01, -4)
 rotation = Vector3(0, 3.142, 0)
 
-[node name="Cobbles21" parent="Street" instance=ExtResource("20")]
-position = Vector3(8, 0, 6)
-rotation = Vector3(0, 4.712, 0)
+[node name="Cobbles20" parent="Street" instance=ExtResource("22")]
+position = Vector3(8, 0, 2)
 
-[node name="Cobbles22" parent="Street" instance=ExtResource("20")]
+[node name="Strays16" parent="Street" instance=ExtResource("24")]
+position = Vector3(10, 0.01, 2)
+rotation = Vector3(0, 1.571, 0)
+
+[node name="Cobbles21" parent="Street" instance=ExtResource("26")]
+position = Vector3(8, 0, 6)
+
+[node name="Strays17" parent="Street" instance=ExtResource("23")]
+position = Vector3(10, 0.01, 6)
+rotation = Vector3(0, 1.571, 0)
+
+[node name="Strays18" parent="Street" instance=ExtResource("24")]
+position = Vector3(8, 0.01, 8)
+
+[node name="Cobbles22" parent="Street" instance=ExtResource("25")]
 position = Vector3(0.594, 0, 14)
 
-[node name="Cobbles23" parent="Street" instance=ExtResource("20")]
-position = Vector3(0.453, 0, 18)
+[node name="Strays19" parent="Street" instance=ExtResource("24")]
+position = Vector3(2.594, 0.01, 14)
 rotation = Vector3(0, 1.571, 0)
 
-[node name="Cobbles24" parent="Street" instance=ExtResource("20")]
+[node name="Strays20" parent="Street" instance=ExtResource("23")]
+position = Vector3(-1.406, 0.01, 14)
+rotation = Vector3(0, -1.571, 0)
+
+[node name="Cobbles23" parent="Street" instance=ExtResource("22")]
+position = Vector3(0.453, 0, 18)
+
+[node name="Strays21" parent="Street" instance=ExtResource("24")]
+position = Vector3(2.453, 0.01, 18)
+rotation = Vector3(0, 1.571, 0)
+
+[node name="Strays22" parent="Street" instance=ExtResource("23")]
+position = Vector3(-1.547, 0.01, 18)
+rotation = Vector3(0, -1.571, 0)
+
+[node name="Cobbles24" parent="Street" instance=ExtResource("25")]
 position = Vector3(0.168, 0, 22)
-rotation = Vector3(0, 3.142, 0)
 
-[node name="Cobbles25" parent="Street" instance=ExtResource("20")]
+[node name="Strays23" parent="Street" instance=ExtResource("24")]
+position = Vector3(2.168, 0.01, 22)
+rotation = Vector3(0, 1.571, 0)
+
+[node name="Strays24" parent="Street" instance=ExtResource("24")]
+position = Vector3(-1.832, 0.01, 22)
+rotation = Vector3(0, -1.571, 0)
+
+[node name="Cobbles25" parent="Street" instance=ExtResource("25")]
 position = Vector3(-0.17, 0, 26)
-rotation = Vector3(0, 4.712, 0)
 
-[node name="Cobbles26" parent="Street" instance=ExtResource("20")]
+[node name="Strays25" parent="Street" instance=ExtResource("24")]
+position = Vector3(1.83, 0.01, 26)
+rotation = Vector3(0, 1.571, 0)
+
+[node name="Strays26" parent="Street" instance=ExtResource("24")]
+position = Vector3(-2.17, 0.01, 26)
+rotation = Vector3(0, -1.571, 0)
+
+[node name="Cobbles26" parent="Street" instance=ExtResource("26")]
 position = Vector3(-0.454, 0, 30)
 
-[node name="Cobbles27" parent="Street" instance=ExtResource("20")]
-position = Vector3(-0.594, 0, 34)
+[node name="Strays27" parent="Street" instance=ExtResource("24")]
+position = Vector3(1.546, 0.01, 30)
 rotation = Vector3(0, 1.571, 0)
 
-[node name="Cobbles28" parent="Street" instance=ExtResource("20")]
+[node name="Strays28" parent="Street" instance=ExtResource("24")]
+position = Vector3(-2.454, 0.01, 30)
+rotation = Vector3(0, -1.571, 0)
+
+[node name="Cobbles27" parent="Street" instance=ExtResource("25")]
+position = Vector3(-0.594, 0, 34)
+
+[node name="Strays29" parent="Street" instance=ExtResource("23")]
+position = Vector3(1.406, 0.01, 34)
+rotation = Vector3(0, 1.571, 0)
+
+[node name="Strays30" parent="Street" instance=ExtResource("23")]
+position = Vector3(-2.594, 0.01, 34)
+rotation = Vector3(0, -1.571, 0)
+
+[node name="Cobbles28" parent="Street" instance=ExtResource("26")]
 position = Vector3(-0.545, 0, 38)
-rotation = Vector3(0, 3.142, 0)
 
-[node name="Cobbles29" parent="Street" instance=ExtResource("20")]
+[node name="Strays31" parent="Street" instance=ExtResource("23")]
+position = Vector3(1.455, 0.01, 38)
+rotation = Vector3(0, 1.571, 0)
+
+[node name="Strays32" parent="Street" instance=ExtResource("23")]
+position = Vector3(-2.545, 0.01, 38)
+rotation = Vector3(0, -1.571, 0)
+
+[node name="Cobbles29" parent="Street" instance=ExtResource("22")]
 position = Vector3(-0.323, 0, 42)
-rotation = Vector3(0, 4.712, 0)
 
-[node name="Well" parent="Street" instance=ExtResource("21")]
+[node name="Strays33" parent="Street" instance=ExtResource("24")]
+position = Vector3(1.677, 0.01, 42)
+rotation = Vector3(0, 1.571, 0)
+
+[node name="Strays34" parent="Street" instance=ExtResource("24")]
+position = Vector3(-2.323, 0.01, 42)
+rotation = Vector3(0, -1.571, 0)
+
+[node name="Cobbles30" parent="Street" instance=ExtResource("25")]
+position = Vector3(0, 0, 46)
+
+[node name="Strays35" parent="Street" instance=ExtResource("23")]
+position = Vector3(2, 0.01, 46)
+rotation = Vector3(0, 1.571, 0)
+
+[node name="Strays36" parent="Street" instance=ExtResource("23")]
+position = Vector3(-2, 0.01, 46)
+rotation = Vector3(0, -1.571, 0)
+
+[node name="Well" parent="Street" instance=ExtResource("27")]
 position = Vector3(0, 0.041, 4)
 rotation = Vector3(0, 0.349, 0)
 
-[node name="Cart" parent="Street" instance=ExtResource("22")]
+[node name="Bench" parent="Street" instance=ExtResource("28")]
+position = Vector3(3.6, 0.016, 46.4)
+rotation = Vector3(0, 3.142, 0)
+
+[node name="Barrel" parent="Street" instance=ExtResource("29")]
+position = Vector3(5.4, 0.013, 46.6)
+
+[node name="Crate" parent="Street" instance=ExtResource("30")]
+position = Vector3(-5.7, 0.003, 46.4)
+rotation = Vector3(0, 0.262, 0)
+
+[node name="Cart" parent="Street" instance=ExtResource("31")]
 position = Vector3(-6.6, -0.011, -3.6)
 rotation = Vector3(0, 0.436, 0)
 
-[node name="NoticeBoard" parent="Street" instance=ExtResource("23")]
+[node name="NoticeBoard" parent="Street" instance=ExtResource("32")]
 position = Vector3(5.6, -0.008, -4.4)
 rotation = Vector3(0, -0.349, 0)
 
-[node name="Barrel" parent="Street" instance=ExtResource("24")]
+[node name="Barrel2" parent="Street" instance=ExtResource("29")]
 position = Vector3(-7.4, -0.005, -7.6)
 
-[node name="Barrel2" parent="Street" instance=ExtResource("24")]
+[node name="Barrel3" parent="Street" instance=ExtResource("29")]
 position = Vector3(-6.6, -0.005, -8)
 
-[node name="Barrel3" parent="Street" instance=ExtResource("24")]
+[node name="Barrel4" parent="Street" instance=ExtResource("29")]
 position = Vector3(7.6, -0.009, -7.8)
 
-[node name="Barrel4" parent="Street" instance=ExtResource("24")]
+[node name="Barrel5" parent="Street" instance=ExtResource("29")]
 position = Vector3(-7, 0.019, 9.4)
 
-[node name="Barrel5" parent="Street" instance=ExtResource("24")]
+[node name="Barrel6" parent="Street" instance=ExtResource("29")]
 position = Vector3(7.3, 0.002, 18.2)
 
-[node name="Crate" parent="Street" instance=ExtResource("25")]
+[node name="Crate2" parent="Street" instance=ExtResource("30")]
 position = Vector3(8.6, -0.013, -7.6)
 rotation = Vector3(0, 0.209, 0)
 
-[node name="Crate2" parent="Street" instance=ExtResource("25")]
+[node name="Crate3" parent="Street" instance=ExtResource("30")]
 position = Vector3(-8.2, 0.023, 8.8)
 rotation = Vector3(0, 0.524, 0)
 
-[node name="Crate3" parent="Street" instance=ExtResource("25")]
+[node name="Crate4" parent="Street" instance=ExtResource("30")]
 position = Vector3(7.9, 0.012, 19.2)
 rotation = Vector3(0, -0.175, 0)
 
-[node name="Bench" parent="Street" instance=ExtResource("26")]
+[node name="Bench2" parent="Street" instance=ExtResource("28")]
 position = Vector3(-3.6, -0.004, -7.9)
 
-[node name="Bench2" parent="Street" instance=ExtResource("26")]
+[node name="Bench3" parent="Street" instance=ExtResource("28")]
 position = Vector3(4.9, -0.009, 2.2)
 rotation = Vector3(0, 1.309, 0)
 
-[node name="Bench3" parent="Street" instance=ExtResource("26")]
+[node name="Bench4" parent="Street" instance=ExtResource("28")]
 position = Vector3(-5, 0.002, 5.4)
 rotation = Vector3(0, 1.92, 0)
 
-[node name="Fence" parent="Street" instance=ExtResource("27")]
+[node name="Fence" parent="Street" instance=ExtResource("33")]
 position = Vector3(-6.2, 0.01, 18.8)
 rotation = Vector3(0, 1.571, 0)
 
-[node name="Fence2" parent="Street" instance=ExtResource("27")]
+[node name="Fence2" parent="Street" instance=ExtResource("33")]
 position = Vector3(6.4, -0.002, 28.6)
 rotation = Vector3(0, 1.571, 0)
 
-[node name="Fence3" parent="Street" instance=ExtResource("27")]
+[node name="Fence3" parent="Street" instance=ExtResource("33")]
 position = Vector3(-6.4, 0.009, 29.2)
 rotation = Vector3(0, 1.571, 0)
 
-[node name="Fence4" parent="Street" instance=ExtResource("27")]
+[node name="Fence4" parent="Street" instance=ExtResource("33")]
 position = Vector3(13.4, -0.003, 8)
 rotation = Vector3(0, 0.175, 0)
 
-[node name="Fence5" parent="Street" instance=ExtResource("27")]
+[node name="Fence5" parent="Street" instance=ExtResource("33")]
 position = Vector3(-14.6, -0.014, 9)
 rotation = Vector3(0, -0.087, 0)
 
 [node name="Lights" type="Node3D" parent="."]
 
-[node name="StreetLamp" parent="Street" instance=ExtResource("28")]
+[node name="StreetLamp" parent="Street" instance=ExtResource("34")]
 position = Vector3(-4.6, -0.012, -4.8)
 
 [node name="Lamp" type="OmniLight3D" parent="Lights"]
@@ -484,7 +624,7 @@ omni_range = 8.5
 distance_fade_enabled = true
 distance_fade_begin = 34.0
 
-[node name="StreetLamp2" parent="Street" instance=ExtResource("28")]
+[node name="StreetLamp2" parent="Street" instance=ExtResource("34")]
 position = Vector3(4.4, -0.008, 9.6)
 rotation = Vector3(0, 3.142, 0)
 
@@ -496,7 +636,7 @@ omni_range = 8.5
 distance_fade_enabled = true
 distance_fade_begin = 34.0
 
-[node name="StreetLamp3" parent="Street" instance=ExtResource("28")]
+[node name="StreetLamp3" parent="Street" instance=ExtResource("34")]
 position = Vector3(-3.6, 0.001, 17)
 
 [node name="Lamp3" type="OmniLight3D" parent="Lights"]
@@ -507,7 +647,7 @@ omni_range = 8.5
 distance_fade_enabled = true
 distance_fade_begin = 34.0
 
-[node name="StreetLamp4" parent="Street" instance=ExtResource("28")]
+[node name="StreetLamp4" parent="Street" instance=ExtResource("34")]
 position = Vector3(3.9, -0.009, 25)
 rotation = Vector3(0, 3.142, 0)
 
@@ -519,11 +659,23 @@ omni_range = 8.5
 distance_fade_enabled = true
 distance_fade_begin = 34.0
 
-[node name="StreetLamp5" parent="Street" instance=ExtResource("28")]
+[node name="StreetLamp5" parent="Street" instance=ExtResource("34")]
 position = Vector3(-4, -0.023, 33)
 
 [node name="Lamp5" type="OmniLight3D" parent="Lights"]
 position = Vector3(-3.38, 2.677, 33)
+light_color = Color(1, 0.66, 0.32, 1)
+light_energy = 2.6
+omni_range = 8.5
+distance_fade_enabled = true
+distance_fade_begin = 34.0
+
+[node name="StreetLamp6" parent="Street" instance=ExtResource("34")]
+position = Vector3(3.6, 0.006, 44.4)
+rotation = Vector3(0, 3.142, 0)
+
+[node name="Lamp6" type="OmniLight3D" parent="Lights"]
+position = Vector3(2.98, 2.706, 44.4)
 light_color = Color(1, 0.66, 0.32, 1)
 light_energy = 2.6
 omni_range = 8.5
@@ -539,13 +691,13 @@ omni_range = 7
 [node name="Areas" type="Node3D" parent="."]
 
 [node name="Street" type="Area3D" parent="Areas"]
-position = Vector3(0, 0, 28)
+position = Vector3(0, 0, 32.5)
 collision_layer = 0
 collision_mask = 2
-script = ExtResource("43")
+script = ExtResource("49")
 title = ""
 fog_color = Color(0.25, 0.2, 0.36, 1)
-fog_density = 0.007
+fog_density = 0.004
 ambient_energy = 0.6
 
 [node name="Collision" type="CollisionShape3D" parent="Areas/Street"]
@@ -553,16 +705,16 @@ position = Vector3(0, 4, 0)
 shape = SubResource("area_Street")
 
 [node name="Return" type="Marker3D" parent="Areas/Street"]
-position = Vector3(0, 0.15, 10)
+position = Vector3(0, 0.15, 5.5)
 
 [node name="Square" type="Area3D" parent="Areas"]
 position = Vector3(0, 0, 2)
 collision_layer = 0
 collision_mask = 2
-script = ExtResource("43")
+script = ExtResource("49")
 title = "The Village"
 fog_color = Color(0.25, 0.2, 0.36, 1)
-fog_density = 0.007
+fog_density = 0.004
 ambient_energy = 0.6
 
 [node name="Collision" type="CollisionShape3D" parent="Areas/Square"]
@@ -576,7 +728,7 @@ position = Vector3(0, 0.15, 8)
 position = Vector3(0, 0, -14.2)
 collision_layer = 0
 collision_mask = 2
-script = ExtResource("43")
+script = ExtResource("49")
 title = "The Pub"
 fog_color = Color(0.3, 0.17, 0.09, 1)
 fog_density = 0.004
@@ -593,28 +745,28 @@ position = Vector3(0, 0.15, 3.8)
 position = Vector3(0, 0.15, 38)
 
 [node name="Party" type="Node3D" parent="." node_paths=PackedStringArray("camera_rig")]
-script = ExtResource("44")
+script = ExtResource("50")
 camera_rig = NodePath("../CameraRig")
 
-[node name="Ember" parent="Party" instance=ExtResource("45")]
+[node name="Ember" parent="Party" instance=ExtResource("51")]
 position = Vector3(0, 0.15, 38)
 
-[node name="Thicket" parent="Party" instance=ExtResource("46")]
+[node name="Thicket" parent="Party" instance=ExtResource("52")]
 position = Vector3(0, 0.15, 38)
 
-[node name="Wraith" parent="Party" instance=ExtResource("47")]
+[node name="Wraith" parent="Party" instance=ExtResource("53")]
 position = Vector3(0, 0.15, 38)
 
-[node name="Aria" parent="Party" instance=ExtResource("48")]
+[node name="Aria" parent="Party" instance=ExtResource("54")]
 position = Vector3(0, 0.15, 38)
 
-[node name="Mortis" parent="Party" instance=ExtResource("49")]
+[node name="Mortis" parent="Party" instance=ExtResource("55")]
 position = Vector3(0, 0.15, 38)
 
-[node name="CameraRig" parent="." instance=ExtResource("50")]
+[node name="CameraRig" parent="." instance=ExtResource("56")]
 
-[node name="HUD" parent="." node_paths=PackedStringArray("party") instance=ExtResource("51")]
+[node name="HUD" parent="." node_paths=PackedStringArray("party") instance=ExtResource("57")]
 party = NodePath("../Party")
 
-[node name="LevelHUD" parent="." node_paths=PackedStringArray("level") instance=ExtResource("52")]
+[node name="LevelHUD" parent="." node_paths=PackedStringArray("level") instance=ExtResource("58")]
 level = NodePath("..")

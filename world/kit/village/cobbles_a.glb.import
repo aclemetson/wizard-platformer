@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bqmpyr0d684he"
-path="res://.godot/imported/cobbles.glb-542db07fa4b22a440fef9a2a38159043.scn"
+uid="uid://gu3007ip5rtt"
+path="res://.godot/imported/cobbles_a.glb-b949d4b103450b0a8f0665d62741aca8.scn"
 
 [deps]
 
-source_file="res://world/kit/village/cobbles.glb"
-dest_files=["res://.godot/imported/cobbles.glb-542db07fa4b22a440fef9a2a38159043.scn"]
+source_file="res://world/kit/village/cobbles_a.glb"
+dest_files=["res://.godot/imported/cobbles_a.glb-b949d4b103450b0a8f0665d62741aca8.scn"]
 
 [params]
 

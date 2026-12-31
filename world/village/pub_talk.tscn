@@ -1,12 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://world/village/pub.tscn" id="15"]
-[ext_resource type="PackedScene" path="res://characters/ember/model/ember_model.tscn" id="37"]
-[ext_resource type="PackedScene" path="res://characters/aria/model/aria_model.tscn" id="38"]
-[ext_resource type="PackedScene" path="res://characters/wraith/model/wraith_model.tscn" id="39"]
-[ext_resource type="PackedScene" path="res://characters/mortis/model/mortis_model.tscn" id="40"]
-[ext_resource type="PackedScene" path="res://characters/thicket/model/thicket_model.tscn" id="41"]
-[ext_resource type="PackedScene" path="res://world/talk/talk.tscn" id="42"]
+[ext_resource type="PackedScene" path="res://world/village/pub.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://characters/ember/model/ember_model.tscn" id="43"]
+[ext_resource type="PackedScene" path="res://characters/aria/model/aria_model.tscn" id="44"]
+[ext_resource type="PackedScene" path="res://characters/wraith/model/wraith_model.tscn" id="45"]
+[ext_resource type="PackedScene" path="res://characters/mortis/model/mortis_model.tscn" id="46"]
+[ext_resource type="PackedScene" path="res://characters/thicket/model/thicket_model.tscn" id="47"]
+[ext_resource type="PackedScene" path="res://world/talk/talk.tscn" id="48"]
 
 [sub_resource type="CameraAttributesPractical" id="lens"]
 dof_blur_far_enabled = true
@@ -33,39 +33,39 @@ adjustment_saturation = 1.05
 [node name="Environment2" type="WorldEnvironment" parent="."]
 environment = SubResource("room")
 
-[node name="Pub" parent="." instance=ExtResource("15")]
+[node name="Pub" parent="." instance=ExtResource("16")]
 
 [node name="Cast" type="Node3D" parent="."]
 
-[node name="Ember" parent="Cast" instance=ExtResource("37")]
+[node name="Ember" parent="Cast" instance=ExtResource("43")]
 position = Vector3(1.218, 0, -3.172)
 rotation = Vector3(0, -2.318, 0)
 
 [node name="Moves" parent="Cast/Ember"]
 autoplay = &"sit"
 
-[node name="Aria" parent="Cast" instance=ExtResource("38")]
+[node name="Aria" parent="Cast" instance=ExtResource("44")]
 position = Vector3(1.586, 0, -4.791)
 rotation = Vector3(0, -1.271, 0)
 
 [node name="Moves" parent="Cast/Aria"]
 autoplay = &"sit"
 
-[node name="Wraith" parent="Cast" instance=ExtResource("39")]
+[node name="Wraith" parent="Cast" instance=ExtResource("45")]
 position = Vector3(0.368, 0, -5.919)
 rotation = Vector3(0, -0.224, 0)
 
 [node name="Moves" parent="Cast/Wraith"]
 autoplay = &"sit"
 
-[node name="Mortis" parent="Cast" instance=ExtResource("40")]
+[node name="Mortis" parent="Cast" instance=ExtResource("46")]
 position = Vector3(-1.218, 0, -5.428)
 rotation = Vector3(0, 0.824, 0)
 
 [node name="Moves" parent="Cast/Mortis"]
 autoplay = &"sit"
 
-[node name="Thicket" parent="Cast" instance=ExtResource("41")]
+[node name="Thicket" parent="Cast" instance=ExtResource("47")]
 position = Vector3(-1.662, 0, -3.786)
 rotation = Vector3(0, 1.871, 0)
 
@@ -84,7 +84,7 @@ position = Vector3(-1.5, 1.7, -1.5)
 rotation = Vector3(-0.13, -0.62, 0)
 fov = 48.0
 
-[node name="Talk" parent="." node_paths=PackedStringArray("cast", "cameras") instance=ExtResource("42")]
+[node name="Talk" parent="." node_paths=PackedStringArray("cast", "cameras") instance=ExtResource("48")]
 script_file = "res://world/village/pub_talk.txt"
 cast = NodePath("../Cast")
 cameras = NodePath("../Cameras")

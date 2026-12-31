@@ -33,7 +33,7 @@ func _run() -> void:
 func _test_walk() -> void:
 	await _frames(30)
 	_check("no crystal counter where there are none", not level.get_node("LevelHUD/Counter").visible, level.total)
-	for stop: Vector3 in [Vector3(0, 0, 24), Vector3(-3, 0, 8), Vector3(-2.2, 0, -2), Vector3(0, 0, -7), Vector3(0, 0, -11)]:
+	for stop: Vector3 in [Vector3(0, 0, 46.2), Vector3(0, 0, 24), Vector3(-3, 0, 8), Vector3(-2.2, 0, -2), Vector3(0, 0, -7), Vector3(0, 0, -11)]:
 		_check("walks to %s" % stop, await _walk(stop), level.party.active.global_position)
 	_check("inside the pub", level.area and level.area.title == "The Pub", level.area.title if level.area else "")
 	var height := level.party.active.global_position.y
