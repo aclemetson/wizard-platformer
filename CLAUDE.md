@@ -16,7 +16,7 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. Everything i
 - `combat/fire/`: Ember's fire. Everything that burns uses `world/flame.gdshader`, so change the look there.
 - `characters/<mage>/face_lab.tscn`: run with F6 to work on a mage's face. All inherit `characters/base/face_lab.tscn`. `characters/ember/campfire_talk.tscn` shows Ember's in a real shot.
 - `characters/base/body_language.gd`: breathing, a posture for each mood and hands that move with the words. `BodyLanguage.give_to(model, busy_hands)` adds it in scenes; it isn't used while playing.
-- `characters/base/materials/human_skin.gdshader` and `eye.gdshader`: painted skin and a one-ball eye, so far only for Ember. Her head is shaped from MakeHuman's CC0 base mesh.
+- `characters/base/materials/human_skin.gdshader` and `eye.gdshader`: painted skin and a one-ball eye. Every mage and the mentor has their own `<name>_face.tres` and `<name>_eye.tres`, and skin textures beside their model. Their heads are shaped from MakeHuman's CC0 base mesh, so they all have the finer face shapes.
 - `world/`: levels. `arena.tscn` is the test arena and main scene.
 - `world/jungle/jungle.tscn`: the first real level, run with F6. Ten crystals, seven open the temple.
 - `world/kit/`: reusable jungle pieces, puzzle scenes and `materials/`. Plants bend away from the mage (`foliage.gdshaderinc`, told where they are by `Party`). Models are dressed by `import_kit.gd`; Blender objects named `*-convcolonly` become their collision.

@@ -28,7 +28,9 @@ point_count = 3
 script = ExtResource("2")
 model = NodePath("../Model")
 resting = Dictionary[StringName, float]({
-&"brow_worry": 0.18
+&"brow_worry": 0.18,
+&"smile_L": 0.18,
+&"smile_R": 0.18
 })
 
 [node name="Moves" type="AnimationPlayer" parent="."]

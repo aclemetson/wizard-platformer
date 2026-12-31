@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://characters/base/materials/eye.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/iris_inner = Color(0.62, 0.78, 0.22, 1)
+shader_parameter/iris_outer = Color(0.16, 0.36, 0.05, 1)
+shader_parameter/ring = Color(0.03, 0.07, 0.015, 1)
+shader_parameter/iris_size = 0.53
