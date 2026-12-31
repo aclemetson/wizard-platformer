@@ -35,9 +35,9 @@ const EXPRESSIONS := {
 
 ## What a face with more shapes adds to its expressions. Shapes a face doesn't have are left out.
 const FINER := {
-	&"happy": {brow_outer_R = 0.3, smile_open = 0.12, brow_up_L = 0.2, brow_up_R = 0.3},
+	&"happy": {brow_outer_L = 0.15, brow_outer_R = 0.15, smile_open = 0.12, brow_up_L = 0.25, brow_up_R = 0.25},
 	&"laughing": {smile_open = 0.45, nose_wrinkle = 0.3, sneer_L = 0.15, sneer_R = 0.15, brow_inner_L = 0.3,
-		brow_inner_R = 0.3, brow_up_L = 0.25, brow_up_R = 0.35, squint_L = 0.7, squint_R = 0.7},
+		brow_inner_R = 0.3, brow_up_L = 0.3, brow_up_R = 0.3, squint_L = 0.7, squint_R = 0.7},
 	&"cocky": {brow_outer_L = 0.6, sneer_L = 0.2, smile_L = 0.8, smile_R = 0.2, squint_L = 0.35, lip_press = 0.15},
 	&"angry": {sneer_L = 0.45, sneer_R = 0.55, nostril = 0.8, nose_wrinkle = 0.4, brow_outer_L = 0.25,
 		brow_outer_R = 0.25, frown_L = 0.35, frown_R = 0.35, neck = 0.25},
