@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/kit/materials/water.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/falling = 1.0
+shader_parameter/deep = Color(0.16, 0.42, 0.42, 1)
+shader_parameter/shine = Color(0.75, 0.92, 0.9, 1)

@@ -17,6 +17,7 @@ var active: Mage
 var mages: Array[Mage] = []
 
 var _safe_left := 0.0
+var _stir := 0.0
 
 @onready var health := max_health
 
@@ -37,6 +38,14 @@ func _physics_process(delta: float) -> void:
 	if _safe_left > 0.0:
 		_safe_left -= delta
 		active.visual.visible = _safe_left <= 0.0 or fmod(_safe_left, 0.2) < 0.12
+
+
+## Tells the plants where the mage is, so they give way. See foliage.gdshaderinc.
+func _process(delta: float) -> void:
+	var walking := Vector2(active.velocity.x, active.velocity.z).length()
+	_stir = move_toward(_stir, clampf(walking / 5.0, 0.0, 1.0), delta * 4.0)
+	var at := active.global_position
+	RenderingServer.global_shader_parameter_set("mage_in_plants", Vector4(at.x, at.y, at.z, _stir))
 
 
 func _unhandled_input(event: InputEvent) -> void:

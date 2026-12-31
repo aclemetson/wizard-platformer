@@ -6,6 +6,9 @@ signal collected
 
 @export var spin_speed := 2.0
 
+## Shown where it was, if set.
+@export var burst_scene: PackedScene
+
 @onready var _mesh: Node3D = $Mesh
 
 
@@ -22,7 +25,20 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	set_deferred("monitoring", false)
 	collected.emit()
+	if burst_scene:
+		var burst: Node3D = burst_scene.instantiate()
+		burst.position = position
+		get_parent().add_child(burst)
 	var tween := create_tween().set_parallel()
 	tween.tween_property(_mesh, "position:y", 1.5, 0.3).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_mesh, "scale", Vector3.ONE * 0.01, 0.3).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(queue_free)
+
+
+## Out of sight and out of reach until something reveals it.
+func set_hidden(away: bool) -> void:
+	set_deferred("monitoring", not away)
+	visible = not away
+	if not away:
+		create_tween().tween_property(_mesh, "scale", Vector3.ONE, 0.5).from(Vector3.ONE * 0.01).set_trans(
+			Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

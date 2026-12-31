@@ -59,6 +59,10 @@ func _charge() -> Vector3:
 		_hit_someone = _strike(_reach)
 	if is_on_wall() and get_wall_normal().dot(_heading) < -0.5:
 		_burst(crash_scene, 0.3)
+		for i in get_slide_collision_count():
+			var wall := get_slide_collision(i).get_collider()
+			if wall is CrackedWall:
+				wall.smash(_heading)
 		velocity = -_heading * 3.0
 		_get_dizzy(crash_dizzy_time)
 	elif state_time > charge_time or not _ground_ahead(_heading, 1.2):

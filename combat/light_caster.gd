@@ -1,7 +1,7 @@
 class_name LightCaster
 extends AttackCaster
 ## A burst of light around the mage: heals the party and throws enemies back, without hurting
-## them, and knocks spores out of the air.
+## them, knocks spores out of the air, and wakes what sleeps until it sees light.
 
 @export var burst_scene: PackedScene
 @export var healing := 1
@@ -18,6 +18,9 @@ func _cast() -> void:
 	for spore: Node3D in get_tree().get_nodes_in_group("swattable"):
 		if spore.global_position.distance_to(mage.global_position) < radius:
 			spore.swat()
+	for sleeper: Node3D in get_tree().get_nodes_in_group("lightable"):
+		if sleeper.global_position.distance_to(mage.global_position) < radius:
+			sleeper.light_up()
 	for target: Node3D in get_tree().get_nodes_in_group("damageable"):
 		var offset := target.global_position - mage.global_position
 		if offset.length() > radius or (target is Enemy and target.is_charmed()):

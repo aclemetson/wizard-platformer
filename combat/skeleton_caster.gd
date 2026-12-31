@@ -1,12 +1,14 @@
 class_name SkeletonCaster
 extends AttackCaster
 ## Special raises a skeleton, one at a time. Ability sends it where the camera points: a plate,
-## an enemy, or a spot ahead. With no skeleton out, ability raises one first.
+## an enemy, or a spot ahead. With no skeleton near, ability raises one first.
 
 @export var skeleton_scene: PackedScene
 @export var send_range := 14.0
 @export_range(0.0, 90.0) var send_angle_degrees := 35.0
 @export var spot_distance := 8.0
+## One left further behind than this can't hear him.
+@export var hearing := 22.0
 
 var _skeleton: Skeleton
 
@@ -14,7 +16,7 @@ var _skeleton: Skeleton
 func _unhandled_input(event: InputEvent) -> void:
 	super(event)
 	if event.is_action_pressed("ability") and mage.is_active:
-		if _is_out() or mage.mana.spend(mana_cost):
+		if _is_near() or mage.mana.spend(mana_cost):
 			_send()
 
 
@@ -31,8 +33,12 @@ func _is_out() -> bool:
 	return is_instance_valid(_skeleton) and _skeleton.is_physics_processing()
 
 
+func _is_near() -> bool:
+	return _is_out() and _skeleton.global_position.distance_to(mage.global_position) < hearing
+
+
 func _send() -> void:
-	var raising := not _is_out()
+	var raising := not _is_near()
 	if raising:
 		_cast()
 	var heading := mage.camera_forward()

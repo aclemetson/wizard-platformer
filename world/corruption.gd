@@ -41,11 +41,12 @@ func purify() -> void:
 	purified.emit()
 	add_child(CLEANSE.instantiate())
 	var tween := create_tween().set_parallel()
-	for mesh: MeshInstance3D in _visual.get_children():
-		var material: StandardMaterial3D = mesh.get_active_material(0).duplicate()
+	for mesh: MeshInstance3D in _visual.find_children("*", "MeshInstance3D", true, false):
+		var material: Material = mesh.get_active_material(0).duplicate()
 		mesh.material_override = material
-		var pale := Color(1.0, 0.95, 0.7, material.albedo_color.a)
-		tween.tween_property(material, "albedo_color", pale, clear_time * 0.4)
+		if material is StandardMaterial3D:
+			var pale := Color(1.0, 0.95, 0.7, material.albedo_color.a)
+			tween.tween_property(material, "albedo_color", pale, clear_time * 0.4)
 		tween.tween_property(mesh, "scale", Vector3(1.0, 0.01, 1.0), clear_time)
 		tween.tween_property(mesh, "transparency", 1.0, clear_time)
 	# The sparks take longer to rise than the ground does to clear.
