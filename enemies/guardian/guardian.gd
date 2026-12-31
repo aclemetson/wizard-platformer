@@ -17,6 +17,11 @@ const RESTS: Dictionary[StringName, float] = {
 ## It has made up its mind about where to strike after this part of the windup.
 const AIMS_FOR := 0.6
 const RING_PATCHES := 6
+## How long it takes to wake at the start of a fight.
+const WAKING := 2.6
+
+## The magic that opens it has just done so.
+signal opened
 
 @export var spore_scene: PackedScene
 @export var crash_scene: PackedScene
@@ -71,21 +76,28 @@ func _ready() -> void:
 	_mark.hide()
 	_wait_left = 1.0
 	_close_up.call_deferred()
+	if asleep:
+		_enter(&"wake")
 
 
 func _process(_delta: float) -> void:
 	if _mark.visible:
-		_mark.set_instance_shader_parameter(&"strength", 0.55 + 0.4 * sin(state_time * state_time * 16.0))
+		_mark.set_instance_shader_parameter(&"strength", 0.8 + 0.2 * sin(state_time * state_time * 16.0))
 
 
 func _act(delta: float) -> Vector3:
 	match state:
+		&"wake":
+			if state_time > WAKING:
+				_roar()
+				_enter(&"move")
 		&"windup":
 			_wind_up(delta)
 		&"leap":
 			if state_time < 0.2 or not is_on_floor():
 				return _heading
 			_burst(crash_scene, 0.2)
+			_shake(0.3)
 			_hit_circle(global_position, leap_radius, 1.5)
 			_rest()
 		&"charge":
@@ -185,7 +197,7 @@ func _aim(target: Node3D) -> void:
 				var offset := _offset_to(target.global_position).limit_length(leap_range)
 				_spot = global_position + offset
 			radius = leap_radius
-	_mark.global_position = _spot + Vector3.UP * 0.06
+	_mark.global_position = _spot + Vector3.UP * 0.1
 	_mark.scale = Vector3.ONE * radius
 
 
@@ -201,6 +213,7 @@ func _wind_up(delta: float) -> void:
 	match attack:
 		&"slam":
 			_burst_at(crash_scene, _spot)
+			_shake(0.22)
 			_hit_circle(_spot, slam_radius, 1.5)
 			_rest()
 		&"sweep":
@@ -232,6 +245,7 @@ func _charge() -> Vector3:
 		_hit_someone = _hit_circle(global_position + _heading * 0.6, girth + 0.6, 1.5)
 	if is_on_wall() and get_wall_normal().dot(_heading) < -0.5:
 		_burst_at(crash_scene, global_position + _heading * girth)
+		_shake(0.35)
 		velocity = -_heading * 3.0
 		_rest_for = crash_time
 		_enter(&"rest")
@@ -264,7 +278,7 @@ func _lob() -> void:
 
 ## Fire takes the knot on the side it comes from.
 func burn() -> void:
-	if _dead or state in [&"open", &"rise", &"change"]:
+	if _dead or state in [&"open", &"rise", &"change", &"wake"]:
 		return
 	var from := _nearest(get_tree().get_nodes_in_group("mages").filter(
 		func(mage: Node) -> bool: return mage.can_process()), INF)
@@ -273,7 +287,7 @@ func burn() -> void:
 		return
 	knots[side] = false
 	_burned_at = Engine.get_physics_frames()
-	Sound.at(self, &"burn")
+	_visual.catch_fire(side)
 	if true not in knots:
 		_open_up()
 
@@ -308,7 +322,9 @@ func _ring_off(knockback: Vector3) -> void:
 func _open_up() -> void:
 	velocity = Vector3.ZERO
 	_cry("_dizzy")
+	_shake(0.25)
 	_enter(&"open")
+	opened.emit()
 
 
 # Getting up again.
@@ -333,6 +349,7 @@ func _go_home() -> void:
 
 func _get_up() -> void:
 	_burst(crash_scene, 0.2)
+	_roar()
 	for mage: Mage in _mages_near(9.0):
 		mage.knock_back(_offset_to(mage.global_position).normalized() * shove + Vector3.UP * 7.0)
 	_wait_left = 0.8
@@ -373,6 +390,21 @@ func _clear_blight() -> void:
 	_patches.clear()
 
 
+func _roar() -> void:
+	_cry("_ready")
+	_shake(0.3)
+
+
+func _shake(amount: float) -> void:
+	get_tree().call_group("camera_rigs", "shake", amount, global_position)
+
+
+## The Rootback's voice, an octave down.
+func _cry(what: String) -> void:
+	if StringName(voice + what) in Sound.BANK:
+		Sound.at(self, voice + what, 4.0, 0.55)
+
+
 func _burst_at(scene: PackedScene, spot: Vector3) -> void:
 	var burst: Node3D = scene.instantiate()
 	burst.position = spot + Vector3.UP * 0.2
@@ -381,5 +413,6 @@ func _burst_at(scene: PackedScene, spot: Vector3) -> void:
 
 func _die() -> void:
 	_mark.hide()
+	_shake(0.5)
 	_clear_blight()
 	super()

@@ -1,35 +1,39 @@
 extends Node3D
-## A bare court to try the guardian in, with all five mages. Run guardian_arena.tscn with F6.
-## Z, X and C start its first, second and third phase. After a defeat it goes on with the phase
-## that was reached.
+## The ruined court where the temple guardian sleeps, with all five mages. Run guardian_arena.tscn
+## with F6, or pick it on the title screen. Z, X and C start the first, second and third phase.
+## After a defeat it goes on with the phase that was reached (`keeps_phase` on Fight).
 
+## Nobody gets over the kerb.
 const EDGE := 15.0
 const WALL_PARTS := 32
-const PILLAR_SPOTS: Array[Vector3] = [Vector3(8, 0, 8), Vector3(-8, 0, 8), Vector3(8, 0, -8), Vector3(-8, 0, -8)]
 const KEYS: Array[Key] = [KEY_Z, KEY_X, KEY_C]
+## The light of each phase: sun, how strong it is, fog, and the light in the shade.
+const MOODS: Array[Array] = [
+	[Color(1.0, 0.86, 0.62), 2.1, Color(0.62, 0.66, 0.46), Color(0.56, 0.68, 0.62)],
+	[Color(1.0, 0.62, 0.42), 1.9, Color(0.62, 0.36, 0.30), Color(0.62, 0.50, 0.56)],
+	[Color(0.72, 0.60, 1.0), 1.4, Color(0.30, 0.20, 0.42), Color(0.50, 0.44, 0.72)],
+]
 
-@export var stone: Material
+var _mood: Tween
 
 @onready var _party: Party = $Party
 @onready var _fight: BossFight = $Fight
 @onready var _entry: Marker3D = $Entry
+@onready var _sun: DirectionalLight3D = $Sun
+@onready var _environment: Environment = $Environment.environment
 
 
 func _ready() -> void:
-	for i in WALL_PARTS:
-		var angle := TAU * i / WALL_PARTS
-		var at := Vector3.FORWARD.rotated(Vector3.UP, angle) * (EDGE + 0.5)
-		# Low to look at and high to jump at, so the camera sees over it.
-		_block(at, angle, Vector3(3.1, 0.9 + 0.3 * (i % 3), 1.0), 7.0)
-	for spot in PILLAR_SPOTS:
-		_block(spot, PI / 4.0, Vector3(1.6, 3.2, 1.6), 3.2)
+	_wall_off()
 	$CameraRig.arm.spring_length = 7.0
-	$CameraRig.arm.rotation.x = -0.3
+	$CameraRig.arm.rotation.x = -0.24
+	$CameraRig.look_height = 1.9
 	$CameraRig/Arm/Camera.fov = 65.0
 	_party.defeated.connect(_enter)
+	_fight.started.connect(_on_started)
 	_fight.won.connect(_on_won)
 	_enter()
-	_fight.start()
+	_fight.start(1, true)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -46,24 +50,39 @@ func _enter() -> void:
 	$CameraRig.snap_to_target()
 
 
+func _on_started(boss: Boss) -> void:
+	_set_mood(boss.phase, 0.5)
+	boss.phase_changed.connect(_set_mood.bind(2.0))
+
+
 func _on_won() -> void:
 	_party.restore_health()
+	Sound.ui(&"level_done")
+	_set_mood(1, 4.0)
 
 
-func _block(at: Vector3, angle: float, size: Vector3, solid_height: float) -> void:
-	var block := StaticBody3D.new()
-	block.collision_layer = 4 # The camera passes through props.
-	block.position = at
-	block.rotation.y = angle
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = BoxMesh.new()
-	mesh.mesh.size = size
-	mesh.mesh.material = stone
-	mesh.position.y = size.y / 2.0
-	block.add_child(mesh)
-	var shape := CollisionShape3D.new()
-	shape.shape = BoxShape3D.new()
-	shape.shape.size = Vector3(size.x, solid_height, size.z)
-	shape.position.y = solid_height / 2.0
-	block.add_child(shape)
-	add_child(block)
+func _set_mood(phase: int, seconds: float) -> void:
+	if _mood:
+		_mood.kill()
+	$Light/Shafts.visible = phase == 1
+	var mood := MOODS[phase - 1]
+	_mood = create_tween().set_parallel()
+	_mood.tween_property(_sun, "light_color", mood[0], seconds)
+	_mood.tween_property(_sun, "light_energy", mood[1], seconds)
+	_mood.tween_property(_environment, "fog_light_color", mood[2], seconds)
+	_mood.tween_property(_environment, "ambient_light_color", mood[3], seconds)
+
+
+## A wall nobody sees, high enough to stop a jump. The camera passes through it.
+func _wall_off() -> void:
+	var wall := StaticBody3D.new()
+	wall.collision_layer = 4
+	for i in WALL_PARTS:
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = Vector3(3.2, 8.0, 1.0)
+		var angle := TAU * i / WALL_PARTS
+		shape.position = Vector3.FORWARD.rotated(Vector3.UP, angle) * (EDGE + 0.5) + Vector3.UP * 4.0
+		shape.rotation.y = angle
+		wall.add_child(shape)
+	add_child(wall)

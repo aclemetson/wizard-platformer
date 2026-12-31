@@ -6,12 +6,16 @@ extends Enemy
 
 signal health_changed(health: int)
 signal phase_changed(phase: int)
+## A hit did nothing.
+signal bounced
 
 @export var phases := 3
 @export var phase_health := 24
 ## The phase it starts in, from 1.
 @export var phase := 1
 @export var clang_scene: PackedScene
+## Starts asleep, and wakes with the fight. Not every boss does anything with it.
+@export var asleep := false
 
 
 func _ready() -> void:
@@ -61,6 +65,7 @@ func _start_phase() -> void:
 
 ## A hit that did nothing, seen and heard on the side it came from.
 func _ring_off(knockback: Vector3) -> void:
+	bounced.emit()
 	_visual.clang()
 	var burst: Node3D = clang_scene.instantiate()
 	var side := Vector3(knockback.x, 0.0, knockback.z).normalized() * girth

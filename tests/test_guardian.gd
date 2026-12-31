@@ -23,6 +23,8 @@ func _run() -> void:
 	rig = arena.get_node("CameraRig")
 	fight = arena.get_node("Fight")
 	await _frames(10)
+	await _test_waking()
+	await _test_callouts()
 	await _test_closed()
 	await _test_knots()
 	await _test_fireball()
@@ -39,6 +41,31 @@ func _run() -> void:
 	await _test_end()
 	print("FAILED: %d" % failures if failures else "ALL PASSED")
 	quit(1 if failures else 0)
+
+
+func _test_waking() -> void:
+	fight.start(1, true)
+	await _frames(5)
+	var guardian: Guardian = fight.boss
+	_check("it sleeps when the fight begins", guardian.state == &"wake", guardian.state)
+	guardian.burn()
+	_check("and can't be burned yet", guardian.knots == [true, true, true], guardian.knots)
+	await _until(func() -> bool: return guardian.state != &"wake", 240)
+	_check("then it wakes", guardian.state == &"move", guardian.state)
+	_check("with its own music", Sound.current_music() == fight.music, "")
+
+
+func _test_callouts() -> void:
+	var callout: Callout = arena.get_node("Callout")
+	var words: Label = callout.get_node("Line/Words")
+	var who: Label = callout.get_node("Line/Who")
+	for phase in [1, 2, 3]:
+		var guardian := await _bring(phase, "Wraith", Vector3(0, 0.05, 9))
+		words.text = ""
+		await _until(func() -> bool: return words.text != "", 260)
+		var expert: String = ["Ember", "Thicket", "Aria"][phase - 1]
+		_check("%s speaks up in phase %d" % [expert, phase], who.text == expert and callout.is_showing(), words.text)
+		guardian._open_up()
 
 
 func _test_closed() -> void:
@@ -239,7 +266,7 @@ func _test_end() -> void:
 	guardian._open_up()
 	guardian.take_damage(500)
 	await _frames(240)
-	_check("the last blow destroys it", wins[0] == 1 and not is_instance_valid(guardian), wins[0])
+	_check("the last blow destroys it", wins[0] == 1 and not guardian.is_in_group("enemies"), wins[0])
 	_check("and its blight goes too", get_nodes_in_group("purifiable").is_empty(), "")
 
 
