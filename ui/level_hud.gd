@@ -24,6 +24,7 @@ func _ready() -> void:
 
 
 func _show_count(found: int, total: int) -> void:
+	$Counter.visible = total > 0 # Some places have nothing to collect.
 	_count.text = "%d / %d" % [found, total]
 	if found > 0:
 		_icon.pivot_offset = _icon.size / 2.0

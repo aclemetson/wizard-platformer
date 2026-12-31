@@ -19,6 +19,8 @@ If `docs/sundered-spire-handoff.md` exists, read it for the design. It is privat
 - `world/jungle/jungle.tscn`: the first real level, run with F6. Ten crystals, seven open the temple.
 - `world/kit/`: reusable jungle pieces, puzzle scenes and `materials/`. Plants bend away from the mage (`foliage.gdshaderinc`, told where they are by `Party`). Models are dressed by `import_kit.gd`; Blender objects named `*-convcolonly` become their collision.
 - `world/kit/ground.gd`: a `Ground` is shaped by its `GroundArea` and `GroundPath` children. After moving one, press Rebuild (or run `bake_ground.gd`), which saves the `GroundData`. `Scatter` strews one kit piece over a Ground, for looks only.
+- `world/village/village.tscn`: a village at dusk with a pub to walk into, run with F6. Its kit is in `world/kit/village/`. `pub.tscn` is the furnished pub, shared with `pub_talk.tscn`.
+- `world/talk/`: `Talk` acts out a conversation from a plain text file (`Ember (cocky, Wide): words`), with models named like the speakers under `cast`. The format is described in `talk.gd`. `world/village/pub_talk.tscn` is an example, with practice lines only: real story lines stay out of this repo until they may be public.
 - `world/level.gd`: counts crystals, opens the gate, and puts a fallen mage back in the last `LevelArea` they entered. Each `LevelArea` has its own title, fog and light.
 - `combat/`: abilities, projectiles, targets.
 - `enemies/`: one folder per enemy, on a shared `enemy.gd` (behaviour) and `enemy_look.gd` (animation in code, no rig). `enemies/showcase.tscn` is a clearing to fight them in: run with F6. Enemy models are dressed like the mages', from `characters/base/materials/`.
@@ -78,6 +80,7 @@ Run all of these before committing (`godot` is the Godot console executable):
     godot --headless --fixed-fps 60 --path . --script res://tests/test_dodge.gd
     godot --headless --fixed-fps 60 --path . --script res://tests/test_creatures.gd
     godot --headless --fixed-fps 60 --path . --script res://tests/test_jungle.gd
+    godot --headless --fixed-fps 60 --path . --script res://tests/test_village.gd
 
 ## Git
 

@@ -7,6 +7,7 @@ extends SceneTree
 ## A bone name ending in "!" is turned relative to the world instead of to its parent.
 ## "feet" is how high the lowest foot is, so the hips always sit at the right height.
 ## "hip_height" sets the hips instead, for a mage who isn't on their feet: 1 is standing.
+## "seat" sets them in metres above the ground, for sitting.
 ##
 ## A mage with a different build extends this script, points it at their own model and overrides
 ## the poses that should differ. See characters/thicket/build_thicket_moves.gd.
@@ -15,6 +16,8 @@ var model_path := "res://characters/ember/model/ember.glb"
 var output_path := "res://characters/base/animations/mage_moves.res"
 ## Where the left sole touches the ground: sideways, heel and toe.
 var sole := Vector3(0.095, -0.07, 0.17)
+## How high the hips are when sitting on a stool.
+var seat := 0.62
 ## Bones the moves leave alone, because a script moves them.
 var free_bones: Array[String] = []
 
@@ -26,6 +29,8 @@ func _initialize() -> void:
 	_skeleton = model.find_child("Skeleton3D")
 	var library := AnimationLibrary.new()
 	_add_moves(library)
+	var resting := _idle_palm if library.has_animation(&"idle_palm") else _idle
+	library.add_animation(&"sit", _make(library.get_animation(&"idle").length, true, 16, _sit.bind(resting)))
 	for move in library.get_animation_list():
 		for bone in free_bones:
 			var animation := library.get_animation(move)
@@ -84,6 +89,21 @@ func _idle_palm(t: float) -> Dictionary:
 	pose["forearm_L"] = Vector3(-2 - 1.5 * breath, 0, 0)
 	pose["hand_L!"] = Vector3.ZERO
 	pose.erase("hand_L")
+	return pose
+
+
+## The standing pose from the waist up, sitting on a stool.
+func _sit(t: float, resting: Callable) -> Dictionary:
+	var pose: Dictionary = resting.call(t)
+	for bone: String in ["feet", "thigh_L", "thigh_R", "shin_L", "shin_R", "foot_L", "foot_R"]:
+		pose.erase(bone)
+	pose["seat"] = seat
+	pose["hips"] = Vector3(-2, 0, 0)
+	for side: String in ["L", "R"]:
+		var out := 1.0 if side == "L" else -1.0
+		pose["thigh_%s!" % side] = Vector3(-80, 10 * out, 0)
+		pose["shin_%s!" % side] = Vector3(4, 0, 0)
+		pose["foot_%s!" % side] = Vector3(6, 10 * out, 0)
 	return pose
 
 
@@ -343,6 +363,8 @@ func _key(animation: Animation, time: float, pose: Dictionary) -> void:
 	var at := _skeleton.get_bone_rest(hips).origin
 	if pose.has("feet"):
 		at.y += pose.feet - _lowest_foot(placed)
+	elif pose.has("seat"):
+		at.y = pose.seat
 	elif pose.has("hip_height"):
 		at.y *= pose.hip_height
 	animation.position_track_insert_key(_skeleton.get_bone_count(), time, at)

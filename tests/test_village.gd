@@ -1,0 +1,142 @@
+extends SceneTree
+## Walks through the village into the pub, then plays the talk at the round table.
+## Run: godot --headless --fixed-fps 60 --path . --script res://tests/test_village.gd
+
+const VILLAGE := preload("res://world/village/village.tscn")
+const PUB_TALK := preload("res://world/village/pub_talk.tscn")
+
+var level: Level
+var talk: Talk
+var failures := 0
+
+
+func _initialize() -> void:
+	level = VILLAGE.instantiate()
+	root.add_child(level)
+	_run.call_deferred()
+
+
+func _run() -> void:
+	await _test_walk()
+	level.free()
+	var scene: Node = PUB_TALK.instantiate()
+	root.add_child(scene)
+	talk = scene.get_node("Talk")
+	await _frames(5)
+	_test_seats()
+	await _test_talk()
+	_test_mistakes()
+	print("FAILED: %d" % failures if failures else "ALL PASSED")
+	quit(1 if failures else 0)
+
+
+func _test_walk() -> void:
+	await _frames(30)
+	_check("no crystal counter where there are none", not level.get_node("LevelHUD/Counter").visible, level.total)
+	for stop: Vector3 in [Vector3(0, 0, 24), Vector3(-3, 0, 8), Vector3(-2.2, 0, -2), Vector3(0, 0, -7), Vector3(0, 0, -11)]:
+		_check("walks to %s" % stop, await _walk(stop), level.party.active.global_position)
+	_check("inside the pub", level.area and level.area.title == "The Pub", level.area.title if level.area else "")
+	var height := level.party.active.global_position.y
+	_check("stands on the floor boards", absf(height) < 0.15, height)
+	await _walk(Vector3(-5.2, 0, -14.8))
+	await _walk(Vector3(-5.2, 0, -30))
+	_check("the bar and walls are solid", level.party.active.global_position.z > -19.0, level.party.active.global_position)
+	level.party.active.teleport(Vector3(0, -12, 0))
+	await _frames(30)
+	_check("a fall ends back in the village", level.party.active.global_position.y > -1.0, level.party.active.global_position)
+
+
+func _test_seats() -> void:
+	for actor: Node3D in talk.cast.get_children():
+		var skeleton: Skeleton3D = actor.find_child("Skeleton3D")
+		var hips := (skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("hips"))).origin.y
+		_check("%s sits" % actor.name, absf(hips - 0.62) < 0.03, hips)
+		var eyes: float = actor.get_node("Face").eye_position().y
+		_check("%s sees over the table" % actor.name, eyes > 0.95, eyes)
+
+
+func _test_talk() -> void:
+	_check("the script reads without mistakes", talk.problems.is_empty() and talk.lines.size() == 10, talk.problems)
+	await _frames(20)
+	_check("words appear as they are said", talk._words.visible_characters in range(1, 30), talk._words.visible_characters)
+	await _press_jump()
+	_check("the first press finishes the line", talk.index == 0 and not talk.speaker.is_talking(), talk.index)
+	await _press_jump()
+	_check("the second moves on", talk.index == 1 and talk._name.text == "Aria", talk._name.text)
+	await _frames(60)
+	var ember: MageFace = talk.cast.get_node("Ember/Face")
+	var aria: MageFace = talk.cast.get_node("Aria/Face")
+	var to_aria := (aria.eye_position() - ember.eye_position()).normalized()
+	var ahead: Vector3 = ember._head.global_basis * ember._head_rest.inverse() * Vector3.BACK
+	var before: Vector3 = (talk.cast.get_node("Ember") as Node3D).global_basis.z
+	_check("heads turn to the speaker", ahead.angle_to(to_aria) < before.angle_to(to_aria) - 0.1, rad_to_deg(ahead.angle_to(to_aria)))
+	var camera := root.get_camera_3d()
+	_check("the speaker is in the shot", camera.is_position_in_frustum(aria.eye_position()), camera.name)
+	for i in 9:
+		await _press_jump()
+		await _press_jump()
+	_check("it starts over after the last line", talk.index == 0, talk.index)
+	var ended := [false]
+	talk.finished.connect(func() -> void: ended[0] = true)
+	talk.starts_over = false
+	talk.index = talk.lines.size() - 1
+	talk.next()
+	_check("or it ends", ended[0] and not talk._panel.visible, ended[0])
+	await _press_jump()
+	await _test_opening()
+
+
+## A talk that opens on a close shot has to aim at a mage who is already sitting.
+func _test_opening() -> void:
+	var scene: Node = PUB_TALK.instantiate()
+	var opening: Talk = scene.get_node("Talk")
+	opening.script_file = ""
+	root.add_child(scene)
+	opening.read("Mortis: Good evening.")
+	await _frames(8)
+	var eyes := opening.speaker.eye_position()
+	_check("the first close shot is aimed at the eyes", absf(opening._shot.global_position.y - eyes.y) < 0.1, opening._shot.global_position.y - eyes.y)
+	scene.free()
+
+
+func _test_mistakes() -> void:
+	talk.read("# a note\n\nNobody: Hello.\nEmber (hapy): Hi.\nno colon here\nAria (Sad, Wide): Time: late.")
+	_check("mistakes in a script are named by line", talk.problems.size() == 3 and talk.problems[0].begins_with("line 3"), talk.problems)
+	var last: Dictionary = talk.lines.back()
+	_check("brackets hold a face and a camera", last.face == &"sad" and last.camera == "Wide" and last.words == "Time: late.", last)
+
+
+func _walk(target: Vector3) -> bool:
+	var mage := level.party.active
+	for i in 420:
+		var offset := target - mage.global_position
+		offset.y = 0.0
+		if offset.length() < 0.3:
+			break
+		level.camera_rig.rotation.y = atan2(-offset.x, -offset.z)
+		Input.action_press("move_forward")
+		await physics_frame
+	Input.action_release("move_forward")
+	await _frames(15)
+	return Vector2(target.x - mage.global_position.x, target.z - mage.global_position.z).length() < 0.8
+
+
+func _press_jump() -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = "jump"
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await process_frame
+		await process_frame
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+
+func _check(label: String, passed: bool, got: Variant) -> void:
+	if not passed:
+		failures += 1
+	print("%s  %s (%s)" % ["ok  " if passed else "FAIL", label, got])
